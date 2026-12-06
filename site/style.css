@@ -1,44 +1,62 @@
-:root{--bg:#f7f3ea;--card:#fffdf8;--ink:#1f2a24;--muted:#5b675f;--green:#0f3d2e;--gold:#b88a2a;--line:#e3dccb}
+:root{
+  --bg:#f7f3ea;--card:#fffdf8;--ink:#1f2a24;--muted:#5b675f;--green:#0f3d2e;--gold:#b88a2a;--line:#e3dccb;
+  /* English text uses Inter; Urdu and Arabic letters fall through to the script font */
+  --f-ur:"Inter","Jameel Noori Nastaleeq","Jameel Noori Nastaleeq Kasheeda","Noto Nastaliq Urdu",serif;
+  --f-ar:"Inter","AAA GoldenLotus","AAA Golden Lotus","AAA_GoldenLotus Stg1_Ver1","Amiri",serif;
+  --f-en:"Inter",system-ui,sans-serif;
+}
+[hidden]{display:none!important}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic",Tahoma,sans-serif;font-size:17px;line-height:1.7}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ur);font-size:18px;line-height:2}
+body.ui-ar{font-family:var(--f-ar);font-size:19px;line-height:1.9}
+body.ui-en{font-family:var(--f-en);font-size:16px;line-height:1.6}
 a{color:var(--green)}a:hover{color:var(--gold)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.top{background:var(--green);color:#fff;padding:14px 20px}
+.top{background:var(--green);color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{color:#fff;text-decoration:none;display:flex;flex-direction:column}
 .brand:hover{color:#fff}
-.brand-name{font-family:"Noto Nastaliq Urdu",serif;font-size:30px;line-height:1.9;color:#f1d98c}
-.brand-sub{font-size:14px;opacity:.9}
+.brand-name{font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu",serif;font-size:34px;line-height:2;color:#f1d98c}
+.brand-sub{font-size:14px;opacity:.9;line-height:1.6}
+.ui-lang{display:flex;gap:6px}
+.ui-lang button{font-family:var(--f-en);font-size:14px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:4px 14px;cursor:pointer;min-height:40px}
+.ui-lang button[lang=ur]{font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu",serif;font-size:16px}
+.ui-lang button[lang=ar]{font-family:"AAA GoldenLotus","AAA Golden Lotus","Amiri",serif;font-size:16px}
+.ui-lang button[aria-pressed=true]{background:#f1d98c;color:var(--green);border-color:#f1d98c}
 main{max-width:1100px;margin:0 auto;padding:16px}
 .controls{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 18px;font:inherit;cursor:pointer;min-height:44px}
-.tabs button[aria-selected="true"]{background:var(--green);color:#fff;border-color:var(--green)}
-#q{width:100%;font:inherit;font-size:18px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;min-height:48px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 18px;font:inherit;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--green);color:#fff;border-color:var(--green)}
+#q{width:100%;font:inherit;padding:6px 14px;border:1px solid var(--line);border-radius:10px;min-height:52px}
 .filters{display:flex;gap:12px;flex-wrap:wrap}
-.filters label{display:flex;flex-direction:column;font-size:14px;color:var(--muted);gap:4px;flex:1 1 160px}
-.filters select{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:44px;color:var(--ink)}
+.filters label{display:flex;flex-direction:column;font-size:15px;color:var(--muted);gap:2px;flex:1 1 160px}
+.filters select{font:inherit;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:46px;color:var(--ink)}
 .status{margin:0;color:var(--muted);font-size:15px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;text-align:right;font:inherit;cursor:pointer;color:inherit}
-.card:hover{border-color:var(--gold)}
-.card h3{margin:0;font-size:17px;line-height:1.6}
-.card .by{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;text-align:start;font:inherit;cursor:pointer;color:inherit}
+.card:hover{border-color:var(--gold);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card h3{margin:0;font-weight:600}
+.by{color:var(--muted);font-size:15px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{background:#eef3ef;color:var(--green);border-radius:999px;padding:0 10px;font-size:13px}
+.chip{background:#eef3ef;color:var(--green);border-radius:999px;padding:0 10px;font-size:13px;line-height:1.9}
 .chip.gold{background:#f6ecd4;color:#7a5a12}
-.pager{display:flex;gap:8px;justify-content:center;margin:18px 0;flex-wrap:wrap}
-.pager button{font:inherit;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;min-height:44px}
+/* book titles and authors in the script font of their collection */
+.c-ur .card h3,.c-ur .book h2,.c-ur .edition strong{font-family:var(--f-ur);font-size:20px;line-height:2.1}
+.c-ar .card h3,.c-ar .book h2,.c-ar .edition strong{font-family:var(--f-ar);font-size:21px;line-height:1.8}
+.c-ur .by{font-family:var(--f-ur)}.c-ar .by{font-family:var(--f-ar)}
+.pager{display:flex;gap:8px;justify-content:center;align-items:center;margin:18px 0;flex-wrap:wrap}
+.pager button{font:inherit;font-size:15px;padding:2px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;min-height:44px}
 .pager button[disabled]{opacity:.4;cursor:default}
 .book{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
-.book h2{margin:0 0 4px;font-size:24px}
-.back{font:inherit;background:none;border:none;color:var(--green);cursor:pointer;padding:8px 0;min-height:44px}
-.edition{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.book h2{margin:0 0 4px}
+.back{font:inherit;font-size:16px;background:none;border:none;color:var(--green);cursor:pointer;padding:4px 0;min-height:44px}
+.edition{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:6px}
 .edition .acts{display:flex;gap:8px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:15px;padding:6px 16px;border-radius:8px;border:1px solid var(--green);background:var(--green);color:#fff;cursor:pointer;text-decoration:none;min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:15px;line-height:1.6;padding:4px 16px;border-radius:8px;border:1px solid var(--green);background:var(--green);color:#fff;cursor:pointer;text-decoration:none;min-height:44px}
 .btn:hover{color:#fff;background:#14523d}
 .btn.ghost{background:#fff;color:var(--green)}
 .btn.ghost:hover{background:#eef3ef;color:var(--green)}
-.files{display:flex;flex-direction:column;gap:4px;font-size:15px}
-.reader{width:100%;height:78vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+.files{display:flex;flex-direction:column;gap:2px;font-family:var(--f-en);font-size:14px;line-height:1.8;direction:ltr;text-align:left}
+.reader{width:100%;height:80vh;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:8px}
 .foot{max-width:1100px;margin:20px auto;padding:0 16px 30px;color:var(--muted);font-size:14px;text-align:center}
-@media (max-width:600px){.brand-name{font-size:24px}.list{grid-template-columns:1fr}}
+@media (max-width:600px){.brand-name{font-size:26px}.list{grid-template-columns:1fr}}

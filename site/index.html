@@ -3,50 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>المکتبۃ الباسقۃ — جامع اسلامی کتب خانہ</title>
+<title>المکتبۃ الباسقۃ — Al-Maktaba al-Basiqa</title>
 <meta name="author" content="Abu Ameer Khusraw">
-<meta name="description" content="المکتبۃ الباسقۃ: اردو اور عربی اسلامی کتب کا جامع مفت کتب خانہ — فن، مسلک اور صدی کے لحاظ سے تلاش، پڑھنا اور ڈاؤن لوڈ۔ پیشکش: ابو امیر خسرو">
+<meta name="description" content="Al-Maktaba al-Basiqa: a free comprehensive library of Urdu and Arabic Islamic books — search by subject, school of thought and century; read and download from the original source. Presented by Abu Ameer Khusraw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@600&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="#">
     <span class="brand-name">المکتبۃ الباسقۃ</span>
-    <span class="brand-sub">جامع اسلامی کتب خانہ · پیشکش: ابو امیر خسرو</span>
+    <span class="brand-sub" data-t="brandSub"></span>
   </a>
+  <div class="ui-lang" role="group" aria-label="Language">
+    <button data-ui="ur" lang="ur">اردو</button>
+    <button data-ui="ar" lang="ar">العربية</button>
+    <button data-ui="en" lang="en">English</button>
+  </div>
 </header>
 
 <main id="app">
-  <section class="controls" aria-label="تلاش اور فلٹر">
+  <section class="controls">
     <div class="tabs" id="langTabs" role="tablist"></div>
     <div class="search-row">
-      <label class="sr" for="q">کتاب یا مصنف تلاش کریں</label>
-      <input id="q" type="search" placeholder="کتاب یا مصنف کا نام لکھیں…" autocomplete="off">
+      <label class="sr" for="q" data-t="searchPh"></label>
+      <input id="q" type="search" autocomplete="off">
     </div>
     <div class="filters">
-      <label>فن <select id="fFann"></select></label>
-      <label>مسلک <select id="fMaslak"></select></label>
-      <label>صدی (ہجری) <select id="fCentury"></select></label>
-      <label>ترتیب
+      <label><span data-t="fann"></span> <select id="fFann"></select></label>
+      <label><span data-t="maslak"></span> <select id="fMaslak"></select></label>
+      <label><span data-t="century"></span> <select id="fCentury"></select></label>
+      <label><span data-t="sort"></span>
         <select id="fSort">
-          <option value="pop">زیادہ پڑھی گئی</option>
-          <option value="title">نام کے لحاظ سے</option>
+          <option value="pop" data-t="pop"></option>
+          <option value="title" data-t="byTitle"></option>
         </select>
       </label>
     </div>
-    <p class="status" id="status" aria-live="polite">لوڈ ہو رہا ہے…</p>
+    <p class="status" id="status" aria-live="polite"></p>
   </section>
 
-  <section id="list" class="list" aria-label="کتب"></section>
-  <nav class="pager" id="pager" aria-label="صفحات"></nav>
-
+  <section id="list" class="list"></section>
+  <nav class="pager" id="pager"></nav>
   <section id="book" class="book" hidden></section>
 </main>
 
 <footer class="foot">
-  <p>یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا؛ ہر کتاب اپنی اصل ویب سائٹ (مثلاً archive.org) سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔ فہرست ہر ہفتے خود بخود تازہ ہوتی ہے۔</p>
+  <p data-t="footer"></p>
   <p id="updated"></p>
 </footer>
 <script src="app.js"></script>

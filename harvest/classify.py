@@ -51,6 +51,27 @@ def work_key(title: str, author: str = "") -> str:
     return t
 
 
+_AR_RUN = re.compile(r"[؀-ۿ][؀-ۿݐ-ݿ\s\d٠-٩۰-۹\-\(\)،:/]*")
+_JUNK_AR = re.compile(r"(مکمل|مكمل|کامل|كامل)\s*[\d٠-٩۰-۹]*\s*(جلدیں|جلدیں|جلد|مجلدات|اجزاء|حصے)?|\(\s*\)|پی ڈی ایف")
+_JUNK_EN = re.compile(r"\b(pdf|complete|full|urdu|arabic|book|books|free download|download|ebook|scan(ned)?)\b|\[[^\]]*\]|\.(pdf|docx?)$", re.I)
+
+
+def clean_title(title: str) -> str:
+    """A readable display name: the Urdu/Arabic name when the uploader gave one, without
+    transliterations, file words and 'complete N volumes' tails."""
+    t = str(title or "").replace("_", " ").strip()
+    runs = [r.strip(" -():،/") for r in _AR_RUN.findall(t)]
+    runs = [r for r in runs if len(re.sub(r"[\s\d٠-٩۰-۹]", "", r)) >= 3]
+    if runs:
+        name = " ".join(runs)
+        name = _JUNK_AR.sub(" ", name)
+    else:
+        name = _JUNK_EN.sub(" ", t)
+        name = re.sub(r"\s*[-–|]+\s*$", "", name)
+    name = re.sub(r"\s{2,}", " ", name).strip(" -–|,،:")
+    return name or t
+
+
 def detect_fann(text: str) -> str:
     n = norm(text)
     for key, _label, words in FANN_RULES:

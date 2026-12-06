@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
-from classify import FANN_LABELS, century_of, detect_fann, norm, work_key  # noqa: E402
+from classify import FANN_LABELS, century_of, clean_title, detect_fann, norm, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data")
@@ -125,17 +125,19 @@ def main():
             subjects = subjects if isinstance(subjects, list) else [subjects]
             fann = detect_fann(title + " " + " ".join(map(str, subjects)))
             a = match_author(creator, authors)
+            display = clean_title(title)
             records.append([
                 ident,                                   # 0 archive.org identifier
-                title[:200],                             # 1 title
+                display[:200],                           # 1 cleaned display title
                 (a["display"] if a else creator)[:120],  # 2 author (display name if known)
                 fann,                                    # 3 fann key
                 a["maslak"] if a else "",                # 4 maslak key
                 century_of(a["death"]) if a else None,   # 5 hijri century of author's death
-                work_key(title),                         # 6 groups volumes / editions
+                work_key(display),                       # 6 groups volumes / editions
                 int(it.get("downloads") or 0),           # 7 popularity
                 first(it.get("date"))[:4],               # 8 year of upload/publication
                 "archive",                               # 9 source
+                title[:200] if display != title else "",  # 10 original uploaded title (for search)
             ])
         with open(os.path.join(OUT, f"books-{lang}.json"), "w", encoding="utf-8") as f:
             json.dump(records, f, ensure_ascii=False, separators=(",", ":"))
