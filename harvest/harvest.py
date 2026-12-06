@@ -184,13 +184,22 @@ def main():
             "fann_counts": dict(fann_counts),
             "maslak_counts": dict(maslak_counts),
             "century_counts": dict(century_counts),
+            "unmatched_creators_top": [[name, count] for name, count in unmatched_creators.most_common(30)],
         }
         with open(os.path.join(OUT, f"books-{lang}.json"), "rb") as f:
             full_bytes = f.read()
         with open(os.path.join(OUT, f"books-{lang}-top.json"), "rb") as f:
             top_bytes = f.read()
-        print(f"  saved {len(records)} records / {len(by_work)} groups; full {len(full_bytes):,} B / {len(gzip.compress(full_bytes, mtime=0)):,} B gzip; "
-              f"top index {len(top_bytes):,} B / {len(gzip.compress(top_bytes, mtime=0)):,} B gzip")
+        full_gzip_bytes = len(gzip.compress(full_bytes, mtime=0))
+        top_gzip_bytes = len(gzip.compress(top_bytes, mtime=0))
+        meta["languages"][lang].update({
+            "full_bytes": len(full_bytes),
+            "full_gzip_bytes": full_gzip_bytes,
+            "top_bytes": len(top_bytes),
+            "top_gzip_bytes": top_gzip_bytes,
+        })
+        print(f"  saved {len(records)} records / {len(by_work)} groups; full {len(full_bytes):,} B / {full_gzip_bytes:,} B gzip; "
+              f"top index {len(top_bytes):,} B / {top_gzip_bytes:,} B gzip")
         if by_work:
             none_pct = 100 * maslak_counts.get("none", 0) / len(by_work)
             other_pct = 100 * fann_counts.get("other", 0) / len(by_work)
