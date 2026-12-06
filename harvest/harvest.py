@@ -99,6 +99,15 @@ def load_authors():
     return authors
 
 
+def load_titles():
+    """Hand-checked Urdu names for books uploaded with Roman/English titles (data/titles-ur.csv)."""
+    path = os.path.join(ROOT, "data", "titles-ur.csv")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["identifier"].strip(): r["title_ur"].strip() for r in csv.DictReader(f) if r.get("title_ur", "").strip()}
+
+
 def match_author(creator, title, authors):
     """1) author name in the creator field, 2) a known work in the title,
     3) a long author name inside the title (e.g. 'Kashf al-Mahjoob by Data Ganj Bakhsh')."""
@@ -122,6 +131,7 @@ def match_author(creator, title, authors):
 def main():
     os.makedirs(OUT, exist_ok=True)
     authors = load_authors()
+    titles_ur = load_titles()
     meta = {"updated": time.strftime("%Y-%m-%d"), "languages": {}, "fann": FANN_LABELS, "maslak": MASLAK_LABELS}
     for lang, label, query, limit in QUERIES:
         print("Harvesting", label)
@@ -164,6 +174,14 @@ def main():
                 title[:200] if display != title else "",  # 10 original uploaded title (for search)
                 display_source[:200] if display != display_source else "",  # 11 source-language display title
             ])
+        if lang == "ur" and titles_ur:
+            # a checked Urdu name also serves the other copies/volumes grouped with that book
+            by_key = {r[6]: titles_ur[r[0]] for r in records if r[0] in titles_ur and r[6]}
+            for r in records:
+                name = titles_ur.get(r[0]) or (by_key.get(r[6]) if r[6] and not re.search(r"[\u0600-\u06FF]", r[1]) else None)
+                if name and name != r[1]:
+                    r[10] = r[10] or r[1]
+                    r[1] = name
         with open(os.path.join(OUT, f"books-{lang}.json"), "w", encoding="utf-8") as f:
             json.dump(records, f, ensure_ascii=False, separators=(",", ":"))
         # small first file (most-read books) so the page shows something at once on slow networks
