@@ -12,7 +12,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
-from collections import Counter
+from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 from classify import FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, transliterate_roman_urdu, work_key  # noqa: E402
@@ -128,6 +128,7 @@ def main():
         raw = scrape(query, limit)
         records, seen = [], set()
         unmatched_creators = Counter()
+        unmatched_samples = defaultdict(list)
         for it in raw:
             ident = it.get("identifier")
             if not ident or ident in seen:
@@ -143,6 +144,8 @@ def main():
             a = match_author(creator, title, authors)
             if a is None and creator:
                 unmatched_creators[creator] += 1
+                if len(unmatched_samples[creator]) < 3:
+                    unmatched_samples[creator].append([ident, title[:180]])
             display_source = clean_title(title)
             display = display_source
             if not re.search(r"[؀-ۿ]", display_source) and re.search(r"[A-Za-z]", display_source):
@@ -184,7 +187,7 @@ def main():
             "fann_counts": dict(fann_counts),
             "maslak_counts": dict(maslak_counts),
             "century_counts": dict(century_counts),
-            "unmatched_creators_top": [[name, count] for name, count in unmatched_creators.most_common(30)],
+            "unmatched_creators_top": [[name, count, unmatched_samples[name]] for name, count in unmatched_creators.most_common(30)],
         }
         with open(os.path.join(OUT, f"books-{lang}.json"), "rb") as f:
             full_bytes = f.read()

@@ -51,7 +51,10 @@ jobs:
               lines.push(`- Fann other: ${data.fann_counts?.other || 0} (${percent(data.fann_counts?.other || 0, groups)})`);
               lines.push(`- Full JSON: ${data.full_bytes.toLocaleString()} bytes; gzip ${data.full_gzip_bytes.toLocaleString()} bytes`);
               lines.push('- Most frequent unmatched creator labels:');
-              for (const [name, count] of (data.unmatched_creators_top || []).slice(0, 15)) lines.push(`  - ${count}: ${safe(name)}`);
+              for (const [name, count, samples] of (data.unmatched_creators_top || []).slice(0, 15)) {
+                const examples = (samples || []).map(item => safe(item[1]).slice(0, 90)).join('; ');
+                lines.push(`  - ${count}: ${safe(name)} — ${examples}`);
+              }
               lines.push('');
             }
             const body = lines.join('\n');
