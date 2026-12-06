@@ -63,6 +63,8 @@ jobs:
             const existing = comments.data.find(comment => comment.body.includes('<!-- basiqa-harvest-report -->'));
             if (existing) await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
             else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+      - name: Stamp file versions (so browsers fetch the new app.js and style.css)
+        run: sed -i "s/app\.js\"/app.js?v=${GITHUB_SHA::7}\"/; s/style\.css\"/style.css?v=${GITHUB_SHA::7}\"/" site/index.html && grep -o 'app.js?v=[a-z0-9]*' site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
