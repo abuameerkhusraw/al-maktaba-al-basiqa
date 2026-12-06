@@ -69,17 +69,10 @@
   }
 
   // Stable archive.org identifiers keep curated links attached to the same work across harvests.
+  // famous books open as a search, so they keep working whichever uploads the weekly harvest finds
   const FEATURED = {
-    ur: [
-      { id: "SahihBukhariUrduVol2Part1", label: "صحیح بخاری" },
-      { id: "FatawaRizvia_Complete", label: "فتاوی رضویہ" },
-      { id: "bahar-e-shariat-jild-1-a", label: "بہار شریعت" },
-      { id: "AlHisnUlHasin-AComprehensiveCollectionOfMasnoonDuasByShaykhAllamahMuhammadAlJazri_201405", label: "حصن حصین" },
-    ],
-    ar: [
-      { id: "sahih-al-bukhari-arabic-full", label: "صحيح البخاري" },
-      { id: "20191216_20191216_0603", label: "رياض الصالحين" },
-    ],
+    ur: ["صحیح بخاری", "فتاوی رضویہ", "بہار شریعت", "کنز الایمان", "مرآۃ المناجیح", "حصن حصین", "کشف المحجوب", "احیاء العلوم", "ریاض الصالحین", "مدارج النبوۃ", "خزائن العرفان", "جاء الحق"],
+    ar: ["صحيح البخاري", "صحيح مسلم", "رد المحتار", "فتح الباري", "إحياء علوم الدين", "الهداية", "تفسير الجلالين", "رياض الصالحين", "الأذكار", "مشكاة المصابيح", "الشفا", "الموطأ"],
   };
   const isRoman = s => /^[\x00-\x7F\s]+$/.test(s || "") && /[a-z]/i.test(s || "");
   const titleFor = r => state.ui === "ur" ? r[1] : (r[11] || r[1]);
@@ -182,6 +175,7 @@
     await ensureLang(lang);
     fillFilters(false);
     state.page = 1;
+    setTimeout(() => requestFull(lang), 300);
   }
 
   const activeFilters = () => $("#q").value.trim() || $("#fFann").value || $("#fMaslak").value || $("#fCentury").value;
@@ -218,7 +212,7 @@
     home.hidden = false;
     home.innerHTML = `
       <p class="intro">${esc(L.intro(num(totalBooks)))}</p>
-      ${featured.length ? `<h2>${esc(L.featured)}</h2><div class="featured">${featured.map(f => `<button data-book="${enc(f.id)}">${esc(f.label)}</button>`).join("")}</div>` : ""}
+      ${featured.length ? `<h2>${esc(L.featured)}</h2><div class="featured">${featured.map(f => `<button data-q="${esc(f)}">${esc(f)}</button>`).join("")}</div>` : ""}
       <h2>${esc(L.byFann)}</h2>
       <div class="fanns">${fanns.map(k => `<button data-fann="${k}"><b>${esc(L.fannL[k])}</b><span>${esc(num(counts[k]))}</span></button>`).join("")}</div>`;
   }
@@ -358,7 +352,7 @@
   $("#home").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.book) { state.listScroll = 0; return go(`#/${state.lang}/book/${enc(b.dataset.book)}`); }
+    if (b.dataset.q) { $("#q").value = b.dataset.q; ["#fFann", "#fMaslak", "#fCentury"].forEach(s => $(s).value = ""); }
     if (b.dataset.fann) $("#fFann").value = b.dataset.fann;
     state.listScroll = 0; refresh();
   });

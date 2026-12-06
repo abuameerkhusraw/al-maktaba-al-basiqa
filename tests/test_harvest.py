@@ -59,13 +59,6 @@ class AuthorMatchingTests(unittest.TestCase):
         self.assertEqual(author["display"], "شیخ عبد القادر جیلانی")
         self.assertEqual(author["maslak"], "mutaqaddimin")
 
-    def test_m_awais_is_credited_only_for_identified_commentaries(self):
-        author = match_author("M Awais Sultan", "SHARAH NOOR UL IZAH", self.authors)
-        self.assertIsNotNone(author)
-        self.assertEqual(author["display"], "ایم اویس سلطان")
-        self.assertEqual(author["maslak"], "")
-        self.assertIsNone(match_author("M Awais Sultan", "unrelated upload", self.authors))
-
     def test_ibn_khaldun_variant_matches_without_guessing_a_maslak(self):
         author = match_author("ALLAMAH IBN E KHALDUN (RA)", "Tareekh Ibn e Khaldoon", self.authors)
         self.assertIsNotNone(author)

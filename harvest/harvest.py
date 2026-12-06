@@ -15,7 +15,7 @@ import urllib.request
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
-from classify import FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, transliterate_roman_urdu, work_key  # noqa: E402
+from classify import FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data")
@@ -147,9 +147,8 @@ def main():
                 if len(unmatched_samples[creator]) < 3:
                     unmatched_samples[creator].append([ident, title[:180]])
             display_source = clean_title(title)
+            # Roman titles stay as written: letter-by-letter conversion produced wrong names
             display = display_source
-            if not re.search(r"[؀-ۿ]", display_source) and re.search(r"[A-Za-z]", display_source):
-                display = transliterate_roman_urdu(display_source)
             wk = work_key(display_source)
             records.append([
                 ident,                                   # 0 archive.org identifier
