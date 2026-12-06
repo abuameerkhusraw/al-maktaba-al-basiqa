@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
-from classify import FANN_LABELS, century_of, clean_title, detect_fann, norm, work_key  # noqa: E402
+from classify import FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data")
@@ -22,8 +22,9 @@ MASLAK_LABELS = {
     "ahlesunnat": "اہلسنت (بریلوی)",
     "mutaqaddimin": "متقدمین",
     "deobandi": "دیوبندی",
-    "ahlehadith": "اہلحدیث",
+    "ahlehadith": "اہلحدیث / سلفی",
     "shia": "شیعہ",
+    "qadiani": "قادیانی",
     "other": "دیگر",
     "none": "غیر متعین",
 }
@@ -88,19 +89,30 @@ def load_authors():
     with open(os.path.join(ROOT, "data", "authors.csv"), encoding="utf-8") as f:
         for row in csv.DictReader(f):
             variants = [norm(v) for v in row["variants"].split("|") if v.strip()]
+            works = [norm(v) for v in (row.get("works") or "").split("|") if v.strip()]
             authors.append({"variants": [v for v in variants if len(v) >= 4], "display": row["display"],
+                            "works": [w for w in works if len(w) >= 4],
                             "maslak": row["maslak"].strip(), "death": row["death_hijri"].strip()})
     return authors
 
 
-def match_author(creator, authors):
-    c = norm(creator)
-    if not c:
-        return None
-    for a in authors:
-        for v in a["variants"]:
-            if v in c:
+def match_author(creator, title, authors):
+    """1) author name in the creator field, 2) a known work in the title,
+    3) a long author name inside the title (e.g. 'Kashf al-Mahjoob by Data Ganj Bakhsh')."""
+    c, t = norm(creator), " " + norm(title) + " "
+    if c:
+        for a in authors:
+            if any(v in c for v in a["variants"]):
                 return a
+    # a commentary (sharh) on a known work is by someone else, so don't credit the original author
+    def credited(w):
+        return w in t and not any(f"{p} {w}" in t for p in ("شرح", "sharh", "sharah", "شروح", "تلخیص"))
+    for a in authors:
+        if any(credited(w) for w in a["works"]):
+            return a
+    for a in authors:
+        if any(len(v) >= 8 and v in t for v in a["variants"]):
+            return a
     return None
 
 
@@ -123,17 +135,18 @@ def main():
             creator = first(it.get("creator")).strip()
             subjects = it.get("subject") or []
             subjects = subjects if isinstance(subjects, list) else [subjects]
-            fann = detect_fann(title + " " + " ".join(map(str, subjects)))
-            a = match_author(creator, authors)
+            fann = detect_fann(title, " ".join(map(str, subjects)))
+            a = match_author(creator, title, authors)
             display = clean_title(title)
+            wk = work_key(display)
             records.append([
                 ident,                                   # 0 archive.org identifier
                 display[:200],                           # 1 cleaned display title
                 (a["display"] if a else creator)[:120],  # 2 author (display name if known)
                 fann,                                    # 3 fann key
                 a["maslak"] if a else "",                # 4 maslak key
-                century_of(a["death"]) if a else None,   # 5 hijri century of author's death
-                work_key(display),                       # 6 groups volumes / editions
+                century_of(a["death"]) if a and a["death"] else None,  # 5 hijri century of author's death
+                "" if is_generic(wk) else wk,            # 6 groups volumes / editions ("" = never group)
                 int(it.get("downloads") or 0),           # 7 popularity
                 first(it.get("date"))[:4],               # 8 year of upload/publication
                 "archive",                               # 9 source
@@ -141,10 +154,17 @@ def main():
             ])
         with open(os.path.join(OUT, f"books-{lang}.json"), "w", encoding="utf-8") as f:
             json.dump(records, f, ensure_ascii=False, separators=(",", ":"))
+        # small first file (most-read books) so the page shows something at once on slow networks
+        with open(os.path.join(OUT, f"books-{lang}-top.json"), "w", encoding="utf-8") as f:
+            json.dump(records[:1500], f, ensure_ascii=False, separators=(",", ":"))
         meta["languages"][lang] = {"label": label, "count": len(records)}
         print(f"  saved {len(records)} records")
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
+    site = "https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/"
+    with open(os.path.join(os.path.dirname(OUT), "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                f'<url><loc>{site}</loc><lastmod>{meta["updated"]}</lastmod><changefreq>weekly</changefreq></url>\n</urlset>\n')
 
 
 if __name__ == "__main__":

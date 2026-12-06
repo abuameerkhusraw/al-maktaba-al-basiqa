@@ -6,13 +6,24 @@
 <title>المکتبۃ الباسقۃ — Al-Maktaba al-Basiqa</title>
 <meta name="author" content="Abu Ameer Khusraw">
 <meta name="description" content="Al-Maktaba al-Basiqa: a free comprehensive library of Urdu and Arabic Islamic books — search by subject, school of thought and century; read and download from the original source. Presented by Abu Ameer Khusraw.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="og.png">
+<link rel="canonical" href="https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/">
+<meta name="theme-color" content="#0f3d2e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="المکتبۃ الباسقۃ">
+<meta property="og:title" content="المکتبۃ الباسقۃ — Al-Maktaba al-Basiqa">
+<meta property="og:description" content="Free comprehensive library of Urdu and Arabic Islamic books — read and download from the original source.">
+<meta property="og:url" content="https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/">
+<meta property="og:image" content="https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#">
+  <a class="brand" href="#/">
     <span class="brand-name">المکتبۃ الباسقۃ</span>
     <span class="brand-sub" data-t="brandSub"></span>
   </a>
@@ -30,7 +41,8 @@
       <label class="sr" for="q" data-t="searchPh"></label>
       <input id="q" type="search" autocomplete="off">
     </div>
-    <div class="filters">
+    <button class="filters-btn" id="filtersBtn" aria-expanded="false" aria-controls="filters" data-t="filtersBtn"></button>
+    <div class="filters" id="filters">
       <label><span data-t="fann"></span> <select id="fFann"></select></label>
       <label><span data-t="maslak"></span> <select id="fMaslak"></select></label>
       <label><span data-t="century"></span> <select id="fCentury"></select></label>
@@ -44,6 +56,7 @@
     <p class="status" id="status" aria-live="polite"></p>
   </section>
 
+  <section id="home" class="home" hidden></section>
   <section id="list" class="list"></section>
   <nav class="pager" id="pager"></nav>
   <section id="book" class="book" hidden></section>
@@ -51,6 +64,8 @@
 
 <footer class="foot">
   <p data-t="footer"></p>
+  <p data-t="copyright"></p>
+  <p><a href="https://github.com/abuameerkhusraw/al-maktaba-al-basiqa/issues" target="_blank" rel="noopener" data-t="contact"></a></p>
   <p id="updated"></p>
 </footer>
 <script src="app.js"></script>

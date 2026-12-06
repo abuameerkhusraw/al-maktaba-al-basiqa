@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/sitemap.xml
