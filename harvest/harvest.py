@@ -1,4 +1,4 @@
-"""Harvests book records (links only, no files) into site/data/*.json.
+"""Harvests book records (links only, no files) into site/data/*.json for Al-Maktaba al-Basiqa.
 
 Runs weekly in GitHub Actions. Python standard library only.
 Sources (phase 1): archive.org scrape API, Urdu and Arabic Islamic texts.
