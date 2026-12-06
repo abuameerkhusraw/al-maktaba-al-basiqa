@@ -68,9 +68,15 @@
     return r.json();
   }
 
+  // Stable archive.org identifiers keep curated links attached to the same work across harvests.
   const FEATURED = {
-    ur: ["صحیح بخاری", "فتاوی رضویہ", "بہار شریعت", "کنز الایمان", "مرآۃ المناجیح", "حصن حصین", "کشف المحجوب", "احیاء العلوم", "ریاض الصالحین", "مدارج النبوۃ", "خزائن العرفان", "جاء الحق"],
-    ar: ["صحيح البخاري", "صحيح مسلم", "رد المحتار", "فتح الباري", "إحياء علوم الدين", "الهداية", "تفسير الجلالين", "رياض الصالحين", "الأذكار", "مشكاة المصابيح", "الشفا", "الموطأ"],
+    ur: [
+      { id: "SahihBukhariUrduVol2Part1", label: "صحیح بخاری" },
+      { id: "FatawaRizvia_Complete", label: "فتاوی رضویہ" },
+      { id: "bahar-e-shariat-jild-1-a", label: "بہار شریعت" },
+      { id: "AlHisnUlHasin-AComprehensiveCollectionOfMasnoonDuasByShaykhAllamahMuhammadAlJazri_201405", label: "حصن حصین" },
+    ],
+    ar: [],
   };
   const isRoman = s => /^[\x00-\x7F\s]+$/.test(s || "") && /[a-z]/i.test(s || "");
   const cover = id => `https://archive.org/services/img/${enc(id)}`;
@@ -186,11 +192,11 @@
     const counts = {};
     for (const g of state.books[state.lang]) counts[g.fann] = (counts[g.fann] || 0) + 1;
     const fanns = Object.keys(L.fannL).filter(k => counts[k] && k !== "other");
+    const featured = (FEATURED[state.lang] || []).filter(f => state.byId[state.lang]?.[f.id]);
     home.hidden = false;
     home.innerHTML = `
       <p class="intro">${esc(L.intro)}</p>
-      <h2>${esc(L.featured)}</h2>
-      <div class="featured">${(FEATURED[state.lang] || []).map(f => `<button data-q="${esc(f)}">${esc(f)}</button>`).join("")}</div>
+      ${featured.length ? `<h2>${esc(L.featured)}</h2><div class="featured">${featured.map(f => `<button data-book="${enc(f.id)}">${esc(f.label)}</button>`).join("")}</div>` : ""}
       <h2>${esc(L.byFann)}</h2>
       <div class="fanns">${fanns.map(k => `<button data-fann="${k}"><b>${esc(L.fannL[k])}</b><span>${esc(num(counts[k]))}</span></button>`).join("")}</div>`;
   }
@@ -208,7 +214,7 @@
     $("#status").textContent = L.books(num(list.length)) + (state.full[state.lang] ? "" : " …");
     $("#list").innerHTML = list.slice(start, start + PER_PAGE).map(g => `
       <a class="card" href="#/${state.lang}/book/${enc(g.id)}">
-        <img class="cover" src="${cover(g.id)}" alt="" loading="lazy" onerror="this.remove()">
+        <img class="cover" src="${cover(g.id)}" alt="" loading="lazy" onerror="this.onerror=null;this.removeAttribute('src');this.classList.add('cover-fallback')">
         <span class="txt">
           <h3 dir="auto">${esc(g.title)}</h3>
           <span class="by" dir="auto">${esc(g.author || L.unknown)}</span>
@@ -230,7 +236,7 @@
     b.innerHTML = `
       <button class="back" id="back">${esc(L.back)}</button>
       <div class="book-head">
-        <img class="cover big" src="${cover(g.id)}" alt="" onerror="this.remove()">
+        <img class="cover big" src="${cover(g.id)}" alt="" onerror="this.onerror=null;this.removeAttribute('src');this.classList.add('cover-fallback')">
         <div>
           <h2 dir="auto">${esc(g.title)}</h2>
           <p class="by" dir="auto">${esc(g.author || L.unknown)}</p>
@@ -330,7 +336,7 @@
   $("#home").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.q) $("#q").value = b.dataset.q;
+    if (b.dataset.book) { state.listScroll = 0; return go(`#/${state.lang}/book/${enc(b.dataset.book)}`); }
     if (b.dataset.fann) $("#fFann").value = b.dataset.fann;
     state.listScroll = 0; refresh();
   });
