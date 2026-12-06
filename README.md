@@ -1,20 +1,22 @@
-# المکتبۃ الباسقۃ
+# Al-Maktaba al-Basiqa (المکتبۃ الباسقۃ)
 
-جامع اسلامی کتب خانہ — پیشکش: ابو امیر خسرو
+A comprehensive free Islamic library — presented by Abu Ameer Khusraw.
 
-اردو اور عربی اسلامی کتب کی مفت فہرست، فن، مسلک، زبان اور صدی کے لحاظ سے۔ یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا: ہر کتاب اپنی اصل ویب سائٹ سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔
+A free catalogue of Urdu and Arabic Islamic books, browsable by subject (fann), school of thought (maslak), language and Hijri century. The library does not store any books itself: every book is read and downloaded from its original website.
 
-## کیسے چلتا ہے
+**Website:** https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/
 
-- `harvest/harvest.py` ہر جمعہ کو GitHub Actions میں خود چلتا ہے اور archive.org سے کتابوں کے لنک جمع کر کے `site/data/` میں فہرست بناتا ہے۔
-- `site/` ویب سائٹ ہے جو GitHub Pages پر مفت چلتی ہے۔
-- `data/authors.csv` مصنفین کی فہرست ہے: نام کی مختلف صورتیں، مسلک اور سنِ وفات (ہجری)۔ کتاب کا مسلک اور صدی اسی سے طے ہوتی ہے۔ نئے مصنف اسی فائل میں شامل کیے جاتے ہیں۔
+## How it works
 
-مسلک کی کلیدیں: `ahlesunnat` (اہلسنت بریلوی)، `mutaqaddimin` (متقدمین)، `deobandi`، `ahlehadith`، `shia`، `other` (دیگر)۔
+- `harvest/harvest.py` runs automatically every Friday in GitHub Actions. It collects book links from archive.org and builds the catalogue in `site/data/`.
+- `site/` is the website, hosted free on GitHub Pages.
+- `data/authors.csv` is the list of authors: name variants, school of thought and year of death (Hijri). A book's school of thought and century are taken from this list. New authors are added to this file.
 
-## مراحل
+School-of-thought keys: `ahlesunnat` (Ahl-e-Sunnat, Barelvi), `mutaqaddimin` (classical scholars), `deobandi`, `ahlehadith`, `shia`, `other`.
 
-1. ✅ ڈھانچہ اور archive.org کی اردو و عربی اسلامی کتب
-2. مصنفین کی مکمل فہرست (مسلک اور سنِ وفات)
-3. دیگر کتب خانوں کی ویب سائٹس اور ٹیلی گرام کے پبلک چینلز
-4. MCP کنیکٹر اور موبائل ایپ
+## Roadmap
+
+1. ✅ Site structure, and Urdu and Arabic Islamic books from archive.org
+2. Complete author list (school of thought and year of death)
+3. Other library websites and public Telegram channels
+4. MCP connector and mobile app
