@@ -76,7 +76,10 @@
       { id: "bahar-e-shariat-jild-1-a", label: "بہار شریعت" },
       { id: "AlHisnUlHasin-AComprehensiveCollectionOfMasnoonDuasByShaykhAllamahMuhammadAlJazri_201405", label: "حصن حصین" },
     ],
-    ar: [],
+    ar: [
+      { id: "sahih-al-bukhari-arabic-full", label: "صحيح البخاري" },
+      { id: "20191216_20191216_0603", label: "رياض الصالحين" },
+    ],
   };
   const isRoman = s => /^[\x00-\x7F\s]+$/.test(s || "") && /[a-z]/i.test(s || "");
   const cover = id => `https://archive.org/services/img/${enc(id)}`;
