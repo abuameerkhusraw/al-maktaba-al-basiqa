@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المکتبۃ الباسقۃ — جامع اسلامی کتب خانہ</title>
+<meta name="description" content="المکتبۃ الباسقۃ: اردو اور عربی اسلامی کتب کا جامع مفت کتب خانہ — فن، مسلک اور صدی کے لحاظ سے تلاش، پڑھنا اور ڈاؤن لوڈ۔ پیشکش: ابو امیر خسرو">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@600&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">
+    <span class="brand-name">المکتبۃ الباسقۃ</span>
+    <span class="brand-sub">جامع اسلامی کتب خانہ · پیشکش: ابو امیر خسرو</span>
+  </a>
+</header>
+
+<main id="app">
+  <section class="controls" aria-label="تلاش اور فلٹر">
+    <div class="tabs" id="langTabs" role="tablist"></div>
+    <div class="search-row">
+      <label class="sr" for="q">کتاب یا مصنف تلاش کریں</label>
+      <input id="q" type="search" placeholder="کتاب یا مصنف کا نام لکھیں…" autocomplete="off">
+    </div>
+    <div class="filters">
+      <label>فن <select id="fFann"></select></label>
+      <label>مسلک <select id="fMaslak"></select></label>
+      <label>صدی (ہجری) <select id="fCentury"></select></label>
+      <label>ترتیب
+        <select id="fSort">
+          <option value="pop">زیادہ پڑھی گئی</option>
+          <option value="title">نام کے لحاظ سے</option>
+        </select>
+      </label>
+    </div>
+    <p class="status" id="status" aria-live="polite">لوڈ ہو رہا ہے…</p>
+  </section>
+
+  <section id="list" class="list" aria-label="کتب"></section>
+  <nav class="pager" id="pager" aria-label="صفحات"></nav>
+
+  <section id="book" class="book" hidden></section>
+</main>
+
+<footer class="foot">
+  <p>یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا؛ ہر کتاب اپنی اصل ویب سائٹ (مثلاً archive.org) سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔ فہرست ہر ہفتے خود بخود تازہ ہوتی ہے۔</p>
+  <p id="updated"></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
