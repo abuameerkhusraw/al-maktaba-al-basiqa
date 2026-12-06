@@ -12,6 +12,8 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
+  pull-requests: write
 
 concurrency:
   group: pages
@@ -28,6 +30,39 @@ jobs:
           python-version: "3.12"
       - name: Harvest book links
         run: python harvest/harvest.py
+      - name: Publish harvest report on branch PR
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const meta = JSON.parse(fs.readFileSync('site/data/meta.json', 'utf8'));
+            const branch = context.ref.replace(/^refs\/heads\//, '');
+            const { owner, repo } = context.repo;
+            const prs = await github.rest.pulls.list({ owner, repo, state: 'open', head: `${owner}:${branch}` });
+            if (!prs.data.length) return;
+            const percent = (n, total) => total ? `${(100 * n / total).toFixed(1)}%` : 'n/a';
+            const safe = s => String(s).replace(/[`@<>]/g, '').replace(/[\r\n]+/g, ' ');
+            const lines = ['<!-- basiqa-harvest-report -->', '## Harvest report (from current source data)', ''];
+            for (const [lang, data] of Object.entries(meta.languages)) {
+              const groups = data.group_count || 0;
+              lines.push(`### ${data.label}: ${groups.toLocaleString()} groups / ${data.count.toLocaleString()} records`);
+              lines.push(`- Maslak none: ${data.maslak_counts?.none || 0} (${percent(data.maslak_counts?.none || 0, groups)})`);
+              lines.push(`- Fann other: ${data.fann_counts?.other || 0} (${percent(data.fann_counts?.other || 0, groups)})`);
+              lines.push(`- Full JSON: ${data.full_bytes.toLocaleString()} bytes; gzip ${data.full_gzip_bytes.toLocaleString()} bytes`);
+              lines.push('- Most frequent unmatched creator labels:');
+              for (const [name, count, samples] of (data.unmatched_creators_top || []).slice(0, 15)) {
+                const examples = (samples || []).map(item => safe(item[1]).slice(0, 90)).join('; ');
+                lines.push(`  - ${count}: ${safe(name)} — ${examples}`);
+              }
+              lines.push('');
+            }
+            const body = lines.join('\n');
+            const issue_number = prs.data[0].number;
+            const comments = await github.rest.issues.listComments({ owner, repo, issue_number, per_page: 100 });
+            const existing = comments.data.find(comment => comment.body.includes('<!-- basiqa-harvest-report -->'));
+            if (existing) await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

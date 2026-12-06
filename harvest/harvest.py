@@ -4,15 +4,18 @@ Runs weekly in GitHub Actions. Python standard library only.
 Sources (phase 1): archive.org scrape API, Urdu and Arabic Islamic texts.
 """
 import csv
+import gzip
 import json
 import os
+import re
 import sys
 import time
 import urllib.parse
 import urllib.request
+from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
-from classify import FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, work_key  # noqa: E402
+from classify import FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, transliterate_roman_urdu, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data")
@@ -124,6 +127,8 @@ def main():
         print("Harvesting", label)
         raw = scrape(query, limit)
         records, seen = [], set()
+        unmatched_creators = Counter()
+        unmatched_samples = defaultdict(list)
         for it in raw:
             ident = it.get("identifier")
             if not ident or ident in seen:
@@ -137,8 +142,15 @@ def main():
             subjects = subjects if isinstance(subjects, list) else [subjects]
             fann = detect_fann(title, " ".join(map(str, subjects)))
             a = match_author(creator, title, authors)
-            display = clean_title(title)
-            wk = work_key(display)
+            if a is None and creator:
+                unmatched_creators[creator] += 1
+                if len(unmatched_samples[creator]) < 3:
+                    unmatched_samples[creator].append([ident, title[:180]])
+            display_source = clean_title(title)
+            display = display_source
+            if not re.search(r"[؀-ۿ]", display_source) and re.search(r"[A-Za-z]", display_source):
+                display = transliterate_roman_urdu(display_source)
+            wk = work_key(display_source)
             records.append([
                 ident,                                   # 0 archive.org identifier
                 display[:200],                           # 1 cleaned display title
@@ -151,14 +163,54 @@ def main():
                 first(it.get("date"))[:4],               # 8 year of upload/publication
                 "archive",                               # 9 source
                 title[:200] if display != title else "",  # 10 original uploaded title (for search)
+                display_source[:200] if display != display_source else "",  # 11 source-language display title
             ])
         with open(os.path.join(OUT, f"books-{lang}.json"), "w", encoding="utf-8") as f:
             json.dump(records, f, ensure_ascii=False, separators=(",", ":"))
         # small first file (most-read books) so the page shows something at once on slow networks
         with open(os.path.join(OUT, f"books-{lang}-top.json"), "w", encoding="utf-8") as f:
             json.dump(records[:1500], f, ensure_ascii=False, separators=(",", ":"))
-        meta["languages"][lang] = {"label": label, "count": len(records)}
-        print(f"  saved {len(records)} records")
+        by_work = {}
+        for row in records:
+            group = by_work.setdefault(row[6] or row[0], {"fann": row[3], "maslak": "", "century": None})
+            if not group["maslak"] and row[4]:
+                group["maslak"] = row[4]
+            if group["century"] is None and row[5]:
+                group["century"] = row[5]
+        fann_counts = Counter(g["fann"] for g in by_work.values())
+        maslak_counts = Counter(g["maslak"] or "none" for g in by_work.values())
+        century_counts = Counter(str(g["century"]) for g in by_work.values() if g["century"])
+        meta["languages"][lang] = {
+            "label": label,
+            "count": len(records),
+            "group_count": len(by_work),
+            "fann_counts": dict(fann_counts),
+            "maslak_counts": dict(maslak_counts),
+            "century_counts": dict(century_counts),
+            "unmatched_creators_top": [[name, count, unmatched_samples[name]] for name, count in unmatched_creators.most_common(30)],
+        }
+        with open(os.path.join(OUT, f"books-{lang}.json"), "rb") as f:
+            full_bytes = f.read()
+        with open(os.path.join(OUT, f"books-{lang}-top.json"), "rb") as f:
+            top_bytes = f.read()
+        full_gzip_bytes = len(gzip.compress(full_bytes, mtime=0))
+        top_gzip_bytes = len(gzip.compress(top_bytes, mtime=0))
+        meta["languages"][lang].update({
+            "full_bytes": len(full_bytes),
+            "full_gzip_bytes": full_gzip_bytes,
+            "top_bytes": len(top_bytes),
+            "top_gzip_bytes": top_gzip_bytes,
+        })
+        print(f"  saved {len(records)} records / {len(by_work)} groups; full {len(full_bytes):,} B / {full_gzip_bytes:,} B gzip; "
+              f"top index {len(top_bytes):,} B / {top_gzip_bytes:,} B gzip")
+        if by_work:
+            none_pct = 100 * maslak_counts.get("none", 0) / len(by_work)
+            other_pct = 100 * fann_counts.get("other", 0) / len(by_work)
+            print(f"  maslak none: {none_pct:.1f}% | fann other: {other_pct:.1f}%")
+        if unmatched_creators:
+            print(f"  unmatched creator labels ({sum(unmatched_creators.values())} records; top 30):")
+            for name, count in unmatched_creators.most_common(30):
+                print(f"    {count:>6}  {name}")
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     site = "https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/"

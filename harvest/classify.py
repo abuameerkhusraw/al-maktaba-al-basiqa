@@ -6,10 +6,10 @@ import unicodedata
 # the normalised title + subjects (Urdu, Arabic, English).
 FANN_RULES = [
     ("fatawa",     "فتاویٰ",       ["فتاوی", "فتاوى", "فتوی", "فتوى", "fatawa", "fatwa", "fatawi", "fatawah"]),
+    ("sharh_hadith","شروحِ حدیث",  ["شرح صحیح", "شرح صحيح", "شرح سنن", "شرح مشکوة", "شرح مشکوۃ", "مرآۃ المناجیح", "مرآة المناجيح", "مراۃ المناجیح", "mirat ul manajih", "فتح الباری", "فتح الباري", "عمدة القاري", "عمدۃ القاری", "مرقاة", "مرقاۃ", "اشعۃ اللمعات", "نزہۃ القاری", "تحفۃ الاحوذی", "sharah bukhari", "sharh bukhari", "sharah sahih", "sharh sahih", "tafheem ul bukhari", "tafheem bukhari", "nuzhat ul qari"]),
     ("tafsir",     "تفسیر",        ["تفسیر", "تفسير", "tafsir", "tafseer", "tafheem", "تفہیم القرآن", "خزائن العرفان", "نور العرفان", "ضیاء القرآن", "معارف القرآن", "صراط الجنان", "maariful quran", "zia ul quran", "sirat ul jinan"]),
-    ("sharh_hadith","شروحِ حدیث",  ["شرح صحیح", "شرح صحيح", "شرح سنن", "شرح مشکوة", "شرح مشکوۃ", "مرآۃ المناجیح", "مرآة المناجيح", "مراۃ المناجیح", "mirat ul manajih", "فتح الباری", "فتح الباري", "عمدة القاري", "عمدۃ القاری", "مرقاة", "مرقاۃ", "اشعۃ اللمعات", "نزہۃ القاری", "تحفۃ الاحوذی", "sharah bukhari", "sharh bukhari", "sharah sahih", "sharh sahih", "nuzhat ul qari"]),
     ("usul_hadith","اصولِ حدیث",   ["مصطلح", "اصول حدیث", "اصول الحدیث", "علوم الحديث", "اسماء الرجال", "جرح", "rijal", "usool e hadees", "usul al-hadith"]),
-    ("hadith",     "حدیث",         ["حدیث", "حديث", "احادیث", "أحاديث", "صحیح", "صحيح", "سنن", "مسند", "مشکوة", "مشکوۃ", "مشكاة", "موطا", "ریاض الصالحین", "رياض الصالحين", "اربعین", "hadith", "hadees", "ahadees", "sunan", "musnad", "mishkat", "riyad", "riyaz us", "riaz us", "riyadh us", "bukhari", "sahih muslim", "muwatta", "arbaeen", "forty hadith"]),
+    ("hadith",     "حدیث",         ["حدیث", "حديث", "احادیث", "أحاديث", "صحیح", "صحيح", "سنن", "مسند", "مشکوة", "مشکوۃ", "مشكاة", "موطا", "ریاض الصالحین", "رياض الصالحين", "اربعین", "حصن الحصين", "حصن الحصین", "hadith", "hadees", "ahadees", "sunan", "musnad", "mishkat", "riyad", "riyaz us", "riaz us", "riyadh us", "hisn al hasin", "hisn ul hasin", "hisnul hasin", "bukhari", "sahih muslim", "muwatta", "arbaeen", "forty hadith"]),
     ("usul_fiqh",  "اصولِ فقہ",    ["اصول فقہ", "اصول الفقه", "أصول الفقه", "usul al-fiqh", "usool e fiqh", "نور الانوار", "اصول الشاشی"]),
     ("tasawwuf",   "تصوف",         ["تصوف", "تصوّف", "سلوک", "سلوك", "اولیاء", "أولياء", "ملفوظات", "مکتوبات", "مكتوبات", "کشف المحجوب", "كشف المحجوب", "احیاء علوم", "إحياء علوم", "مثنوی", "مثنوي", "sufi", "tasawwuf", "kashf al mahjoob", "kashf ul mahjoob", "kashful mahjoob", "ihya", "masnavi", "mathnawi", "maktubat", "malfuzat", "malfoozat", "auliya", "awliya"]),
     ("fiqh",       "فقہ",          ["فقہ", "فقه", "مسائل", "احکام", "أحكام", "نماز", "صلاة", "زکوة", "زکوۃ", "زكاة", "طلاق", "نکاح", "نكاح", "میراث", "فرائض", "بہار شریعت", "بہشتی زیور", "جنتی زیور", "ہدایہ", "الہدایہ", "هداية", "قدوری", "قدوري", "کنز الدقائق", "رد المحتار", "hidaya", "hedaya", "quduri", "fiqh", "namaz", "salah", "zakat", "talaq", "nikah", "masail", "bahar e shariat", "bahare shariat", "bahishti zewar", "behishti zewar", "jannati zewar", "hanafi"]),
@@ -54,6 +54,72 @@ def work_key(title: str, author: str = "") -> str:
 _AR_RUN = re.compile(r"[؀-ۿ][؀-ۿݐ-ݿ\s\d٠-٩۰-۹\-\(\)،:/]*")
 _JUNK_AR = re.compile(r"(مکمل|مكمل|کامل|كامل)\s*[\d٠-٩۰-۹]*\s*(جلدیں|جلدیں|جلد|مجلدات|اجزاء|حصے)?|\(\s*\)|پی ڈی ایف")
 _JUNK_EN = re.compile(r"\b(pdf|complete|full|urdu|arabic|book|books|free download|download|ebook|scan(ned)?)\b|\[[^\]]*\]|\.(pdf|docx?)$", re.I)
+
+
+_ROMAN_PHRASES = {
+    "riaz us saliheen": "ریاض الصالحین", "riyaz us saliheen": "ریاض الصالحین",
+    "riyad us saliheen": "ریاض الصالحین", "riyadh us saliheen": "ریاض الصالحین",
+    "gulistan by shaykh saadi": "گلستان شیخ سعدی", "gulistan by sheikh saadi": "گلستان شیخ سعدی",
+    "kashf al mahjoob": "کشف المحجوب", "kashf ul mahjoob": "کشف المحجوب",
+    "hisn ul hasin": "حصن حصین", "hisn al hasin": "حصن حصین", "hisnul hasin": "حصن حصین",
+    "sahih bukhari": "صحیح بخاری", "saheeh bukhari": "صحیح بخاری",
+    "bahar e shariat": "بہار شریعت", "bahare shariat": "بہار شریعت",
+    "fatawa rizvia": "فتاویٰ رضویہ", "fatawa razvia": "فتاویٰ رضویہ",
+    "mishkat al masabih": "مشکوٰۃ المصابیح", "mishkat ul masabih": "مشکوٰۃ المصابیح",
+    "mirat ul manajih": "مرآۃ المناجیح", "tafseer e naeemi": "تفسیر نعیمی",
+}
+_ROMAN_WORDS = {
+    "quran": "قرآن", "koran": "قرآن", "majeed": "مجید", "sahih": "صحیح", "saheeh": "صحیح",
+    "bukhari": "بخاری", "gulistan": "گلستان", "shaykh": "شیخ", "sheikh": "شیخ", "saadi": "سعدی",
+    "bahar": "بہار", "shariat": "شریعت", "fatawa": "فتاویٰ", "rizvia": "رضویہ", "razvia": "رضویہ",
+    "hisn": "حصن", "hasin": "حصین", "mishkat": "مشکوٰۃ", "masabih": "المصابیح", "kashf": "کشف",
+    "mahjoob": "المحجوب", "muhammad": "محمد", "urdu": "اردو", "arabic": "عربی", "farsi": "فارسی",
+    "translation": "ترجمہ", "tarjamah": "ترجمہ", "tarjama": "ترجمہ", "tarjuma": "ترجمہ",
+    "sharah": "شرح", "sharh": "شرح", "jild": "جلد", "volume": "جلد", "vol": "جلد", "volumes": "جلدیں",
+    "complete": "مکمل", "pakistani": "پاکستانی", "print": "پرنٹ", "lines": "لائنز", "with": "کے ساتھ",
+    "by": "بائے", "the": "دی", "of": "آف", "and": "اینڈ", "us": "اس", "ul": "ال", "al": "ال",
+    "e": "اِ", "ibn": "ابن", "imam": "امام", "kitab": "کتاب", "books": "کتب", "book": "کتاب",
+}
+_ROMAN_DIGRAPHS = (
+    ("kh", "خ"), ("gh", "غ"), ("sh", "ش"), ("ch", "چ"), ("zh", "ژ"),
+    ("bh", "بھ"), ("dh", "دھ"), ("ph", "پھ"), ("th", "تھ"), ("aa", "آ"),
+    ("ee", "ی"), ("ii", "ی"), ("oo", "و"), ("ou", "و"), ("ai", "اے"), ("au", "او"),
+)
+_ROMAN_LETTERS = {
+    "a": "ا", "b": "ب", "c": "ک", "d": "د", "e": "ی", "f": "ف", "g": "گ", "h": "ہ",
+    "i": "ی", "j": "ج", "k": "ک", "l": "ل", "m": "م", "n": "ن", "o": "و", "p": "پ",
+    "q": "ق", "r": "ر", "s": "س", "t": "ت", "u": "و", "v": "و", "w": "و", "x": "کس",
+    "y": "ی", "z": "ز",
+}
+
+
+def transliterate_roman_urdu(text: str) -> str:
+    """Approximate Roman Urdu/Islamic names in Urdu script using only stdlib data."""
+    n = norm(text)
+    if not n or re.search(r"[؀-ۿ]", n):
+        return str(text or "")
+    for phrase in sorted(_ROMAN_PHRASES, key=len, reverse=True):
+        n = re.sub(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", _ROMAN_PHRASES[phrase], n)
+    result = []
+    for token in n.split():
+        if re.fullmatch(r"[a-z]+", token):
+            if token in _ROMAN_WORDS:
+                result.append(_ROMAN_WORDS[token])
+                continue
+            out, i = [], 0
+            while i < len(token):
+                for roman, urdu in _ROMAN_DIGRAPHS:
+                    if token.startswith(roman, i):
+                        out.append(urdu)
+                        i += len(roman)
+                        break
+                else:
+                    out.append(_ROMAN_LETTERS.get(token[i], token[i]))
+                    i += 1
+            result.append("".join(out))
+        else:
+            result.append(token)
+    return " ".join(result)
 
 
 def clean_title(title: str) -> str:
