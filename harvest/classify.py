@@ -56,6 +56,72 @@ _JUNK_AR = re.compile(r"(مکمل|مكمل|کامل|كامل)\s*[\d٠-٩۰-۹]*\
 _JUNK_EN = re.compile(r"\b(pdf|complete|full|urdu|arabic|book|books|free download|download|ebook|scan(ned)?)\b|\[[^\]]*\]|\.(pdf|docx?)$", re.I)
 
 
+_ROMAN_PHRASES = {
+    "riaz us saliheen": "ریاض الصالحین", "riyaz us saliheen": "ریاض الصالحین",
+    "riyad us saliheen": "ریاض الصالحین", "riyadh us saliheen": "ریاض الصالحین",
+    "gulistan by shaykh saadi": "گلستان شیخ سعدی", "gulistan by sheikh saadi": "گلستان شیخ سعدی",
+    "kashf al mahjoob": "کشف المحجوب", "kashf ul mahjoob": "کشف المحجوب",
+    "hisn ul hasin": "حصن حصین", "hisn al hasin": "حصن حصین", "hisnul hasin": "حصن حصین",
+    "sahih bukhari": "صحیح بخاری", "saheeh bukhari": "صحیح بخاری",
+    "bahar e shariat": "بہار شریعت", "bahare shariat": "بہار شریعت",
+    "fatawa rizvia": "فتاویٰ رضویہ", "fatawa razvia": "فتاویٰ رضویہ",
+    "mishkat al masabih": "مشکوٰۃ المصابیح", "mishkat ul masabih": "مشکوٰۃ المصابیح",
+    "mirat ul manajih": "مرآۃ المناجیح", "tafseer e naeemi": "تفسیر نعیمی",
+}
+_ROMAN_WORDS = {
+    "quran": "قرآن", "koran": "قرآن", "majeed": "مجید", "sahih": "صحیح", "saheeh": "صحیح",
+    "bukhari": "بخاری", "gulistan": "گلستان", "shaykh": "شیخ", "sheikh": "شیخ", "saadi": "سعدی",
+    "bahar": "بہار", "shariat": "شریعت", "fatawa": "فتاویٰ", "rizvia": "رضویہ", "razvia": "رضویہ",
+    "hisn": "حصن", "hasin": "حصین", "mishkat": "مشکوٰۃ", "masabih": "المصابیح", "kashf": "کشف",
+    "mahjoob": "المحجوب", "muhammad": "محمد", "urdu": "اردو", "arabic": "عربی", "farsi": "فارسی",
+    "translation": "ترجمہ", "tarjamah": "ترجمہ", "tarjama": "ترجمہ", "tarjuma": "ترجمہ",
+    "sharah": "شرح", "sharh": "شرح", "jild": "جلد", "volume": "جلد", "vol": "جلد", "volumes": "جلدیں",
+    "complete": "مکمل", "pakistani": "پاکستانی", "print": "پرنٹ", "lines": "لائنز", "with": "کے ساتھ",
+    "by": "بائے", "the": "دی", "of": "آف", "and": "اینڈ", "us": "اس", "ul": "ال", "al": "ال",
+    "e": "اِ", "ibn": "ابن", "imam": "امام", "kitab": "کتاب", "books": "کتب", "book": "کتاب",
+}
+_ROMAN_DIGRAPHS = (
+    ("kh", "خ"), ("gh", "غ"), ("sh", "ش"), ("ch", "چ"), ("zh", "ژ"),
+    ("bh", "بھ"), ("dh", "دھ"), ("ph", "پھ"), ("th", "تھ"), ("aa", "آ"),
+    ("ee", "ی"), ("ii", "ی"), ("oo", "و"), ("ou", "و"), ("ai", "اے"), ("au", "او"),
+)
+_ROMAN_LETTERS = {
+    "a": "ا", "b": "ب", "c": "ک", "d": "د", "e": "ی", "f": "ف", "g": "گ", "h": "ہ",
+    "i": "ی", "j": "ج", "k": "ک", "l": "ل", "m": "م", "n": "ن", "o": "و", "p": "پ",
+    "q": "ق", "r": "ر", "s": "س", "t": "ت", "u": "و", "v": "و", "w": "و", "x": "کس",
+    "y": "ی", "z": "ز",
+}
+
+
+def transliterate_roman_urdu(text: str) -> str:
+    """Approximate Roman Urdu/Islamic names in Urdu script using only stdlib data."""
+    n = norm(text)
+    if not n or re.search(r"[؀-ۿ]", n):
+        return str(text or "")
+    for phrase in sorted(_ROMAN_PHRASES, key=len, reverse=True):
+        n = re.sub(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", _ROMAN_PHRASES[phrase], n)
+    result = []
+    for token in n.split():
+        if re.fullmatch(r"[a-z]+", token):
+            if token in _ROMAN_WORDS:
+                result.append(_ROMAN_WORDS[token])
+                continue
+            out, i = [], 0
+            while i < len(token):
+                for roman, urdu in _ROMAN_DIGRAPHS:
+                    if token.startswith(roman, i):
+                        out.append(urdu)
+                        i += len(roman)
+                        break
+                else:
+                    out.append(_ROMAN_LETTERS.get(token[i], token[i]))
+                    i += 1
+            result.append("".join(out))
+        else:
+            result.append(token)
+    return " ".join(result)
+
+
 def clean_title(title: str) -> str:
     """A readable display name: the Urdu/Arabic name when the uploader gave one, without
     transliterations, file words and 'complete N volumes' tails."""

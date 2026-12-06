@@ -6,7 +6,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "harvest"))
 
-from classify import detect_fann, is_generic, work_key  # noqa: E402
+from classify import detect_fann, is_generic, transliterate_roman_urdu, work_key  # noqa: E402
 from harvest import load_authors, match_author  # noqa: E402
 
 
@@ -33,6 +33,10 @@ class ClassificationTests(unittest.TestCase):
                 self.assertTrue(is_generic(work_key(title)))
         self.assertEqual(work_key("Bahar e Shariat Jild 1"), work_key("Bahar e Shariat Jild 2"))
 
+    def test_romanized_titles_are_rendered_in_urdu_script(self):
+        self.assertEqual(transliterate_roman_urdu("Riaz Us Saliheen"), "ریاض الصالحین")
+        self.assertTrue(transliterate_roman_urdu("Gulistan by Shaykh Saadi").startswith("گلستان شیخ سعدی"))
+
 
 class AuthorMatchingTests(unittest.TestCase):
     @classmethod
@@ -48,6 +52,19 @@ class AuthorMatchingTests(unittest.TestCase):
     def test_commentary_does_not_credit_original_author(self):
         author = match_author("unknown uploader", "شرح ریاض الصالحین", self.authors)
         self.assertIsNone(author)
+
+    def test_jilani_transliteration_matches_known_uploader_alias(self):
+        author = match_author("Shaykh Abdul Qadir Jilani", "Ghunyat al-Talibeen", self.authors)
+        self.assertIsNotNone(author)
+        self.assertEqual(author["display"], "شیخ عبد القادر جیلانی")
+        self.assertEqual(author["maslak"], "mutaqaddimin")
+
+    def test_ibn_khaldun_variant_matches_without_guessing_a_maslak(self):
+        author = match_author("ALLAMAH IBN E KHALDUN (RA)", "Tareekh Ibn e Khaldoon", self.authors)
+        self.assertIsNotNone(author)
+        self.assertEqual(author["display"], "ابن خلدون")
+        self.assertEqual(author["death"], "808")
+        self.assertEqual(author["maslak"], "")
 
 
 if __name__ == "__main__":

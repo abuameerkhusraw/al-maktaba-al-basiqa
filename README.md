@@ -4,7 +4,7 @@ A comprehensive free Islamic library — presented by Abu Ameer Khusraw.
 
 المکتبۃ الباسقۃ اردو اور عربی اسلامی کتابوں کا مفت آن لائن فہرست خانہ ہے۔ کتابیں فن، مسلک، زبان اور ہجری صدی کے لحاظ سے تلاش کریں، پھر انہیں ان کی اصل ویب سائٹ پر پڑھیں یا ڈاؤن لوڈ کریں۔ یہ منصوبہ کتابوں کی فائلیں اپنے پاس محفوظ نہیں کرتا۔
 
-A free catalogue of Urdu and Arabic Islamic books, browsable by subject (fann), school of thought (maslak), language and Hijri century. The library does not store any books itself: every book is read and downloaded from its original website.
+A free catalogue of Urdu and Arabic Islamic books, browsable by subject (fann), school of thought (maslak), language and Hijri century. The library does not store any books itself: every book is read and downloaded from its original website. In the Urdu interface, Latin-script titles are shown in an approximate Urdu-script transliteration; the original title remains searchable and is shown in English/Arabic interfaces.
 
 **Website:** https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/
 
