@@ -42,6 +42,8 @@ def book(url_lang):
         "description": (ld.get("description") or "").strip()[:600],
         "cover": ld.get("image") or "",
         "page": url,
+        # the site's own page-by-page reader opens inside our page (its PDFs download instead)
+        "reader": url.rstrip("/") + "/page-1" if lang == "ur" else url,
         "pdf": pdf.group(0) if pdf else "",
         "lang": lang,
         "year": (re.search(r"(\d{4})", ld.get("datePublished") or "") or [None, ""])[1] if ld.get("datePublished") else "",

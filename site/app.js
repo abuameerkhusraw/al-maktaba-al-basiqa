@@ -346,7 +346,8 @@
           <strong dir="auto">${volOf(r) != null && g.items.length > 1 && !/جلد|المجلد|الجزء|jild|vol/i.test(titleFor(r)) ? `<span class="chip vol">${esc(L.vol(num(volOf(r))))}</span> ` : ""}${esc(titleFor(r))}</strong>
           ${isSite(r) ? `<span class="by" dir="auto">${esc(r[2])}${r[8] ? " · " + esc(r[8]) : ""} · ${esc(r[12] || "")}</span>
           <div class="acts">
-            ${r[15] ? `<button class="btn" data-readpdf="${esc(r[15])}">${esc(L.read)}</button><a class="btn ghost" href="${esc(r[15])}" target="_blank" rel="noopener">${esc(L.download)}</a>` : ""}
+            ${r[17] || r[15] ? `<button class="btn" data-readpdf="${esc(r[17] || r[15])}">${esc(L.read)}</button>` : ""}
+            ${r[15] ? `<a class="btn ghost" href="${esc(r[15])}" target="_blank" rel="noopener">${esc(L.download)}</a>` : ""}
             <a class="btn ghost" href="${esc(r[14])}" target="_blank" rel="noopener">${esc(L.orig)}</a>
           </div>` : isTg(r) ? `<span class="by" dir="auto">${esc(r[12] || "")}${r[13] ? " · " + esc(r[13]) : ""}${r[8] ? " · " + esc(r[8]) : ""} · Telegram</span>
           <div class="acts"><a class="btn" href="${tgUrl(r)}" target="_blank" rel="noopener">${esc(L.openTg)}</a></div>` : `<span class="by" dir="auto">${esc(r[2])}${r[8] ? " · " + esc(r[8]) : ""} · ${esc(num(r[7] || 0))} ${esc(L.downloads)} · archive.org</span>
@@ -358,6 +359,7 @@
           <div class="files" id="files-${esc(r[0])}"></div>
         </div>`).join("")}`;
     document.title = `${g.title} — المکتبۃ الباسقۃ`;
+    renderSidebar();
     window.scrollTo({ top: 0 });
     loadDetails(g);
   }
@@ -430,7 +432,7 @@
     if (id && id.endsWith("/read")) { id = id.slice(0, -5); openReader = true; }
     if (id) {
       const g = state.byId[lang][id];
-      if (g) { state.pendingId = null; showBook(g); if (openReader && g.src === "archive") read(id); else if (openReader && g.items[0][15]) readPdf(g.items[0][15]); return; }
+      if (g) { state.pendingId = null; showBook(g); if (openReader && g.src === "archive") read(id); else if (openReader && (g.items[0][17] || g.items[0][15])) readPdf(g.items[0][17] || g.items[0][15]); return; }
       if (!state.full[lang]) { state.pendingId = id + (openReader ? "/read" : ""); $("#status").textContent = t().loading; requestFull(lang); return; }
       state.pendingId = null;
     }

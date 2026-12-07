@@ -236,7 +236,7 @@ def main():
                 (a["maslak"] if a else "") or b["site_maslak"],
                 century_of(a["death"]) if a and a["death"] else None,
                 "" if is_generic(wk) else wk, 300, b["year"], b["source"],
-                b["alt_title"][:200], "", b["site_label"], "", b["page"], b["pdf"], b["cover"],
+                b["alt_title"][:200], "", b["site_label"], "", b["page"], b["pdf"], b["cover"], b.get("reader", ""),
             ])
             site_count += 1
         print(f"  other sites books added: {site_count}")
