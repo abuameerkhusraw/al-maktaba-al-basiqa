@@ -145,7 +145,8 @@ def main():
     corrections = load_corrections()
     meta = {"updated": time.strftime("%Y-%m-%d"), "languages": {}, "fann": FANN_LABELS, "maslak": MASLAK_LABELS}
     meta["authors"] = {a["display"]: {"maslak": a["maslak"], "death": a["death"]} for a in authors}
-    tg_books = telegram.harvest() if os.environ.get("SKIP_TELEGRAM") != "1" else []
+    # Telegram is off: its public previews list few real books and files cannot be read on the site
+    tg_books = telegram.harvest() if os.environ.get("USE_TELEGRAM") == "1" else []
     meta["sources"] = {"archive": "archive.org", "telegram": "Telegram"}
     for lang, label, query, limit in QUERIES:
         print("Harvesting", label)
