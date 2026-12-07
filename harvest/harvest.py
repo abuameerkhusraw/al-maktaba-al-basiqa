@@ -16,7 +16,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
-from sources import dawateislami
+from sources import alahazratnetwork, dawateislami
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -149,7 +149,10 @@ def main():
     # Telegram is off: its public previews list few real books and files cannot be read on the site
     tg_books = telegram.harvest() if os.environ.get("USE_TELEGRAM") == "1" else []
     # other book sites: (key, module, label shown on the site, maslak of the publisher or "")
-    SITES = [("dawateislami", dawateislami, "دعوت اسلامی", "ahlesunnat")]
+    SITES = [
+        ("dawateislami", dawateislami, "دعوت اسلامی", "ahlesunnat"),
+        ("alahazratnetwork", alahazratnetwork, "اعلیٰ حضرت نیٹ ورک", "ahlesunnat"),
+    ]
     site_books = []
     for key, mod, site_label, site_maslak in SITES:
         if os.environ.get("SKIP_SITES") == "1":

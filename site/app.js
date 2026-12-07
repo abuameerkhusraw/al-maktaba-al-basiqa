@@ -89,7 +89,7 @@
   const REPO = "https://github.com/abuameerkhusraw/al-maktaba-al-basiqa";
   const isTg = r => r[9] === "telegram";
   const tgUrl = r => `https://t.me/${r[0].slice(3)}`;
-  const SRC = { archive: "archive.org", telegram: "Telegram", dawateislami: "دعوت اسلامی" };
+  const SRC = { archive: "archive.org", telegram: "Telegram", dawateislami: "دعوت اسلامی", alahazratnetwork: "اعلیٰ حضرت نیٹ ورک" };
   // books kept on other sites: r[12] site name, r[14] book page, r[15] PDF, r[16] cover
   const isSite = r => r[9] && r[9] !== "archive" && r[9] !== "telegram";
   const coverOf = r => isSite(r) ? (r[16] || "") : cover(r[0]);
@@ -132,7 +132,7 @@
     };
     list("#sideMaslak", "#fMaslak", Object.entries(L.maslakL), count("maslak"));
     list("#sideFann", "#fFann", Object.entries(L.fannL), count("fann"));
-    list("#sideSource", "#fSource", Object.entries(SRC), count("src"));
+    list("#sideSource", "#fSource", Object.entries({ ...SRC, ...((state.meta && state.meta.sources) || {}) }), count("src"));
     const cents = count("century");
     list("#sideCentury", "#fCentury", Object.keys(cents).filter(c => c !== "null").map(Number).sort((a, b) => a - b).map(c => [String(c), L.cent(num(c))]), cents);
   }
