@@ -6,7 +6,7 @@ from .common import get, json_ld, pmap, sitemap_locs
 
 SITE = "https://www.dawateislami.net"
 MAPS = {"ur": ["/sitemap-books-urdu1.xml", "/sitemap-books-urdu2.xml"], "ar": ["/sitemap-books-العربية1.xml"]}
-PDF = re.compile(r"https://data2\.dawateislami\.net/Data/Books/Download/[^\"' ]+?\.pdf")
+PDF = re.compile(r"https://data2\.dawateislami\.net/Data/Books/Download/+[^\"' ]+?\.pdf")
 
 
 def book_urls(lang):
@@ -25,6 +25,8 @@ def book(url_lang):
     if not page:
         return None
     ld = json_ld(page) or {}
+    if isinstance(ld.get("mainEntity"), dict):  # the Arabic site nests the book inside mainEntity
+        ld = ld["mainEntity"]
     title = (ld.get("name") or "").strip()
     if not title:
         return None
