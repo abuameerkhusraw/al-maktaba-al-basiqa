@@ -66,10 +66,14 @@ def _get(url, tries=3):
 def channel_books(channel, max_pages):
     """Newest-first walk through a channel's preview pages; returns (channel title, [book posts])."""
     books, before, title = [], None, ""
+    stats = {"pages": 0, "messages": 0, "documents": 0, "other_ext": {}}
     for _ in range(max_pages):
         page = _get(f"https://t.me/s/{channel}" + (f"?before={before}" if before else ""))
         if not page:
             break
+        stats["pages"] += 1
+        if stats["pages"] == 1 and "tgme_widget_message" not in page:
+            stats["note"] = re.sub(r"\s+", " ", _text(page))[:160]
         if not title:
             m = _CH_TITLE.search(page)
             title = _text(m.group(1)) if m else channel
@@ -83,11 +87,15 @@ def channel_books(channel, max_pages):
                 ids.append(int(post.rsplit("/", 1)[1]))
             except ValueError:
                 continue
+            stats["messages"] += 1
             dm = _DOC_TITLE.search(block)
             if not dm:
                 continue
+            stats["documents"] += 1
             fname = _text(dm.group(1))
             if not BOOK_EXT.search(fname):
+                ext = (fname.rsplit(".", 1)[-1] if "." in fname else "(none)")[:8].lower()
+                stats["other_ext"][ext] = stats["other_ext"].get(ext, 0) + 1
                 continue
             tm, vm, ym, em = _TEXT.search(block), _VIEWS.search(block), _DATE.search(block), _DOC_EXTRA.search(block)
             books.append({
@@ -102,7 +110,11 @@ def channel_books(channel, max_pages):
             break
         before = min(ids)
         time.sleep(0.5)
+    channel_books.stats[channel] = stats
     return title, books
+
+
+channel_books.stats = {}
 
 
 def harvest(max_pages=30, workers=6):
@@ -111,7 +123,9 @@ def harvest(max_pages=30, workers=6):
     print(f"Harvesting Telegram ({len(channels)} channels, up to {max_pages} pages each)")
     with ThreadPoolExecutor(workers) as ex:
         for ch, (title, books) in zip(channels, ex.map(lambda c: channel_books(c, max_pages), channels)):
-            print(f"  {ch}: {len(books)} books")
+            st = channel_books.stats.get(ch, {})
+            print(f"  {ch}: {len(books)} books | pages {st.get('pages')} messages {st.get('messages')} "
+                  f"documents {st.get('documents')} other {st.get('other_ext')} {st.get('note', '')}")
             for b in books:
                 b["channel"], b["channel_title"] = ch, title
             out.extend(books)
