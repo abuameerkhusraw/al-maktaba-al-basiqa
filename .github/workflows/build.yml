@@ -23,8 +23,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      public: ${{ steps.vis.outputs.public }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check repository visibility (GitHub Pages needs a public repository on the free plan)
+        id: vis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api repos/${{ github.repository }} --jq .private)" = "true" ]; then
+            echo "public=false" >> "$GITHUB_OUTPUT"; echo "Repository is private: site will be built but not published."
+          else
+            echo "public=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -66,11 +78,14 @@ jobs:
       - name: Stamp file versions (so browsers fetch the new app.js and style.css)
         run: sed -i "s/app\.js\"/app.js?v=${GITHUB_SHA::7}\"/; s/style\.css\"/style.css?v=${GITHUB_SHA::7}\"/" site/index.html && grep -o 'app.js?v=[a-z0-9]*' site/index.html
       - uses: actions/configure-pages@v5
+        if: steps.vis.outputs.public == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.vis.outputs.public == 'true'
         with:
           path: site
   deploy:
     needs: build
+    if: needs.build.outputs.public == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
