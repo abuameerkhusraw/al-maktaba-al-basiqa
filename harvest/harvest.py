@@ -27,7 +27,8 @@ MASLAK_LABELS = {
     "ahlehadith": "اہلحدیث / سلفی",
     "shia": "شیعہ",
     "qadiani": "قادیانی",
-    "other": "دیگر",
+    "ghair_muslim": "غیر مسلم",
+    "other": "دیگر بدمذہب",
     "none": "غیر متعین",
 }
 
@@ -107,6 +108,15 @@ def load_titles():
         return {r["identifier"].strip(): r["title_ur"].strip() for r in csv.DictReader(f) if r.get("title_ur", "").strip()}
 
 
+def load_corrections():
+    """Approved fixes from reports (data/corrections.csv); an empty cell leaves that field as harvested."""
+    path = os.path.join(ROOT, "data", "corrections.csv")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["identifier"].strip(): r for r in csv.DictReader(f) if r.get("identifier", "").strip()}
+
+
 def match_author(creator, title, authors):
     """1) author name in the creator field, 2) a known work in the title,
     3) a long author name inside the title (e.g. 'Kashf al-Mahjoob by Data Ganj Bakhsh')."""
@@ -131,7 +141,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     authors = load_authors()
     titles_ur = load_titles()
+    corrections = load_corrections()
     meta = {"updated": time.strftime("%Y-%m-%d"), "languages": {}, "fann": FANN_LABELS, "maslak": MASLAK_LABELS}
+    meta["authors"] = {a["display"]: {"maslak": a["maslak"], "death": a["death"]} for a in authors}
     for lang, label, query, limit in QUERIES:
         print("Harvesting", label)
         raw = scrape(query, limit)
@@ -181,6 +193,16 @@ def main():
                 if name and name != r[1]:
                     r[10] = r[10] or r[1]
                     r[1] = name
+        for r in records:
+            fix = corrections.get(r[0])
+            if not fix:
+                continue
+            for col, i in (("title", 1), ("author", 2), ("fann", 3), ("maslak", 4)):
+                v = (fix.get(col) or "").strip()
+                if v:
+                    if i == 1 and not r[10]:
+                        r[10] = r[1]
+                    r[i] = v
         with open(os.path.join(OUT, f"books-{lang}.json"), "w", encoding="utf-8") as f:
             json.dump(records, f, ensure_ascii=False, separators=(",", ":"))
         # small first file (most-read books) so the page shows something at once on slow networks

@@ -6,7 +6,9 @@
   const state = { meta: null, lang: null, ui: "ur", books: {}, full: {}, loadingFull: {}, byId: {}, groups: [], page: 1, current: null };
 
   const T = {
-    ur: { dir: "rtl", intro: n => `یہاں اردو اور عربی کی ${n} اسلامی کتب موجود ہیں۔ فن، مسلک یا صدی منتخب کر کے تلاش کریں، اور کتاب اس کی اصل ویب سائٹ سے پڑھیں یا ڈاؤن لوڈ کریں۔`,
+    ur: { dir: "rtl", report: "غلطی کی اطلاع", share: "WhatsApp پر بھیجیں", vol: n => `جلد ${n}`, death: d => `وفات: ${d}ھ`, authorBooks: n => `اس مصنف کی ${n} کتب`,
+      warn: m => `تنبیہ: یہ کتاب ${m} کی ہے۔ یہ اہلِ علم کے کام کی ہے؛ عوامِ اہلسنت از خود اس کا مطالعہ نہ کریں۔`, reportBody: "درست معلومات یہاں لکھیں (نام / مصنف / فن / مسلک):",
+      intro: n => `یہاں اردو اور عربی کی ${n} اسلامی کتب موجود ہیں۔ فن، مسلک یا صدی منتخب کر کے تلاش کریں، اور کتاب اس کی اصل ویب سائٹ سے پڑھیں یا ڈاؤن لوڈ کریں۔`,
       featured: "مشہور کتب", byFann: "فنون", filtersBtn: "فلٹر", roman: "رومن اردو", openingReader: "کتاب کھل رہی ہے…",
       year: "سال", downloads: "ڈاؤن لوڈز", details: "تفصیل", contact: "غلطی کی اطلاع یا تجویز", clear: "سب صاف کریں",
       copyright: "کتب کے جملہ حقوق ان کے ناشرین اور مصنفین کے پاس ہیں۔ اگر کوئی کتاب یہاں نہیں ہونی چاہیے تو اطلاع دیں، فہرست سے ہٹا دی جائے گی۔",
@@ -20,8 +22,10 @@
       cent: c => `${c}ویں صدی`, updated: d => `فہرست ${d} کو تازہ کی گئی`, tabs: { ur: "اردو کتب", ar: "عربی کتب" },
       footer: "یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا؛ ہر کتاب اپنی اصل ویب سائٹ (مثلاً archive.org) سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔ فہرست ہر ہفتے خود بخود تازہ ہوتی ہے۔",
       fannL: { fatawa: "فتاویٰ", tafsir: "تفسیر", quran: "علوم القرآن", sharh_hadith: "شروحِ حدیث", usul_hadith: "اصولِ حدیث", hadith: "حدیث", usul_fiqh: "اصولِ فقہ", fiqh: "فقہ", aqaid: "عقائد", tasawwuf: "تصوف", seerah: "سیرت", tareekh: "تاریخ و تراجم", lugha: "لغت و ادب", nahw: "نحو و صرف", mantiq: "منطق و فلسفہ", other: "دیگر" },
-      maslakL: { ahlesunnat: "اہلسنت و جماعت", deobandi: "دیوبندی", ahlehadith: "اہلحدیث / سلفی", shia: "شیعہ", qadiani: "قادیانی", other: "دیگر", none: "غیر متعین" } },
-    ar: { dir: "rtl", intro: n => `تضم المكتبة ${n} كتابًا إسلاميًا بالأردية والعربية. ابحث حسب الفن أو المذهب أو القرن، واقرأ الكتاب أو حمِّله من موقعه الأصلي.`,
+      maslakL: { ahlesunnat: "اہلسنت و جماعت", deobandi: "دیوبندی", ahlehadith: "اہلحدیث / سلفی", shia: "شیعہ", qadiani: "قادیانی", ghair_muslim: "غیر مسلم", other: "دیگر بدمذہب", none: "غیر متعین" } },
+    ar: { dir: "rtl", report: "الإبلاغ عن خطأ", share: "أرسل عبر واتساب", vol: n => `المجلد ${n}`, death: d => `الوفاة: ${d}هـ`, authorBooks: n => `${n} كتاب لهذا المؤلف`,
+      warn: m => `تنبيه: هذا الكتاب من كتب ${m}. وهو لأهل العلم؛ فلا يطالعه عامة أهل السنة من تلقاء أنفسهم.`, reportBody: "اكتب المعلومات الصحيحة هنا (العنوان / المؤلف / الفن / المذهب):",
+      intro: n => `تضم المكتبة ${n} كتابًا إسلاميًا بالأردية والعربية. ابحث حسب الفن أو المذهب أو القرن، واقرأ الكتاب أو حمِّله من موقعه الأصلي.`,
       featured: "كتب مشهورة", byFann: "الفنون", filtersBtn: "التصفية", roman: "أردو بحروف لاتينية", openingReader: "جارٍ فتح الكتاب…",
       year: "السنة", downloads: "التحميلات", details: "الوصف", contact: "الإبلاغ عن خطأ أو اقتراح", clear: "مسح الكل",
       copyright: "حقوق الكتب محفوظة لناشريها ومؤلفيها. إن كان ينبغي إزالة كتاب فأخبرونا ليُحذف من الفهرس.",
@@ -35,8 +39,10 @@
       cent: c => `القرن ${c}`, updated: d => `حُدِّث الفهرس في ${d}`, tabs: { ur: "كتب أردية", ar: "كتب عربية" },
       footer: "لا تحفظ هذه المكتبة الكتب لديها؛ يُقرأ كل كتاب ويُحمَّل من موقعه الأصلي (مثل archive.org). يُحدَّث الفهرس تلقائيًا كل أسبوع.",
       fannL: { fatawa: "الفتاوى", tafsir: "التفسير", quran: "علوم القرآن", sharh_hadith: "شروح الحديث", usul_hadith: "مصطلح الحديث", hadith: "الحديث", usul_fiqh: "أصول الفقه", fiqh: "الفقه", aqaid: "العقيدة", tasawwuf: "التصوف", seerah: "السيرة", tareekh: "التاريخ والتراجم", lugha: "اللغة والأدب", nahw: "النحو والصرف", mantiq: "المنطق والفلسفة", other: "أخرى" },
-      maslakL: { ahlesunnat: "أهل السنة والجماعة", deobandi: "الديوبندية", ahlehadith: "أهل الحديث / السلفية", shia: "الشيعة", qadiani: "القاديانية", other: "أخرى", none: "غير محدد" } },
-    en: { dir: "ltr", intro: n => `${n} Urdu and Arabic Islamic books. Browse by subject, school of thought or century, then read or download each book from its original website.`,
+      maslakL: { ahlesunnat: "أهل السنة والجماعة", deobandi: "الديوبندية", ahlehadith: "أهل الحديث / السلفية", shia: "الشيعة", qadiani: "القاديانية", ghair_muslim: "غير المسلمين", other: "فرق أخرى", none: "غير محدد" } },
+    en: { dir: "ltr", report: "Report a mistake", share: "Send on WhatsApp", vol: n => `Vol. ${n}`, death: d => `Died ${d} AH`, authorBooks: n => `${n} books by this author`,
+      warn: m => `Caution: this book is by ${m}. It is meant for scholars; ordinary Ahl-e-Sunnat readers should not study it on their own.`, reportBody: "Write the correct details here (title / author / subject / school of thought):",
+      intro: n => `${n} Urdu and Arabic Islamic books. Browse by subject, school of thought or century, then read or download each book from its original website.`,
       featured: "Famous books", byFann: "Subjects", filtersBtn: "Filters", roman: "Roman Urdu", openingReader: "Opening the book…",
       year: "Year", downloads: "Downloads", details: "Description", contact: "Report a mistake or suggest a book", clear: "Clear all",
       copyright: "All rights to the books belong to their publishers and authors. If a book should not be listed, tell us and it will be removed from the catalogue.",
@@ -50,7 +56,7 @@
       cent: c => `Century ${c}`, updated: d => `Catalogue updated on ${d}`, tabs: { ur: "Urdu books", ar: "Arabic books" },
       footer: "This library does not keep any books itself; every book is read and downloaded from its original website (such as archive.org). The catalogue updates itself every week.",
       fannL: { fatawa: "Fatawa", tafsir: "Tafsir", quran: "Quranic sciences", sharh_hadith: "Hadith commentaries", usul_hadith: "Hadith sciences", hadith: "Hadith", usul_fiqh: "Usul al-Fiqh", fiqh: "Fiqh", aqaid: "Aqeedah", tasawwuf: "Tasawwuf", seerah: "Seerah", tareekh: "History & biography", lugha: "Language & literature", nahw: "Grammar", mantiq: "Logic & philosophy", other: "Other" },
-      maslakL: { ahlesunnat: "Ahl-e-Sunnat wa Jama'at", deobandi: "Deobandi", ahlehadith: "Ahl-e-Hadith / Salafi", shia: "Shia", qadiani: "Qadiani", other: "Other", none: "Not identified" } },
+      maslakL: { ahlesunnat: "Ahl-e-Sunnat wa Jama'at", deobandi: "Deobandi", ahlehadith: "Ahl-e-Hadith / Salafi", shia: "Shia", qadiani: "Qadiani", ghair_muslim: "Non-Muslim", other: "Other sects", none: "Not identified" } },
   };
   const t = () => T[state.ui];
   const num = n => Number(n).toLocaleString(state.ui === "en" ? "en-US" : state.ui === "ar" ? "ar-EG" : "ur-PK");
@@ -76,6 +82,11 @@
   };
   const isRoman = s => /^[\x00-\x7F\s]+$/.test(s || "") && /[a-z]/i.test(s || "");
   const titleFor = r => state.ui === "ur" ? r[1] : (r[11] || r[1]);
+  const DIG = { "٠": 0, "١": 1, "٢": 2, "٣": 3, "٤": 4, "٥": 5, "٦": 6, "٧": 7, "٨": 8, "٩": 9, "۰": 0, "۱": 1, "۲": 2, "۳": 3, "۴": 4, "۵": 5, "۶": 6, "۷": 7, "۸": 8, "۹": 9 };
+  const VOL_RE = /(?:جلد|ج|حصہ|حصه|الجزء|الجزء|المجلد|مجلد|jild|jilid|vol(?:ume)?|part|juz)[\s._#:-]*([0-9٠-٩۰-۹]{1,3})(?![0-9٠-٩۰-۹])/i;
+  const volOf = r => { const m = `${r[10] || ""} ${r[1]} ${r[0].replace(/[_-]/g, " ")}`.match(VOL_RE); return m ? +m[1].replace(/[٠-٩۰-۹]/g, d => DIG[d]) : null; };
+  const WARN = new Set(["deobandi", "ahlehadith", "shia", "qadiani", "ghair_muslim", "other"]);
+  const REPO = "https://github.com/abuameerkhusraw/al-maktaba-al-basiqa";
   const cover = id => `https://archive.org/services/img/${enc(id)}`;
 
   function applyUI() {
@@ -133,6 +144,12 @@
     for (const g of map.values()) {
       g.items.sort((a, b) => b[7] - a[7]);
       const h = g.items[0];
+      // volumes of one book in order (جلد 1، 2، 3 …) when most copies carry a volume number
+      if (g.items.length > 1) {
+        const v = new Map(g.items.map(i => [i, volOf(i)]));
+        if ([...v.values()].filter(x => x != null).length * 2 >= g.items.length)
+          g.items.sort((a, b) => (v.get(a) ?? 1e9) - (v.get(b) ?? 1e9) || b[7] - a[7]);
+      }
       g.id = h[0]; g.title = titleFor(h); g.author = h[2]; g.fann = h[3];
       g.maslak = g.items.find(i => i[4])?.[4] || "none";
       if (g.maslak === "mutaqaddimin") g.maslak = "ahlesunnat";
@@ -221,6 +238,37 @@
       <div class="fanns">${fanns.map(k => `<button data-fann="${k}"><b>${esc(L.fannL[k])}</b><span>${esc(num(counts[k]))}</span></button>`).join("")}</div>`;
   }
 
+  function card(g) {
+    const L = t();
+    return `
+      <a class="card" href="#/${state.lang}/book/${enc(g.id)}">
+        <img class="cover" src="${cover(g.id)}" alt="" loading="lazy" onerror="this.onerror=null;this.removeAttribute('src');this.classList.add('cover-fallback')">
+        <span class="txt">
+          <h3 dir="auto">${esc(g.title)}</h3>
+          <span class="by" dir="auto">${esc(g.author || L.unknown)}</span>
+          <span class="chips">${chips(g)}</span>
+        </span>
+      </a>`;
+  }
+
+  function showAuthor(name) {
+    const L = t(), lang = state.lang;
+    state.current = null;
+    const books = state.books[lang].filter(g => g.author === name).sort((a, b) => b.pop - a.pop);
+    const info = (state.meta.authors || {})[name] || {};
+    $("#list").hidden = true; $("#pager").hidden = true; $("#home").hidden = true;
+    const b = $("#book");
+    b.hidden = false;
+    const line = [info.maslak ? L.maslakL[info.maslak] : "", info.death ? L.death(info.death) : "", L.authorBooks(num(books.length))].filter(Boolean).join(" · ");
+    b.innerHTML = `
+      <button class="back" id="back">${esc(L.back)}</button>
+      <h2 dir="auto">${esc(name)}</h2>
+      <p class="meta">${esc(line)}</p>
+      <div class="list">${books.map(card).join("")}</div>`;
+    document.title = `${name} — المکتبۃ الباسقۃ`;
+    window.scrollTo({ top: 0 });
+  }
+
   function render() {
     const L = t();
     state.current = null;
@@ -232,15 +280,7 @@
     state.page = Math.min(state.page, pages);
     const start = (state.page - 1) * PER_PAGE;
     $("#status").textContent = L.books(num(list.length)) + (state.full[state.lang] ? "" : " …");
-    $("#list").innerHTML = list.slice(start, start + PER_PAGE).map(g => `
-      <a class="card" href="#/${state.lang}/book/${enc(g.id)}">
-        <img class="cover" src="${cover(g.id)}" alt="" loading="lazy" onerror="this.onerror=null;this.removeAttribute('src');this.classList.add('cover-fallback')">
-        <span class="txt">
-          <h3 dir="auto">${esc(g.title)}</h3>
-          <span class="by" dir="auto">${esc(g.author || L.unknown)}</span>
-          <span class="chips">${chips(g)}</span>
-        </span>
-      </a>`).join("") || `<p>${esc(L.none)}</p>`;
+    $("#list").innerHTML = list.slice(start, start + PER_PAGE).map(card).join("") || `<p>${esc(L.none)}</p>`;
     $("#pager").innerHTML = pages > 1 ? `
       <button ${state.page <= 1 ? "disabled" : ""} data-p="${state.page - 1}">${esc(L.prev)}</button>
       <span>${esc(L.page(num(state.page), num(pages)))}</span>
@@ -259,16 +299,21 @@
         <img class="cover big" src="${cover(g.id)}" alt="" onerror="this.onerror=null;this.removeAttribute('src');this.classList.add('cover-fallback')">
         <div>
           <h2 dir="auto">${esc(g.title)}</h2>
-          <p class="by" dir="auto">${esc(g.author || L.unknown)}</p>
+          <p class="by" dir="auto">${g.author ? `<a href="#/${state.lang}/author/${enc(g.author)}">${esc(g.author)}</a>` : esc(L.unknown)}</p>
           <p class="chips">${chips(g)}</p>
           <p class="meta" id="bookMeta"></p>
+          <div class="acts">
+            <a class="btn ghost" href="https://wa.me/?text=${enc(g.title + "\n" + location.href)}" target="_blank" rel="noopener">${esc(L.share)}</a>
+            <a class="btn ghost" href="${REPO}/issues/new?title=${enc("غلطی: " + g.title)}&body=${enc(`کتاب: ${g.title}\nمصنف: ${g.author || "-"}\nفن: ${L.fannL[g.fann] || g.fann}\nمسلک: ${L.maslakL[g.maslak] || g.maslak}\nشناخت: ${g.id}\nلنک: ${location.href}\n\n${L.reportBody}\n`)}" target="_blank" rel="noopener">${esc(L.report)}</a>
+          </div>
         </div>
       </div>
+      ${WARN.has(g.maslak) ? `<p class="warn">${esc(L.warn(L.maslakL[g.maslak]))}</p>` : ""}
       <div id="desc" class="desc" dir="auto"></div>
       <div id="readerBox"></div>
       ${g.items.map(r => `
         <div class="edition">
-          <strong dir="auto">${esc(titleFor(r))}</strong>
+          <strong dir="auto">${volOf(r) != null && g.items.length > 1 ? `<span class="chip vol">${esc(L.vol(num(volOf(r))))}</span> ` : ""}${esc(titleFor(r))}</strong>
           <span class="by" dir="auto">${esc(r[2])}${r[8] ? " · " + esc(r[8]) : ""} · ${esc(num(r[7] || 0))} ${esc(L.downloads)} · archive.org</span>
           <div class="acts">
             <button class="btn" data-read="${esc(r[0])}">${esc(L.read)}</button>
@@ -328,11 +373,16 @@
 
   // routing: #/ur  ·  #/ar  ·  #/ur/book/<archive id>
   async function route() {
-    const m = location.hash.match(/^#\/(\w+)(?:\/book\/(.+))?$/);
+    const m = location.hash.match(/^#\/(\w+)(?:\/(book|author)\/(.+))?$/);
     const langs = Object.keys(state.meta.languages);
     const lang = m && langs.includes(m[1]) ? m[1] : (state.lang || langs[0]);
     if (lang !== state.lang) await setLang(lang);
-    const id = m && m[2] ? decodeURIComponent(m[2]) : null;
+    if (m && m[2] === "author") {
+      const name = decodeURIComponent(m[3]);
+      if (!state.full[lang]) { await requestFull(lang); }
+      return showAuthor(name);
+    }
+    const id = m && m[2] === "book" ? decodeURIComponent(m[3]) : null;
     if (id) {
       const g = state.byId[lang][id];
       if (g) { state.pendingId = null; return showBook(g); }
@@ -363,7 +413,7 @@
   $("#book").addEventListener("click", e => {
     const el = e.target.closest("button");
     if (!el) return;
-    if (el.id === "back") return history.length > 1 && state.cameFromList ? history.back() : go(`#/${state.lang}`);
+    if (el.id === "back") return state.stack.length > 1 ? history.back() : go(`#/${state.lang}`);
     if (el.dataset.read) return read(el.dataset.read);
     if (el.dataset.files) return showFiles(el.dataset.files);
   });
@@ -383,8 +433,11 @@
     applyUI();
   });
   let lastHash = location.hash;
+  state.stack = [location.hash];
   window.addEventListener("hashchange", () => {
-    state.cameFromList = !/\/book\//.test(lastHash) && /\/book\//.test(location.hash);
+    state.cameFromList = !/\/(book|author)\//.test(lastHash) && /\/(book|author)\//.test(location.hash);
+    const st = state.stack;
+    if (st.length > 1 && st[st.length - 2] === location.hash) st.pop(); else st.push(location.hash);
     lastHash = location.hash;
     route();
   });
