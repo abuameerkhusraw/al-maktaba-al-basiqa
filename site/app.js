@@ -476,8 +476,9 @@
     const b = e.target.closest("button[data-sel]");
     if (!b) return;
     const sel = $(b.dataset.sel);
-    sel.value = sel.value === b.dataset.v ? "" : b.dataset.v;
-    if (![...sel.options].some(o => o.value === sel.value)) sel.add(new Option(sel.value, sel.value)), sel.value = b.dataset.v;
+    const v = sel.value === b.dataset.v ? "" : b.dataset.v;
+    if (![...sel.options].some(o => o.value === v)) sel.add(new Option(v, v));
+    sel.value = v;
     state.listScroll = 0;
     drawer(false);
     refresh();
