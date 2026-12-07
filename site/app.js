@@ -6,51 +6,51 @@
   const state = { meta: null, lang: null, ui: "ur", books: {}, full: {}, loadingFull: {}, byId: {}, groups: [], page: 1, current: null };
 
   const T = {
-    ur: { dir: "rtl", intro: n => `اردو اور عربی اسلامی کتب کا مفت جامع کتب خانہ — اس میں ${n} کتابیں ہیں۔ فن، مسلک اور صدی کے لحاظ سے تلاش کریں، اور اصل ماخذ سے پڑھیں یا ڈاؤن لوڈ کریں۔`,
+    ur: { dir: "rtl", intro: n => `یہاں اردو اور عربی کی ${n} اسلامی کتب موجود ہیں۔ فن، مسلک یا صدی منتخب کر کے تلاش کریں، اور کتاب اس کی اصل ویب سائٹ سے پڑھیں یا ڈاؤن لوڈ کریں۔`,
       featured: "مشہور کتب", byFann: "فنون", filtersBtn: "فلٹر", roman: "رومن اردو", openingReader: "کتاب کھل رہی ہے…",
       year: "سال", downloads: "ڈاؤن لوڈز", details: "تفصیل", contact: "غلطی کی اطلاع یا تجویز", clear: "سب صاف کریں",
       copyright: "کتب کے جملہ حقوق ان کے ناشرین اور مصنفین کے پاس ہیں۔ اگر کوئی کتاب یہاں نہیں ہونی چاہیے تو اطلاع دیں، فہرست سے ہٹا دی جائے گی۔",
-      brandSub: "جامع اسلامی کتب خانہ · پیشکش: ابو امیر خسرو", searchPh: "کتاب یا مصنف کا نام لکھیں…",
+      brandName: "المکتبۃ الباسقۃ", brandSub: "مفت اسلامی کتب خانہ · پیشکش: ابو امیر خسرو", searchPh: "کتاب یا مصنف کا نام لکھیں…",
       fann: "فن", maslak: "مسلک", century: "صدی (ہجری)", sort: "ترتیب", pop: "زیادہ پڑھی گئی", byTitle: "نام کے لحاظ سے",
       allFann: "سب فنون", all: "سب", allCent: "سب صدیاں", books: n => `${n} کتب`, loading: "فہرست لوڈ ہو رہی ہے…",
       notReady: "فہرست ابھی تیار نہیں ہوئی۔ کچھ دیر بعد دوبارہ کوشش کریں۔", none: "کوئی کتاب نہیں ملی۔", unknown: "مصنف نامعلوم",
       back: "← فہرست پر واپس", read: "پڑھیں", download: "ڈاؤن لوڈ (PDF / Word)", orig: "اصل صفحہ",
       filesLoading: "فائلیں تلاش ہو رہی ہیں…", noFiles: "اس نسخے میں PDF یا Word فائل نہیں ملی؛", filesErr: "فائلوں کی فہرست نہیں مل سکی؛",
       seeOrig: "اصل صفحہ دیکھیں۔", copies: n => `${n} نسخے / جلدیں`, prev: "پچھلا", next: "اگلا", page: (a, b) => `صفحہ ${a} از ${b}`,
-      cent: c => `${c}ویں صدی`, updated: d => `آخری تازہ کاری: ${d}`, tabs: { ur: "اردو کتب", ar: "عربی کتب" },
+      cent: c => `${c}ویں صدی`, updated: d => `فہرست ${d} کو تازہ کی گئی`, tabs: { ur: "اردو کتب", ar: "عربی کتب" },
       footer: "یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا؛ ہر کتاب اپنی اصل ویب سائٹ (مثلاً archive.org) سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔ فہرست ہر ہفتے خود بخود تازہ ہوتی ہے۔",
       fannL: { fatawa: "فتاویٰ", tafsir: "تفسیر", quran: "علوم القرآن", sharh_hadith: "شروحِ حدیث", usul_hadith: "اصولِ حدیث", hadith: "حدیث", usul_fiqh: "اصولِ فقہ", fiqh: "فقہ", aqaid: "عقائد", tasawwuf: "تصوف", seerah: "سیرت", tareekh: "تاریخ و تراجم", lugha: "لغت و ادب", nahw: "نحو و صرف", mantiq: "منطق و فلسفہ", other: "دیگر" },
-      maslakL: { ahlesunnat: "اہلسنت (بریلوی)", mutaqaddimin: "متقدمین", deobandi: "دیوبندی", ahlehadith: "اہلحدیث / سلفی", shia: "شیعہ", qadiani: "قادیانی", other: "دیگر", none: "غیر متعین" } },
-    ar: { dir: "rtl", intro: n => `مكتبة إسلامية جامعة مجانية تضم ${n} كتابًا أرديًا وعربيًا — ابحث حسب الفن والمذهب والقرن، واقرأ أو حمِّل من المصدر الأصلي.`,
+      maslakL: { ahlesunnat: "اہلسنت و جماعت", deobandi: "دیوبندی", ahlehadith: "اہلحدیث / سلفی", shia: "شیعہ", qadiani: "قادیانی", other: "دیگر", none: "غیر متعین" } },
+    ar: { dir: "rtl", intro: n => `تضم المكتبة ${n} كتابًا إسلاميًا بالأردية والعربية. ابحث حسب الفن أو المذهب أو القرن، واقرأ الكتاب أو حمِّله من موقعه الأصلي.`,
       featured: "كتب مشهورة", byFann: "الفنون", filtersBtn: "التصفية", roman: "أردو بحروف لاتينية", openingReader: "جارٍ فتح الكتاب…",
       year: "السنة", downloads: "التحميلات", details: "الوصف", contact: "الإبلاغ عن خطأ أو اقتراح", clear: "مسح الكل",
       copyright: "حقوق الكتب محفوظة لناشريها ومؤلفيها. إن كان ينبغي إزالة كتاب فأخبرونا ليُحذف من الفهرس.",
-      brandSub: "مكتبة إسلامية جامعة · تقديم: أبو أمير خسرو", searchPh: "اكتب اسم الكتاب أو المؤلف…",
+      brandName: "المكتبة الباسقة", brandSub: "مكتبة إسلامية مجانية · تقديم: أبو أمير خسرو", searchPh: "اكتب اسم الكتاب أو المؤلف…",
       fann: "الفن", maslak: "المذهب", century: "القرن (الهجري)", sort: "الترتيب", pop: "الأكثر قراءة", byTitle: "حسب العنوان",
       allFann: "جميع الفنون", all: "الكل", allCent: "جميع القرون", books: n => `${n} كتاب`, loading: "جارٍ تحميل الفهرس…",
       notReady: "الفهرس غير جاهز بعد، حاول لاحقًا.", none: "لم يُعثر على كتاب.", unknown: "مؤلف غير معروف",
       back: "→ العودة إلى الفهرس", read: "اقرأ", download: "تحميل (PDF / Word)", orig: "الصفحة الأصلية",
       filesLoading: "جارٍ البحث عن الملفات…", noFiles: "لا يوجد ملف PDF أو Word في هذه النسخة؛", filesErr: "تعذر جلب قائمة الملفات؛",
       seeOrig: "انظر الصفحة الأصلية.", copies: n => `${n} نسخ / مجلدات`, prev: "السابق", next: "التالي", page: (a, b) => `صفحة ${a} من ${b}`,
-      cent: c => `القرن ${c}`, updated: d => `آخر تحديث: ${d}`, tabs: { ur: "كتب أردية", ar: "كتب عربية" },
+      cent: c => `القرن ${c}`, updated: d => `حُدِّث الفهرس في ${d}`, tabs: { ur: "كتب أردية", ar: "كتب عربية" },
       footer: "لا تحفظ هذه المكتبة الكتب لديها؛ يُقرأ كل كتاب ويُحمَّل من موقعه الأصلي (مثل archive.org). يُحدَّث الفهرس تلقائيًا كل أسبوع.",
       fannL: { fatawa: "الفتاوى", tafsir: "التفسير", quran: "علوم القرآن", sharh_hadith: "شروح الحديث", usul_hadith: "مصطلح الحديث", hadith: "الحديث", usul_fiqh: "أصول الفقه", fiqh: "الفقه", aqaid: "العقيدة", tasawwuf: "التصوف", seerah: "السيرة", tareekh: "التاريخ والتراجم", lugha: "اللغة والأدب", nahw: "النحو والصرف", mantiq: "المنطق والفلسفة", other: "أخرى" },
-      maslakL: { ahlesunnat: "أهل السنة (البريلوية)", mutaqaddimin: "المتقدمون", deobandi: "الديوبندية", ahlehadith: "أهل الحديث / السلفية", shia: "الشيعة", qadiani: "القاديانية", other: "أخرى", none: "غير محدد" } },
-    en: { dir: "ltr", intro: n => `A free, comprehensive library of ${n} Urdu and Arabic Islamic books — browse by subject, school of thought and century, then read or download from the original source.`,
+      maslakL: { ahlesunnat: "أهل السنة والجماعة", deobandi: "الديوبندية", ahlehadith: "أهل الحديث / السلفية", shia: "الشيعة", qadiani: "القاديانية", other: "أخرى", none: "غير محدد" } },
+    en: { dir: "ltr", intro: n => `${n} Urdu and Arabic Islamic books. Browse by subject, school of thought or century, then read or download each book from its original website.`,
       featured: "Famous books", byFann: "Subjects", filtersBtn: "Filters", roman: "Roman Urdu", openingReader: "Opening the book…",
       year: "Year", downloads: "Downloads", details: "Description", contact: "Report a mistake or suggest a book", clear: "Clear all",
       copyright: "All rights to the books belong to their publishers and authors. If a book should not be listed, tell us and it will be removed from the catalogue.",
-      brandSub: "A comprehensive Islamic library · Presented by Abu Ameer Khusraw", searchPh: "Search a book or author…",
+      brandName: "Al-Maktaba al-Basiqa", brandSub: "A free Islamic library · Presented by Abu Ameer Khusraw", searchPh: "Search a book or author…",
       fann: "Subject", maslak: "School of thought", century: "Century (Hijri)", sort: "Sort", pop: "Most read", byTitle: "By title",
       allFann: "All subjects", all: "All", allCent: "All centuries", books: n => `${n} books`, loading: "Loading catalogue…",
       notReady: "The catalogue is not ready yet. Please try again later.", none: "No books found.", unknown: "Unknown author",
       back: "← Back to list", read: "Read", download: "Download (PDF / Word)", orig: "Original page",
       filesLoading: "Looking for files…", noFiles: "No PDF or Word file in this copy;", filesErr: "Could not get the file list;",
       seeOrig: "see the original page.", copies: n => `${n} copies / volumes`, prev: "Previous", next: "Next", page: (a, b) => `Page ${a} of ${b}`,
-      cent: c => `Century ${c}`, updated: d => `Last updated: ${d}`, tabs: { ur: "Urdu books", ar: "Arabic books" },
+      cent: c => `Century ${c}`, updated: d => `Catalogue updated on ${d}`, tabs: { ur: "Urdu books", ar: "Arabic books" },
       footer: "This library does not keep any books itself; every book is read and downloaded from its original website (such as archive.org). The catalogue updates itself every week.",
       fannL: { fatawa: "Fatawa", tafsir: "Tafsir", quran: "Quranic sciences", sharh_hadith: "Hadith commentaries", usul_hadith: "Hadith sciences", hadith: "Hadith", usul_fiqh: "Usul al-Fiqh", fiqh: "Fiqh", aqaid: "Aqeedah", tasawwuf: "Tasawwuf", seerah: "Seerah", tareekh: "History & biography", lugha: "Language & literature", nahw: "Grammar", mantiq: "Logic & philosophy", other: "Other" },
-      maslakL: { ahlesunnat: "Ahl-e-Sunnat (Barelvi)", mutaqaddimin: "Classical scholars", deobandi: "Deobandi", ahlehadith: "Ahl-e-Hadith / Salafi", shia: "Shia", qadiani: "Qadiani", other: "Other", none: "Not identified" } },
+      maslakL: { ahlesunnat: "Ahl-e-Sunnat wa Jama'at", deobandi: "Deobandi", ahlehadith: "Ahl-e-Hadith / Salafi", shia: "Shia", qadiani: "Qadiani", other: "Other", none: "Not identified" } },
   };
   const t = () => T[state.ui];
   const num = n => Number(n).toLocaleString(state.ui === "en" ? "en-US" : state.ui === "ar" ? "ar-EG" : "ur-PK");
@@ -135,6 +135,7 @@
       const h = g.items[0];
       g.id = h[0]; g.title = titleFor(h); g.author = h[2]; g.fann = h[3];
       g.maslak = g.items.find(i => i[4])?.[4] || "none";
+      if (g.maslak === "mutaqaddimin") g.maslak = "ahlesunnat";
       g.century = g.items.find(i => i[5])?.[5] || null;
       g.roman = lang === "ur" && isRoman(h[1]);
       g.search = norm(g.items.map(i => `${i[1]} ${i[2]} ${i[10] || ""} ${i[11] || ""}`).join(" "));
@@ -185,7 +186,10 @@
     const fann = $("#fFann").value, maslak = $("#fMaslak").value, cent = $("#fCentury").value;
     const list = state.books[state.lang].filter(g => (!fann || g.fann === fann) && (!maslak || g.maslak === maslak) &&
       (!cent || String(g.century) === cent) && words.every(w => g.search.includes(w)));
-    return $("#fSort").value === "title" ? list.sort((a, b) => a.title.localeCompare(b.title, state.lang)) : list.sort((a, b) => b.pop - a.pop);
+    if ($("#fSort").value === "title") return list.sort((a, b) => a.title.localeCompare(b.title, state.lang));
+    // an Ahl-e-Sunnat library: their books come first unless the visitor picks another maslak
+    const rank = g => (maslak ? 0 : g.maslak === "ahlesunnat" ? 0 : 1);
+    return list.sort((a, b) => rank(a) - rank(b) || b.pop - a.pop);
   }
 
   function chips(g) {

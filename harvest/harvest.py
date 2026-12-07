@@ -22,8 +22,7 @@ OUT = os.path.join(ROOT, "site", "data")
 UA = "AlMaktabaAlBasiqa/1.0 (free Islamic library catalog; links only)"
 
 MASLAK_LABELS = {
-    "ahlesunnat": "اہلسنت (بریلوی)",
-    "mutaqaddimin": "متقدمین",
+    "ahlesunnat": "اہلسنت و جماعت",
     "deobandi": "دیوبندی",
     "ahlehadith": "اہلحدیث / سلفی",
     "shia": "شیعہ",

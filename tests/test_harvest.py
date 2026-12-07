@@ -57,14 +57,14 @@ class AuthorMatchingTests(unittest.TestCase):
         author = match_author("Shaykh Abdul Qadir Jilani", "Ghunyat al-Talibeen", self.authors)
         self.assertIsNotNone(author)
         self.assertEqual(author["display"], "شیخ عبد القادر جیلانی")
-        self.assertEqual(author["maslak"], "mutaqaddimin")
+        self.assertEqual(author["maslak"], "ahlesunnat")
 
-    def test_ibn_khaldun_variant_matches_without_guessing_a_maslak(self):
+    def test_ibn_khaldun_variant_matches(self):
         author = match_author("ALLAMAH IBN E KHALDUN (RA)", "Tareekh Ibn e Khaldoon", self.authors)
         self.assertIsNotNone(author)
         self.assertEqual(author["display"], "ابن خلدون")
         self.assertEqual(author["death"], "808")
-        self.assertEqual(author["maslak"], "")
+        self.assertEqual(author["maslak"], "ahlesunnat")
 
 
 if __name__ == "__main__":
