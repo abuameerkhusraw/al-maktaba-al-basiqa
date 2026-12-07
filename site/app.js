@@ -6,7 +6,7 @@
   const state = { meta: null, lang: null, ui: "ur", books: {}, full: {}, loadingFull: {}, byId: {}, groups: [], page: 1, current: null };
 
   const T = {
-    ur: { dir: "rtl", report: "غلطی کی اطلاع", share: "WhatsApp پر بھیجیں", vol: n => `جلد ${n}`, death: d => `وفات: ${d}ھ`, authorBooks: n => `اس مصنف کی ${n} کتب`,
+    ur: { dir: "rtl", diedShort: d => `وفات ${d}ھ`, all2: "سب", report: "غلطی کی اطلاع", share: "WhatsApp پر بھیجیں", vol: n => `جلد ${n}`, death: d => `وفات: ${d}ھ`, authorBooks: n => `اس مصنف کی ${n} کتب`,
       warn: m => `تنبیہ: یہ کتاب ${m} کی ہے۔ یہ اہلِ علم کے کام کی ہے؛ عوامِ اہلسنت از خود اس کا مطالعہ نہ کریں۔`, reportBody: "درست معلومات یہاں لکھیں (نام / مصنف / فن / مسلک):",
       intro: n => `یہاں اردو اور عربی کی ${n} اسلامی کتب موجود ہیں۔ فن، مسلک یا صدی منتخب کر کے تلاش کریں، اور کتاب اس کی اصل ویب سائٹ سے پڑھیں یا ڈاؤن لوڈ کریں۔`,
       featured: "مشہور کتب", byFann: "فنون", filtersBtn: "فلٹر", roman: "رومن اردو", openingReader: "کتاب کھل رہی ہے…",
@@ -23,7 +23,7 @@
       footer: "یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا؛ ہر کتاب اپنی اصل ویب سائٹ (مثلاً archive.org) سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔ فہرست ہر ہفتے خود بخود تازہ ہوتی ہے۔",
       fannL: { fatawa: "فتاویٰ", tafsir: "تفسیر", quran: "علوم القرآن", sharh_hadith: "شروحِ حدیث", usul_hadith: "اصولِ حدیث", hadith: "حدیث", usul_fiqh: "اصولِ فقہ", fiqh: "فقہ", aqaid: "عقائد", tasawwuf: "تصوف", seerah: "سیرت", tareekh: "تاریخ و تراجم", lugha: "لغت و ادب", nahw: "نحو و صرف", mantiq: "منطق و فلسفہ", other: "دیگر" },
       maslakL: { ahlesunnat: "اہلسنت و جماعت", deobandi: "دیوبندی", ahlehadith: "اہلحدیث / سلفی", shia: "شیعہ", qadiani: "قادیانی", ghair_muslim: "غیر مسلم", other: "دیگر بدمذہب", none: "غیر متعین" } },
-    ar: { dir: "rtl", report: "الإبلاغ عن خطأ", share: "أرسل عبر واتساب", vol: n => `المجلد ${n}`, death: d => `الوفاة: ${d}هـ`, authorBooks: n => `${n} كتاب لهذا المؤلف`,
+    ar: { dir: "rtl", diedShort: d => `ت ${d}هـ`, all2: "الكل", report: "الإبلاغ عن خطأ", share: "أرسل عبر واتساب", vol: n => `المجلد ${n}`, death: d => `الوفاة: ${d}هـ`, authorBooks: n => `${n} كتاب لهذا المؤلف`,
       warn: m => `تنبيه: هذا الكتاب من كتب ${m}. وهو لأهل العلم؛ فلا يطالعه عامة أهل السنة من تلقاء أنفسهم.`, reportBody: "اكتب المعلومات الصحيحة هنا (العنوان / المؤلف / الفن / المذهب):",
       intro: n => `تضم المكتبة ${n} كتابًا إسلاميًا بالأردية والعربية. ابحث حسب الفن أو المذهب أو القرن، واقرأ الكتاب أو حمِّله من موقعه الأصلي.`,
       featured: "كتب مشهورة", byFann: "الفنون", filtersBtn: "التصفية", roman: "أردو بحروف لاتينية", openingReader: "جارٍ فتح الكتاب…",
@@ -40,7 +40,7 @@
       footer: "لا تحفظ هذه المكتبة الكتب لديها؛ يُقرأ كل كتاب ويُحمَّل من موقعه الأصلي (مثل archive.org). يُحدَّث الفهرس تلقائيًا كل أسبوع.",
       fannL: { fatawa: "الفتاوى", tafsir: "التفسير", quran: "علوم القرآن", sharh_hadith: "شروح الحديث", usul_hadith: "مصطلح الحديث", hadith: "الحديث", usul_fiqh: "أصول الفقه", fiqh: "الفقه", aqaid: "العقيدة", tasawwuf: "التصوف", seerah: "السيرة", tareekh: "التاريخ والتراجم", lugha: "اللغة والأدب", nahw: "النحو والصرف", mantiq: "المنطق والفلسفة", other: "أخرى" },
       maslakL: { ahlesunnat: "أهل السنة والجماعة", deobandi: "الديوبندية", ahlehadith: "أهل الحديث / السلفية", shia: "الشيعة", qadiani: "القاديانية", ghair_muslim: "غير المسلمين", other: "فرق أخرى", none: "غير محدد" } },
-    en: { dir: "ltr", report: "Report a mistake", share: "Send on WhatsApp", vol: n => `Vol. ${n}`, death: d => `Died ${d} AH`, authorBooks: n => `${n} books by this author`,
+    en: { dir: "ltr", diedShort: d => `d. ${d} AH`, all2: "All", report: "Report a mistake", share: "Send on WhatsApp", vol: n => `Vol. ${n}`, death: d => `Died ${d} AH`, authorBooks: n => `${n} books by this author`,
       warn: m => `Caution: this book is by ${m}. It is meant for scholars; ordinary Ahl-e-Sunnat readers should not study it on their own.`, reportBody: "Write the correct details here (title / author / subject / school of thought):",
       intro: n => `${n} Urdu and Arabic Islamic books. Browse by subject, school of thought or century, then read or download each book from its original website.`,
       featured: "Famous books", byFann: "Subjects", filtersBtn: "Filters", roman: "Roman Urdu", openingReader: "Opening the book…",
@@ -111,7 +111,23 @@
   function renderTabs() {
     const L = t();
     $("#langTabs").innerHTML = Object.entries(state.meta.languages).map(([k, v]) =>
-      `<button role="tab" data-lang="${k}" aria-selected="${k === state.lang}">${esc(L.tabs[k] || v.label)} (${num(v.count)})</button>`).join("");
+      `<button role="tab" data-lang="${k}" aria-selected="${k === state.lang}"><span>${esc(L.tabs[k] || v.label)}</span><span class="n">${num(v.group_count || v.count)}</span></button>`).join("");
+  }
+
+  // sidebar lists drive the (hidden) filter selects, so filtering keeps one source of truth
+  function renderSidebar() {
+    const L = t(), groups = state.books[state.lang] || [];
+    const count = key => groups.reduce((m, g) => (m[g[key]] = (m[g[key]] || 0) + 1, m), {});
+    const list = (id, sel, entries, counts) => {
+      const cur = $(sel).value;
+      $(id).innerHTML = [["", L.all2, groups.length], ...entries.map(([k, l]) => [k, l, counts[k] || 0])]
+        .filter(([k, , n]) => k === "" || n)
+        .map(([k, l, n]) => `<button data-sel="${sel}" data-v="${esc(k)}" aria-pressed="${String(cur === String(k))}"><span>${esc(l)}</span><span class="n">${num(n)}</span></button>`).join("");
+    };
+    list("#sideMaslak", "#fMaslak", Object.entries(L.maslakL), count("maslak"));
+    list("#sideFann", "#fFann", Object.entries(L.fannL), count("fann"));
+    const cents = count("century");
+    list("#sideCentury", "#fCentury", Object.keys(cents).filter(c => c !== "null").map(Number).sort((a, b) => a - b).map(c => [String(c), L.cent(num(c))]), cents);
   }
 
   function fillSelect(sel, all, entries, keep) {
@@ -234,21 +250,27 @@
     home.innerHTML = `
       <p class="intro">${esc(L.intro(num(totalBooks)))}</p>
       ${featured.length ? `<h2>${esc(L.featured)}</h2><div class="featured">${featured.map(f => `<button data-q="${esc(f)}">${esc(f)}</button>`).join("")}</div>` : ""}
-      <h2>${esc(L.byFann)}</h2>
-      <div class="fanns">${fanns.map(k => `<button data-fann="${k}"><b>${esc(L.fannL[k])}</b><span>${esc(num(counts[k]))}</span></button>`).join("")}</div>`;
+`;
   }
 
   function card(g) {
-    const L = t();
+    const L = t(), href = `#/${state.lang}/book/${enc(g.id)}`;
+    const d = ((state.meta.authors || {})[g.author] || {}).death;
+    const by = [g.author || L.unknown, d ? L.diedShort(d) : ""].filter(Boolean).join(" · ");
+    const vols = g.items.length > 1 ? `<span class="badge">${esc(L.copies(num(g.items.length)))}</span>` : "";
+    const c = [`<span class="chip">${esc(L.fannL[g.fann] || L.fannL.other)}</span>`];
+    if (g.maslak !== "none") c.push(`<span class="chip gold">${esc(L.maslakL[g.maslak] || g.maslak)}</span>`);
+    if (g.roman) c.push(`<span class="chip grey">${esc(L.roman)}</span>`);
     return `
-      <a class="card" href="#/${state.lang}/book/${enc(g.id)}">
-        <img class="cover" src="${cover(g.id)}" alt="" loading="lazy" onerror="this.onerror=null;this.removeAttribute('src');this.classList.add('cover-fallback')">
-        <span class="txt">
+      <div class="card">
+        <a class="open" href="${href}">
+          <span class="cv"><img src="${cover(g.id)}" alt="" loading="lazy" onerror="this.onerror=null;this.removeAttribute('src')">${vols}</span>
           <h3 dir="auto">${esc(g.title)}</h3>
-          <span class="by" dir="auto">${esc(g.author || L.unknown)}</span>
-          <span class="chips">${chips(g)}</span>
-        </span>
-      </a>`;
+          <span class="by" dir="auto">${esc(by)}</span>
+        </a>
+        <span class="chips">${c.join("")}</span>
+        <span class="acts"><a class="primary" href="${href}/read">${esc(L.read)}</a><a href="${href}">${esc(L.details)}</a></span>
+      </div>`;
   }
 
   function showAuthor(name) {
@@ -274,6 +296,7 @@
     state.current = null;
     $("#book").hidden = true; $("#list").hidden = false; $("#pager").hidden = false;
     renderHome();
+    renderSidebar();
     const list = filtered();
     state.groups = list;
     const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
@@ -382,11 +405,12 @@
       if (!state.full[lang]) { await requestFull(lang); }
       return showAuthor(name);
     }
-    const id = m && m[2] === "book" ? decodeURIComponent(m[3]) : null;
+    let id = m && m[2] === "book" ? decodeURIComponent(m[3]) : null, openReader = false;
+    if (id && id.endsWith("/read")) { id = id.slice(0, -5); openReader = true; }
     if (id) {
       const g = state.byId[lang][id];
-      if (g) { state.pendingId = null; return showBook(g); }
-      if (!state.full[lang]) { state.pendingId = id; $("#status").textContent = t().loading; requestFull(lang); return; }
+      if (g) { state.pendingId = null; showBook(g); if (openReader) read(id); return; }
+      if (!state.full[lang]) { state.pendingId = id + (openReader ? "/read" : ""); $("#status").textContent = t().loading; requestFull(lang); return; }
       state.pendingId = null;
     }
     document.title = "المکتبۃ الباسقۃ — Al-Maktaba al-Basiqa";
@@ -419,11 +443,21 @@
   });
   $("#langTabs").addEventListener("click", e => {
     const l = e.target.closest("button")?.dataset.lang;
-    if (l) { $("#q").value = ""; ["#fFann", "#fMaslak", "#fCentury"].forEach(s => $(s).value = ""); state.listScroll = 0; go(`#/${l}`); }
+    if (l) { drawer(false); $("#q").value = ""; ["#fFann", "#fMaslak", "#fCentury"].forEach(s => $(s).value = ""); state.listScroll = 0; go(`#/${l}`); }
   });
-  $("#filtersBtn").addEventListener("click", () => {
-    const f = $(".filters"), open = f.classList.toggle("open");
-    $("#filtersBtn").setAttribute("aria-expanded", open);
+  const drawer = open => { $("#side").classList.toggle("open", open); $("#sideBackdrop").hidden = !open; $("#filtersBtn").setAttribute("aria-expanded", open); };
+  $("#filtersBtn").addEventListener("click", () => drawer(!$("#side").classList.contains("open")));
+  $("#sideBackdrop").addEventListener("click", () => drawer(false));
+  $("#side").addEventListener("click", e => {
+    const b = e.target.closest("button[data-sel]");
+    if (!b) return;
+    const sel = $(b.dataset.sel);
+    sel.value = sel.value === b.dataset.v ? "" : b.dataset.v;
+    if (![...sel.options].some(o => o.value === sel.value)) sel.add(new Option(sel.value, sel.value)), sel.value = b.dataset.v;
+    state.listScroll = 0;
+    drawer(false);
+    refresh();
+    window.scrollTo({ top: 0 });
   });
   document.querySelector(".ui-lang").addEventListener("click", e => {
     const u = e.target.closest("button")?.dataset.ui;

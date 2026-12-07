@@ -22,52 +22,65 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#/">
-    <span class="brand-name" data-t="brandName">المکتبۃ الباسقۃ</span>
-    <span class="brand-sub" data-t="brandSub"></span>
-  </a>
-  <div class="ui-lang" role="group" aria-label="Language">
-    <button data-ui="ur" lang="ur">اردو</button>
-    <button data-ui="ar" lang="ar">العربية</button>
-    <button data-ui="en" lang="en">English</button>
-  </div>
-</header>
+<div class="shell">
+  <aside class="side" id="side">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M14 46V20c6-3 12-3 18 1 6-4 12-4 18-1v26c-6-3-12-3-18 1-6-4-12-4-18-1z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 21v26" stroke="currentColor" stroke-width="3.5"/><circle cx="32" cy="11" r="3.5" fill="currentColor"/></svg></span>
+      <span class="brand-text">
+        <span class="brand-name" data-t="brandName">المکتبۃ الباسقۃ</span>
+        <span class="brand-sub" data-t="brandSub"></span>
+      </span>
+    </a>
+    <div class="ui-lang" role="group" aria-label="Language">
+      <button data-ui="ur" lang="ur">اردو</button>
+      <button data-ui="ar" lang="ar">العربية</button>
+      <button data-ui="en" lang="en">English</button>
+    </div>
+    <nav class="side-list" id="langTabs" role="tablist"></nav>
+    <h4 class="side-h" data-t="maslak"></h4>
+    <nav class="side-list" id="sideMaslak"></nav>
+    <h4 class="side-h" data-t="fann"></h4>
+    <nav class="side-list" id="sideFann"></nav>
+    <details class="side-more">
+      <summary class="side-h" data-t="century"></summary>
+      <nav class="side-list" id="sideCentury"></nav>
+    </details>
+  </aside>
+  <div class="side-backdrop" id="sideBackdrop" hidden></div>
 
-<main id="app">
-  <section class="controls">
-    <div class="tabs" id="langTabs" role="tablist"></div>
-    <div class="search-row">
+  <div class="main">
+    <header class="bar">
+      <button class="filters-btn" id="filtersBtn" aria-expanded="false" aria-controls="side" data-t="filtersBtn"></button>
       <label class="sr" for="q" data-t="searchPh"></label>
       <input id="q" type="search" autocomplete="off">
-    </div>
-    <button class="filters-btn" id="filtersBtn" aria-expanded="false" aria-controls="filters" data-t="filtersBtn"></button>
-    <div class="filters" id="filters">
-      <label><span data-t="fann"></span> <select id="fFann"></select></label>
-      <label><span data-t="maslak"></span> <select id="fMaslak"></select></label>
-      <label><span data-t="century"></span> <select id="fCentury"></select></label>
-      <label><span data-t="sort"></span>
+      <label class="sort"><span data-t="sort"></span>
         <select id="fSort">
           <option value="pop" data-t="pop"></option>
           <option value="title" data-t="byTitle"></option>
         </select>
       </label>
-    </div>
+      <div class="sr">
+        <select id="fFann" aria-hidden="true" tabindex="-1"></select>
+        <select id="fMaslak" aria-hidden="true" tabindex="-1"></select>
+        <select id="fCentury" aria-hidden="true" tabindex="-1"></select>
+      </div>
+    </header>
     <p class="status" id="status" aria-live="polite"></p>
-  </section>
 
-  <section id="home" class="home" hidden></section>
-  <section id="list" class="list"></section>
-  <nav class="pager" id="pager"></nav>
-  <section id="book" class="book" hidden></section>
-</main>
+    <main id="app">
+      <section id="home" class="home" hidden></section>
+      <section id="list" class="list"></section>
+      <nav class="pager" id="pager"></nav>
+      <section id="book" class="book" hidden></section>
+    </main>
 
-<footer class="foot">
-  <p data-t="footer"></p>
-  <p data-t="copyright"></p>
-  <p><a href="https://github.com/abuameerkhusraw/al-maktaba-al-basiqa/issues" target="_blank" rel="noopener" data-t="contact"></a></p>
-  <p id="updated"></p>
-</footer>
+    <footer class="foot">
+      <p data-t="footer"></p>
+      <p data-t="copyright"></p>
+      <p><a href="https://github.com/abuameerkhusraw/al-maktaba-al-basiqa/issues" target="_blank" rel="noopener" data-t="contact"></a> · <span id="updated"></span></p>
+    </footer>
+  </div>
+</div>
 <script src="app.js"></script>
 </body>
 </html>
