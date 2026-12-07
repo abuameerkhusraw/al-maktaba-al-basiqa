@@ -16,7 +16,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
-from sources import alahazratnetwork, dawateislami
+from sources import alahazratnet, alahazratnetwork, dawateislami
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -152,6 +152,7 @@ def main():
     SITES = [
         ("dawateislami", dawateislami, "دعوت اسلامی", "ahlesunnat"),
         ("alahazratnetwork", alahazratnetwork, "اعلیٰ حضرت نیٹ ورک", "ahlesunnat"),
+        ("alahazratnet", alahazratnet, "alahazrat.net", "ahlesunnat"),
     ]
     site_books = []
     for key, mod, site_label, site_maslak in SITES:
