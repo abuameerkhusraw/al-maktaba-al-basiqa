@@ -16,7 +16,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
-from sources import alahazratnet, alahazratnetwork, dawateislami
+from sources import alahazratnet, alahazratnetwork, ataunnabi, dawateislami
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -119,6 +119,9 @@ def load_corrections():
         return {r["identifier"].strip(): r for r in csv.DictReader(f) if r.get("identifier", "").strip()}
 
 
+ARABIC_SCRIPT = re.compile(r"[\u0600-\u06FF]")
+
+
 def match_author(creator, title, authors):
     """1) author name in the creator field, 2) a known work in the title,
     3) a long author name inside the title (e.g. 'Kashf al-Mahjoob by Data Ganj Bakhsh')."""
@@ -153,6 +156,7 @@ def main():
         ("dawateislami", dawateislami, "دعوت اسلامی", "ahlesunnat"),
         ("alahazratnetwork", alahazratnetwork, "اعلیٰ حضرت نیٹ ورک", "ahlesunnat"),
         ("alahazratnet", alahazratnet, "alahazrat.net", "ahlesunnat"),
+        ("ataunnabi", ataunnabi, "عطاء النبی", "ahlesunnat"),
     ]
     site_books = []
     for key, mod, site_label, site_maslak in SITES:
@@ -226,8 +230,20 @@ def main():
             tg_count += 1
         print(f"  telegram books added: {tg_count}")
         site_count = 0
+        by_ident = {r[0]: r for r in records}
         for b in site_books:
             if b["lang"] != lang or b["id"] in seen:
+                continue
+            arch = by_ident.get(b.get("archive_id") or "")
+            if arch is not None:
+                # the same archive.org upload: keep one entry, with the site's proper title and author
+                if ARABIC_SCRIPT.search(b["title"]) and not ARABIC_SCRIPT.search(arch[1]):
+                    arch[10] = arch[10] or arch[1]
+                    arch[1] = b["title"][:200]
+                if b["author"] and not arch[4]:
+                    a2 = match_author(b["author"], b["title"], authors)
+                    arch[2] = (a2["display"] if a2 else b["author"])[:120]
+                    arch[4] = (a2["maslak"] if a2 else "") or b["site_maslak"]
                 continue
             seen.add(b["id"])
             title = b["title"]
