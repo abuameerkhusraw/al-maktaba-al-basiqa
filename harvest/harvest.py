@@ -16,7 +16,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
-from sources import alahazratnet, alahazratnetwork, ataunnabi, dawateislami
+from sources import alahazratnet, alahazratnetwork, archive_items, blogger, dawateislami
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -156,7 +156,9 @@ def main():
         ("dawateislami", dawateislami, "دعوت اسلامی", "ahlesunnat"),
         ("alahazratnetwork", alahazratnetwork, "اعلیٰ حضرت نیٹ ورک", "ahlesunnat"),
         ("alahazratnet", alahazratnet, "alahazrat.net", "ahlesunnat"),
-        ("ataunnabi", ataunnabi, "عطاء النبی", "ahlesunnat"),
+        ("ataunnabi", blogger.Site("https://www.ataunnabi.com", "ataunnabi"), "عطاء النبی", "ahlesunnat"),
+        ("aswajabooks", blogger.Site("https://www.aswajabooks.com", "aswajabooks"), "مكتبة أهل السنة والجماعة", ""),
+        ("archivefile", archive_items, "archive.org (مجموعے)", ""),
     ]
     site_books = []
     for key, mod, site_label, site_maslak in SITES:
@@ -165,7 +167,7 @@ def main():
         print("Harvesting", key)
         try:
             for b in mod.harvest():
-                b.update(source=key, site_label=site_label, site_maslak=site_maslak)
+                b.update(source=key, site_label=site_label, site_maslak=b.pop("site_maslak_override", None) or site_maslak)
                 site_books.append(b)
         except Exception as e:  # one broken site must not stop the weekly build
             print(f"  {key} failed: {e}")

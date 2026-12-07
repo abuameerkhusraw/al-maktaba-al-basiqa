@@ -89,7 +89,7 @@
   const REPO = "https://github.com/abuameerkhusraw/al-maktaba-al-basiqa";
   const isTg = r => r[9] === "telegram";
   const tgUrl = r => `https://t.me/${r[0].slice(3)}`;
-  const SRC = { archive: "archive.org", telegram: "Telegram", dawateislami: "دعوت اسلامی", alahazratnetwork: "اعلیٰ حضرت نیٹ ورک" };
+  const SRC = { archive: "archive.org", telegram: "Telegram", dawateislami: "دعوت اسلامی" };
   // books kept on other sites: r[12] site name, r[14] book page, r[15] PDF, r[16] cover
   const isSite = r => r[9] && r[9] !== "archive" && r[9] !== "telegram";
   const coverOf = r => isSite(r) ? (r[16] || "") : cover(r[0]);
