@@ -247,7 +247,7 @@ def main():
                 continue
             seen.add(b["id"])
             title = b["title"]
-            display = clean_title(title) or title
+            display = title  # these sites give proper titles; clean_title would cut brackets etc.
             a = match_author(b["author"], title + " " + b["alt_title"], authors)
             wk = work_key(display)
             records.append([
