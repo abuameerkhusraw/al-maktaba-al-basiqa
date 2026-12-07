@@ -93,7 +93,10 @@ def channel_books(channel, max_pages):
                 continue
             stats["documents"] += 1
             fname = _text(dm.group(1))
-            if not BOOK_EXT.search(fname):
+            size = _text(_DOC_EXTRA.search(block).group(1)) if _DOC_EXTRA.search(block) else ""
+            # files posted without an extension are usually PDFs named after the book
+            no_ext = "." not in fname[-6:] and re.search(r"\d\s*(MB|KB)", size)
+            if not BOOK_EXT.search(fname) and not no_ext:
                 ext = (fname.rsplit(".", 1)[-1] if "." in fname else "(none)")[:8].lower()
                 stats["other_ext"][ext] = stats["other_ext"].get(ext, 0) + 1
                 continue
