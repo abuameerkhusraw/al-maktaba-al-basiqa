@@ -143,3 +143,8 @@ main{padding:6px 20px 10px}
   .list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
   .cover.big{width:130px}
 }
+.cv.tg,.cover.big.tg{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#2a8bc9,#1d6fa5);color:#fff}
+.cover.big.tg{aspect-ratio:3/4}
+.tg-mark{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;text-align:center}
+.tg-mark b{font-family:var(--f-en);font-size:15px;letter-spacing:.5px}
+.tg-mark small{font-size:13px;line-height:1.7;opacity:.95}

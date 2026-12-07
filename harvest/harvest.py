@@ -15,6 +15,7 @@ import urllib.request
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
+import telegram
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -144,6 +145,8 @@ def main():
     corrections = load_corrections()
     meta = {"updated": time.strftime("%Y-%m-%d"), "languages": {}, "fann": FANN_LABELS, "maslak": MASLAK_LABELS}
     meta["authors"] = {a["display"]: {"maslak": a["maslak"], "death": a["death"]} for a in authors}
+    tg_books = telegram.harvest() if os.environ.get("SKIP_TELEGRAM") != "1" else []
+    meta["sources"] = {"archive": "archive.org", "telegram": "Telegram"}
     for lang, label, query, limit in QUERIES:
         print("Harvesting", label)
         raw = scrape(query, limit)
@@ -185,6 +188,25 @@ def main():
                 title[:200] if display != title else "",  # 10 original uploaded title (for search)
                 display_source[:200] if display != display_source else "",  # 11 source-language display title
             ])
+        tg_count = 0
+        for b in tg_books:
+            title = telegram.book_title(b)
+            if telegram.language_of(title + " " + b["caption"][:200]) != lang or f"tg:{b['post']}" in seen:
+                continue
+            seen.add(f"tg:{b['post']}")
+            display = clean_title(title) or title
+            a = match_author("", title + " " + b["caption"][:300], authors)
+            wk = work_key(display)
+            records.append([
+                f"tg:{b['post']}", display[:200], a["display"] if a else "",
+                detect_fann(title, b["caption"][:300]), a["maslak"] if a else "",
+                century_of(a["death"]) if a and a["death"] else None,
+                "" if is_generic(wk) else wk, b["views"], b["year"], "telegram",
+                b["file"][:200], "", b["channel_title"][:80], b["size"],
+            ])
+            tg_count += 1
+        print(f"  telegram books added: {tg_count}")
+        records.sort(key=lambda r: -r[7])
         if lang == "ur" and titles_ur:
             # a checked Urdu name also serves the other copies/volumes grouped with that book;
             # each copy keeps its own volume number

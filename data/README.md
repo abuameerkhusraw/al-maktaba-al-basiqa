@@ -8,3 +8,8 @@ fields to change (`title`, `author`, `fann` key, `maslak` key). Applied at the n
 
 ## titles-ur.csv
 Checked Urdu names for books uploaded with Roman/English titles (`identifier,title_ur`).
+
+## telegram.csv
+Public Telegram channels whose book posts (PDF/Word/EPUB) are listed, read from the public preview
+`https://t.me/s/<channel>`. The `maslak` column is a note only: a book gets a maslak from a matched
+author, never from the channel. Groups and private channels have no public preview and cannot be listed.
