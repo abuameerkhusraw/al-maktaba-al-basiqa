@@ -89,7 +89,10 @@
   const REPO = "https://github.com/abuameerkhusraw/al-maktaba-al-basiqa";
   const isTg = r => r[9] === "telegram";
   const tgUrl = r => `https://t.me/${r[0].slice(3)}`;
-  const SRC = { archive: "archive.org", telegram: "Telegram" };
+  const SRC = { archive: "archive.org", telegram: "Telegram", dawateislami: "دعوت اسلامی" };
+  // books kept on other sites: r[12] site name, r[14] book page, r[15] PDF, r[16] cover
+  const isSite = r => r[9] && r[9] !== "archive" && r[9] !== "telegram";
+  const coverOf = r => isSite(r) ? (r[16] || "") : cover(r[0]);
   const cover = id => `https://archive.org/services/img/${enc(id)}`;
 
   function applyUI() {
@@ -268,7 +271,7 @@
     return `
       <div class="card">
         <a class="open" href="${href}">
-          <span class="cv${g.src === "telegram" ? " tg" : ""}">${g.src === "telegram" ? `<span class="tg-mark"><b>Telegram</b><small dir="auto">${esc(g.items[0][12] || "")}</small></span>` : `<img src="${cover(g.id)}" alt="" loading="lazy" onerror="this.onerror=null;this.removeAttribute('src')">`}${vols}</span>
+          <span class="cv${g.src === "telegram" ? " tg" : ""}">${g.src === "telegram" ? `<span class="tg-mark"><b>Telegram</b><small dir="auto">${esc(g.items[0][12] || "")}</small></span>` : `<img src="${coverOf(g.items[0])}" alt="" loading="lazy" onerror="this.onerror=null;this.removeAttribute('src')">`}${vols}</span>
           <h3 dir="auto">${esc(g.title)}</h3>
           <span class="by" dir="auto">${esc(by)}</span>
         </a>
@@ -323,7 +326,7 @@
     b.innerHTML = `
       <button class="back" id="back">${esc(L.back)}</button>
       <div class="book-head">
-        ${g.src === "telegram" ? `<span class="cover big tg"><span class="tg-mark"><b>Telegram</b><small dir="auto">${esc(g.items[0][12] || "")}</small></span></span>` : `<img class="cover big" src="${cover(g.id)}" alt="" onerror="this.onerror=null;this.removeAttribute('src');this.classList.add('cover-fallback')">`}
+        ${g.src === "telegram" ? `<span class="cover big tg"><span class="tg-mark"><b>Telegram</b><small dir="auto">${esc(g.items[0][12] || "")}</small></span></span>` : `<img class="cover big" src="${coverOf(g.items[0])}" alt="" onerror="this.onerror=null;this.removeAttribute('src');this.classList.add('cover-fallback')">`}
         <div>
           <h2 dir="auto">${esc(g.title)}</h2>
           <p class="by" dir="auto">${g.author ? `<a href="#/${state.lang}/author/${enc(g.author)}">${esc(g.author)}</a>` : esc(L.unknown)}</p>
@@ -341,7 +344,11 @@
       ${g.items.map(r => `
         <div class="edition">
           <strong dir="auto">${volOf(r) != null && g.items.length > 1 && !/جلد|المجلد|الجزء|jild|vol/i.test(titleFor(r)) ? `<span class="chip vol">${esc(L.vol(num(volOf(r))))}</span> ` : ""}${esc(titleFor(r))}</strong>
-          ${isTg(r) ? `<span class="by" dir="auto">${esc(r[12] || "")}${r[13] ? " · " + esc(r[13]) : ""}${r[8] ? " · " + esc(r[8]) : ""} · Telegram</span>
+          ${isSite(r) ? `<span class="by" dir="auto">${esc(r[2])}${r[8] ? " · " + esc(r[8]) : ""} · ${esc(r[12] || "")}</span>
+          <div class="acts">
+            ${r[15] ? `<button class="btn" data-readpdf="${esc(r[15])}">${esc(L.read)}</button><a class="btn ghost" href="${esc(r[15])}" target="_blank" rel="noopener">${esc(L.download)}</a>` : ""}
+            <a class="btn ghost" href="${esc(r[14])}" target="_blank" rel="noopener">${esc(L.orig)}</a>
+          </div>` : isTg(r) ? `<span class="by" dir="auto">${esc(r[12] || "")}${r[13] ? " · " + esc(r[13]) : ""}${r[8] ? " · " + esc(r[8]) : ""} · Telegram</span>
           <div class="acts"><a class="btn" href="${tgUrl(r)}" target="_blank" rel="noopener">${esc(L.openTg)}</a></div>` : `<span class="by" dir="auto">${esc(r[2])}${r[8] ? " · " + esc(r[8]) : ""} · ${esc(num(r[7] || 0))} ${esc(L.downloads)} · archive.org</span>
           <div class="acts">
             <button class="btn" data-read="${esc(r[0])}">${esc(L.read)}</button>
@@ -393,6 +400,14 @@
     }
   }
 
+  // PDF from another site, shown in the browser's own PDF viewer
+  function readPdf(url) {
+    const box = $("#readerBox");
+    box.innerHTML = `<p class="loading">${esc(t().openingReader)}</p><iframe class="reader" src="${esc(url)}" title="${esc(t().read)}"></iframe>`;
+    box.querySelector("iframe").addEventListener("load", () => box.querySelector(".loading")?.remove());
+    box.scrollIntoView({ behavior: "smooth" });
+  }
+
   function read(id) {
     const box = $("#readerBox");
     box.innerHTML = `<p class="loading">${esc(t().openingReader)}</p><iframe class="reader" src="https://archive.org/embed/${enc(id)}" allowfullscreen title="${esc(t().read)}"></iframe>`;
@@ -415,7 +430,7 @@
     if (id && id.endsWith("/read")) { id = id.slice(0, -5); openReader = true; }
     if (id) {
       const g = state.byId[lang][id];
-      if (g) { state.pendingId = null; showBook(g); if (openReader && g.src === "archive") read(id); return; }
+      if (g) { state.pendingId = null; showBook(g); if (openReader && g.src === "archive") read(id); else if (openReader && g.items[0][15]) readPdf(g.items[0][15]); return; }
       if (!state.full[lang]) { state.pendingId = id + (openReader ? "/read" : ""); $("#status").textContent = t().loading; requestFull(lang); return; }
       state.pendingId = null;
     }
@@ -445,6 +460,7 @@
     if (!el) return;
     if (el.id === "back") return state.stack.length > 1 ? history.back() : go(`#/${state.lang}`);
     if (el.dataset.read) return read(el.dataset.read);
+    if (el.dataset.readpdf) return readPdf(el.dataset.readpdf);
     if (el.dataset.files) return showFiles(el.dataset.files);
   });
   $("#langTabs").addEventListener("click", e => {

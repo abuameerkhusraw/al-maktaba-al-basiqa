@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
+from sources import dawateislami
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -147,7 +148,20 @@ def main():
     meta["authors"] = {a["display"]: {"maslak": a["maslak"], "death": a["death"]} for a in authors}
     # Telegram is off: its public previews list few real books and files cannot be read on the site
     tg_books = telegram.harvest() if os.environ.get("USE_TELEGRAM") == "1" else []
-    meta["sources"] = {"archive": "archive.org", "telegram": "Telegram"}
+    # other book sites: (key, module, label shown on the site, maslak of the publisher or "")
+    SITES = [("dawateislami", dawateislami, "دعوت اسلامی", "ahlesunnat")]
+    site_books = []
+    for key, mod, site_label, site_maslak in SITES:
+        if os.environ.get("SKIP_SITES") == "1":
+            break
+        print("Harvesting", key)
+        try:
+            for b in mod.harvest():
+                b.update(source=key, site_label=site_label, site_maslak=site_maslak)
+                site_books.append(b)
+        except Exception as e:  # one broken site must not stop the weekly build
+            print(f"  {key} failed: {e}")
+    meta["sources"] = {"archive": "archive.org", "telegram": "Telegram", **{k: lbl for k, _, lbl, _ in SITES}}
     for lang, label, query, limit in QUERIES:
         print("Harvesting", label)
         raw = scrape(query, limit)
@@ -207,6 +221,25 @@ def main():
             ])
             tg_count += 1
         print(f"  telegram books added: {tg_count}")
+        site_count = 0
+        for b in site_books:
+            if b["lang"] != lang or b["id"] in seen:
+                continue
+            seen.add(b["id"])
+            title = b["title"]
+            display = clean_title(title) or title
+            a = match_author(b["author"], title + " " + b["alt_title"], authors)
+            wk = work_key(display)
+            records.append([
+                b["id"], display[:200], (a["display"] if a else b["author"])[:120],
+                detect_fann(title + " " + b["alt_title"], b["genre"] + " " + b["description"][:200]),
+                (a["maslak"] if a else "") or b["site_maslak"],
+                century_of(a["death"]) if a and a["death"] else None,
+                "" if is_generic(wk) else wk, 300, b["year"], b["source"],
+                b["alt_title"][:200], "", b["site_label"], "", b["page"], b["pdf"], b["cover"],
+            ])
+            site_count += 1
+        print(f"  other sites books added: {site_count}")
         records.sort(key=lambda r: -r[7])
         if lang == "ur" and titles_ur:
             # a checked Urdu name also serves the other copies/volumes grouped with that book;
