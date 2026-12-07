@@ -25,7 +25,17 @@ FANN_LABELS = {k: label for k, label, _ in FANN_RULES}
 FANN_LABELS["other"] = "دیگر"
 
 _DIAC = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭـ‌‍‎‏]")
-_VOL = re.compile(r"(جلد|ج|الجزء|جزء|حصہ|حصه|المجلد|مجلد|vol\.?|volume|part|v\.)\s*[\d٠-٩۰-۹]+", re.I)
+_VOL = re.compile(r"(جلدیں|جلد|ج|الجزء|جزء|حصہ|حصه|المجلد|مجلد|jild|jilid|juz|vol\.?|volume|part|v\.)[\s._#:-]*[\d٠-٩۰-۹]+", re.I)
+
+
+def volume_of(*texts) -> int | None:
+    """Volume number named in a title or identifier ("جلد 3", "jild-03", "Vol. 2"), else None."""
+    for t in texts:
+        m = _VOL.search(re.sub(r"[_-]", " ", str(t or "")))
+        if m:
+            d = re.search(r"[\d٠-٩۰-۹]+$", m.group(0)).group(0)
+            return int(d.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")))
+    return None
 
 
 def norm(s: str) -> str:

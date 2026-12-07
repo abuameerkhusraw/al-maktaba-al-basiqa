@@ -15,7 +15,7 @@ import urllib.request
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
-from classify import FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, work_key  # noqa: E402
+from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data")
@@ -186,11 +186,18 @@ def main():
                 display_source[:200] if display != display_source else "",  # 11 source-language display title
             ])
         if lang == "ur" and titles_ur:
-            # a checked Urdu name also serves the other copies/volumes grouped with that book
-            by_key = {r[6]: titles_ur[r[0]] for r in records if r[0] in titles_ur and r[6]}
+            # a checked Urdu name also serves the other copies/volumes grouped with that book;
+            # each copy keeps its own volume number
+            by_key = {r[6]: _VOL.sub("", titles_ur[r[0]]).strip() for r in records if r[0] in titles_ur and r[6]}
             for r in records:
-                name = titles_ur.get(r[0]) or (by_key.get(r[6]) if r[6] and not re.search(r"[\u0600-\u06FF]", r[1]) else None)
-                if name and name != r[1]:
+                if r[0] in titles_ur:
+                    name = titles_ur[r[0]]
+                elif r[6] in by_key and not re.search(r"[\u0600-\u06FF]", r[1]):
+                    vol = volume_of(r[10], r[1], r[0])
+                    name = by_key[r[6]] + (f" جلد {vol}" if vol is not None else "")
+                else:
+                    continue
+                if name != r[1]:
                     r[10] = r[10] or r[1]
                     r[1] = name
         for r in records:

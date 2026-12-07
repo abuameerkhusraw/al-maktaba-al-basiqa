@@ -313,7 +313,7 @@
       <div id="readerBox"></div>
       ${g.items.map(r => `
         <div class="edition">
-          <strong dir="auto">${volOf(r) != null && g.items.length > 1 ? `<span class="chip vol">${esc(L.vol(num(volOf(r))))}</span> ` : ""}${esc(titleFor(r))}</strong>
+          <strong dir="auto">${volOf(r) != null && g.items.length > 1 && !/جلد|المجلد|الجزء|jild|vol/i.test(titleFor(r)) ? `<span class="chip vol">${esc(L.vol(num(volOf(r))))}</span> ` : ""}${esc(titleFor(r))}</strong>
           <span class="by" dir="auto">${esc(r[2])}${r[8] ? " · " + esc(r[8]) : ""} · ${esc(num(r[7] || 0))} ${esc(L.downloads)} · archive.org</span>
           <div class="acts">
             <button class="btn" data-read="${esc(r[0])}">${esc(L.read)}</button>
