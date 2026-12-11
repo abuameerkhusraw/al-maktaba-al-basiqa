@@ -3,7 +3,8 @@
 `authors.csv` lists authors with name variants, school of thought (maslak) and Hijri year of death. A book takes its school of thought and century from its author here. Add new authors as new rows.
 
 ## corrections.csv
-Approved fixes from "Report a mistake" issues. One row per archive.org identifier; fill only the
+Approved fixes from readers' reports (the comments box on each book page, whose answers go to the
+library's Google Sheet; see `FEEDBACK.md`). One row per archive.org identifier; fill only the
 fields to change (`title`, `author`, `fann` key, `maslak` key). Applied at the next weekly build.
 
 ## titles-ur.csv

@@ -12,6 +12,7 @@ A free catalogue of Urdu and Arabic Islamic books, browsable by subject (fann), 
 
 - `harvest/harvest.py` runs automatically every Friday in GitHub Actions. It collects book links from archive.org and builds the catalogue in `site/data/`.
 - `site/` is the website, hosted free on GitHub Pages.
+- Each book page has a comments and corrections box. Readers need no account: their notes go to a Google Form whose answers land in the owner's Google Sheet, and approved comments can be shown back on the page. Setup: [`FEEDBACK.md`](FEEDBACK.md).
 - `data/authors.csv` is the list of authors: name variants, school of thought and year of death (Hijri). A book's school of thought and century are taken from this list. New authors are added to this file.
 
 School-of-thought keys: `ahlesunnat` (Ahl-e-Sunnat, Barelvi), `mutaqaddimin` (classical scholars), `deobandi`, `ahlehadith`, `shia`, `other`.
