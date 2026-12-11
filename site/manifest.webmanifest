@@ -1,0 +1,17 @@
+{
+  "name": "المکتبۃ الباسقۃ — Al-Maktaba al-Basiqa",
+  "short_name": "المکتبۃ الباسقۃ",
+  "description": "Free library of Urdu and Arabic Islamic books. Read and download from the original source.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ur",
+  "background_color": "#0f3d2e",
+  "theme_color": "#0f3d2e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

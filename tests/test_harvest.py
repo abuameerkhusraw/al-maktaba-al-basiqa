@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "harvest"))
 
 from classify import detect_fann, is_generic, transliterate_roman_urdu, work_key  # noqa: E402
-from harvest import load_authors, match_author  # noqa: E402
+from harvest import attribute, is_uploader, load_authors, load_uploaders, match_author  # noqa: E402
 
 
 class ClassificationTests(unittest.TestCase):
@@ -65,6 +65,63 @@ class AuthorMatchingTests(unittest.TestCase):
         self.assertEqual(author["display"], "ابن خلدون")
         self.assertEqual(author["death"], "808")
         self.assertEqual(author["maslak"], "ahlesunnat")
+
+
+class FannTests(unittest.TestCase):
+    def test_naat_and_poetry(self):
+        for title in ("حدائقِ بخشش", "شرح حدائق بخشش", "قصیدہ بردہ شریف اردو ترجمہ", "کلیات نصیر گیلانی"):
+            with self.subTest(title=title):
+                self.assertEqual(detect_fann(title), "naat")
+        # "شعر" only as a whole word: Imam Ash'ari is not poetry
+        self.assertNotEqual(detect_fann("الابانہ عن اصول الدیانہ للاشعری"), "naat")
+
+    def test_former_other_titles(self):
+        cases = {
+            "مکاشفۃ القلوب": "tasawwuf", "شرح نور الایضاح": "fiqh", "شرح اصول شاشی": "usul_fiqh",
+            "اشرف الانشاء": "lugha", "شرح میزان الصرف": "nahw", "صبح و شام کے مسنون اذکار": "azkar",
+            "Tabaqat Ibn Saad": "tareekh", "شرح معانی الآثار": "hadith", "مختار النحو شرح ہدایۃ النحو": "nahw",
+            "Sharah Jami Tirmizi Shareef": "sharh_hadith", "حجۃ اللہ البالغہ": "other", "کنز الایمان": "quran",
+        }
+        for title, expected in cases.items():
+            with self.subTest(title=title):
+                self.assertEqual(detect_fann(title), expected)
+
+
+class AttributionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.authors = load_authors()
+        cls.uploaders = load_uploaders()
+
+    def attr(self, creator, title):
+        return attribute(creator, title, detect_fann(title), self.authors, self.uploaders)
+
+    def test_commentary_does_not_take_original_authors_maslak(self):
+        for creator, title in (("امام ابن ماجہ", "شرح سنن ابن ماجہ"), ("", "اشرف الہدایہ"), ("Imam Bukhari", "Tafheem ul Bukhari")):
+            with self.subTest(title=title):
+                a, name, maslak = self.attr(creator, title)
+                self.assertIsNone(a)
+                self.assertEqual(maslak, "")
+
+    def test_commentary_by_its_own_author_is_kept(self):
+        self.assertEqual(self.attr("حافظ ابن حجر عسقلانی", "فتح الباری شرح صحیح بخاری")[1], "حافظ ابن حجر عسقلانی")
+        self.assertEqual(self.attr("امام نووی", "شرح النووي على مسلم")[1], "امام نووی")
+        self.assertEqual(self.attr("", "شرح فقہ اکبر ملا علی قاری")[1], "ملا علی قاری")
+
+    def test_named_translator_decides_maslak_of_hadith_translation(self):
+        a, name, maslak = self.attr("", "Sahih Muslim - Urdu Translation by Shaykh Muhammad Abdullah")
+        self.assertEqual(name, "امام مسلم بن الحجاج")
+        self.assertEqual(maslak, "")
+        self.assertEqual(self.attr("امام مسلم بن الحجاج", "صحیح مسلم ـ اردو ترجمہ")[2], "ahlesunnat")
+
+    def test_uploader_is_not_shown_as_author(self):
+        self.assertTrue(is_uploader("Md Saif Khan Misbahi", self.uploaders))
+        self.assertTrue(is_uploader("https://maktabatzeenatfatima.wordpress.com", self.uploaders))
+        self.assertFalse(is_uploader("مفتی احمد یار خان نعیمی", self.uploaders))
+        a, name, maslak = self.attr("Md Saif Khan Misbahi", "مشکوۃ المصابیح جلد دوم")
+        self.assertEqual(name, "")
+        # an uploader never blocks the real author found in the title
+        self.assertEqual(self.attr("زوہیب حسن عطاری", "تبیان القرآن")[1], "علامہ غلام رسول سعیدی")
 
 
 if __name__ == "__main__":

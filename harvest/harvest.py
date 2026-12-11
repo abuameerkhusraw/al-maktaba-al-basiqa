@@ -122,6 +122,49 @@ def load_corrections():
 ARABIC_SCRIPT = re.compile(r"[\u0600-\u06FF]")
 
 
+# words that mark a commentary (sharh / hashiya) or a translation in a title (after norm())
+SHARH_MARKERS = ("شرح", "شروح", "شروحات", "حاشیہ", "حواشی", "تعلیقات", "sharh", "sharah", "sharha", "shareh",
+                 "hashiya", "hashia", "commentary")
+TARJUMA_MARKERS = ("ترجمہ", "مترجم", "tarjuma", "tarjama", "tarjamah", "tarjma", "translation", "translated", "mutarjam")
+# well-known commentaries whose names don't contain the word "sharh"
+KNOWN_SHURUH = tuple(norm(x) for x in (
+    "اشرف الہدایہ", "احسن الہدایہ", "عین الہدایہ", "ashraf ul hidaya", "ahsan ul hidaya", "تفہیم البخاری",
+    "tafheem ul bukhari", "نعمۃ الباری", "nemat ul bari", "نزہۃ القاری", "nuzhat ul qari", "nuzha tul qari",
+    "فتح الباری", "عمدۃ القاری", "ارشاد الساری", "فیض الباری", "انعام الباری", "کشف الباری", "مرآۃ المناجیح",
+    "اشعۃ اللمعات", "مرقاۃ المفاتیح", "تحفۃ الاحوذی", "عون المعبود", "بذل المجہود", "اوجز المسالک",
+    "فتح الملہم", "عطائین"))
+# fields where a translator's notes can carry his own maslak; other translations keep the original's
+DOCTRINAL_FANN = {"hadith", "sharh_hadith", "usul_hadith", "fiqh", "usul_fiqh", "fatawa", "tafsir", "quran", "aqaid"}
+CLASSICAL_BEFORE = 1000  # hijri: a scholar who died before this did not write a modern Urdu commentary
+
+
+def _word_pos(t, words):
+    """Position of the first of `words` found as a whole word in the padded, normalised text t."""
+    best = None
+    for w in words:
+        m = re.search(r"(?<=\s)" + re.escape(w) + r"(?=\s)", t)
+        if m and (best is None or m.start() < best):
+            best = m.start()
+    return best
+
+
+def derived_kind(text):
+    """("sharh" | "tarjuma" | "", position of the marker) for a normalised, space-padded title."""
+    pos = _word_pos(text, SHARH_MARKERS)
+    known = min((text.find(k) for k in KNOWN_SHURUH if k in text), default=None)
+    if known is not None and (pos is None or known < pos):
+        return "sharh", known
+    if pos is not None:
+        return "sharh", pos
+    pos = _word_pos(text, TARJUMA_MARKERS)
+    return ("tarjuma", pos) if pos is not None else ("", None)
+
+
+def _after_sharh(t, w):
+    pos = _word_pos(t, SHARH_MARKERS)
+    return pos is not None and t.find(w) > pos
+
+
 def match_author(creator, title, authors):
     """1) author name in the creator field, 2) a known work in the title,
     3) a long author name inside the title (e.g. 'Kashf al-Mahjoob by Data Ganj Bakhsh')."""
@@ -132,7 +175,7 @@ def match_author(creator, title, authors):
                 return a
     # a commentary (sharh) on a known work is by someone else, so don't credit the original author
     def credited(w):
-        return w in t and not any(f"{p} {w}" in t for p in ("شرح", "sharh", "sharah", "شروح", "تلخیص"))
+        return w in t and not _after_sharh(t, w)
     for a in authors:
         if any(credited(w) for w in a["works"]):
             return a
@@ -142,9 +185,86 @@ def match_author(creator, title, authors):
     return None
 
 
+def is_original_author(a, title):
+    """True when `a` wrote the book that this title comments on (e.g. Imam Ibn Majah for
+    "شرح سنن ابن ماجہ"), so the commentary's maslak must not be taken from `a`."""
+    t = " " + norm(title) + " "
+    kind, pos = derived_kind(t)
+    if kind != "sharh":
+        return False
+    hits = [t.find(w) for w in a["works"] if w in t]
+    if any(h <= pos for h in hits):
+        return False  # a's own book is named first: "فتح الباری شرح صحیح بخاری" is Ibn Hajar's
+    if hits:
+        return True   # a's book is what is being explained: "شرح سنن ابن ماجہ"
+    try:
+        return int(a["death"]) < CLASSICAL_BEFORE
+    except (TypeError, ValueError):
+        return False
+
+
+_NAMED_TRANSLATOR = re.compile(r"(translation|translated|tarjuma|tarjama|tarjamah|ترجمہ)\s+(by|از)\s+\S|مترجم\s+\S")
+
+
+def attribute(creator, title, fann, authors, uploaders=()):
+    """(author record or None, author name to show, maslak).
+
+    The maslak always comes from a matched author, never from the uploader. For a commentary the
+    commentator's maslak is used; for a translation of a hadith / fiqh / tafsir book that names its
+    translator, the translator's. When that person is not known the maslak is left unidentified."""
+    a = match_author(creator, title, authors)
+    shown_creator = "" if is_uploader(creator, uploaders) else creator
+    if a is None:
+        return None, shown_creator, ""
+    t = " " + norm(title) + " "
+    if is_original_author(a, title):
+        pool = [x for x in authors if x is not a]
+        c = "" if any(v in norm(creator) for v in a["variants"]) else creator
+        for _ in range(3):
+            b = match_author(c, title, pool)
+            if b is None or not is_original_author(b, title):
+                break
+            pool.remove(b)
+        else:
+            b = None
+        if b is not None:
+            return b, b["display"], b["maslak"]
+        return None, ("" if is_uploader(c, uploaders) else c), ""
+    kind, pos = derived_kind(t)
+    if kind == "tarjuma" and fann in DOCTRINAL_FANN:
+        text = norm(creator) + " " + t
+        m = _NAMED_TRANSLATOR.search(text)
+        if m:
+            tail = text[m.start():]
+            b = next((x for x in authors if x is not a and any(v in tail for v in x["variants"])), None)
+            return a, a["display"], (b["maslak"] if b else "")
+    return a, a["display"], a["maslak"]
+
+
+def load_uploaders():
+    """Names of uploaders, libraries and channels (data/uploaders.csv) that archive.org shows as the
+    'creator' of a book. They are not authors, so the book shows no author instead of theirs."""
+    path = os.path.join(ROOT, "data", "uploaders.csv")
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return {norm(r["name"]) for r in csv.DictReader(f) if r.get("name", "").strip()}
+
+
+_UPLOADER_HINTS = re.compile(r"https?|www|\.com|\.org|\.net|\.pk|blogspot|wordpress|gmail|@|library|libary|"
+                             r"لائبریری|media|uploaded by|upload|ketabpedia|telegram|ٹیلیگرام|channel|چینل|"
+                             r"\bcentre\b|\bcenter\b|services|سروسز|collection|miscellaneous", re.I)
+
+
+def is_uploader(creator, uploaders=()):
+    c = str(creator or "").strip()
+    return bool(c) and (norm(c) in uploaders or bool(_UPLOADER_HINTS.search(c)))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     authors = load_authors()
+    uploaders = load_uploaders()
     titles_ur = load_titles()
     corrections = load_corrections()
     meta = {"updated": time.strftime("%Y-%m-%d"), "languages": {}, "fann": FANN_LABELS, "maslak": MASLAK_LABELS}
@@ -190,8 +310,8 @@ def main():
             subjects = it.get("subject") or []
             subjects = subjects if isinstance(subjects, list) else [subjects]
             fann = detect_fann(title, " ".join(map(str, subjects)))
-            a = match_author(creator, title, authors)
-            if a is None and creator:
+            a, author_name, maslak = attribute(creator, title, fann, authors, uploaders)
+            if a is None and creator and author_name:
                 unmatched_creators[creator] += 1
                 if len(unmatched_samples[creator]) < 3:
                     unmatched_samples[creator].append([ident, title[:180]])
@@ -202,9 +322,9 @@ def main():
             records.append([
                 ident,                                   # 0 archive.org identifier
                 display[:200],                           # 1 cleaned display title
-                (a["display"] if a else creator)[:120],  # 2 author (display name if known)
+                author_name[:120],                       # 2 author (display name if known; "" for uploaders)
                 fann,                                    # 3 fann key
-                a["maslak"] if a else "",                # 4 maslak key
+                maslak,                                  # 4 maslak key (of the author, sharih or translator)
                 century_of(a["death"]) if a and a["death"] else None,  # 5 hijri century of author's death
                 "" if is_generic(wk) else wk,            # 6 groups volumes / editions ("" = never group)
                 int(it.get("downloads") or 0),           # 7 popularity
@@ -220,11 +340,12 @@ def main():
                 continue
             seen.add(f"tg:{b['post']}")
             display = clean_title(title) or title
-            a = match_author("", title + " " + b["caption"][:300], authors)
+            tg_fann = detect_fann(title, b["caption"][:300])
+            a, tg_author, tg_maslak = attribute("", title + " " + b["caption"][:300], tg_fann, authors, uploaders)
             wk = work_key(display)
             records.append([
-                f"tg:{b['post']}", display[:200], a["display"] if a else "",
-                detect_fann(title, b["caption"][:300]), a["maslak"] if a else "",
+                f"tg:{b['post']}", display[:200], tg_author,
+                tg_fann, tg_maslak,
                 century_of(a["death"]) if a and a["death"] else None,
                 "" if is_generic(wk) else wk, b["views"], b["year"], "telegram",
                 b["file"][:200], "", b["channel_title"][:80], b["size"],
@@ -243,19 +364,20 @@ def main():
                     arch[10] = arch[10] or arch[1]
                     arch[1] = b["title"][:200]
                 if b["author"] and not arch[4]:
-                    a2 = match_author(b["author"], b["title"], authors)
-                    arch[2] = (a2["display"] if a2 else b["author"])[:120]
-                    arch[4] = (a2["maslak"] if a2 else "") or b["site_maslak"]
+                    a2, name2, maslak2 = attribute(b["author"], b["title"], arch[3], authors, uploaders)
+                    arch[2] = (name2 or arch[2])[:120]
+                    arch[4] = maslak2 or b["site_maslak"]
                 continue
             seen.add(b["id"])
             title = b["title"]
             display = title  # these sites give proper titles; clean_title would cut brackets etc.
-            a = match_author(b["author"], title + " " + b["alt_title"], authors)
+            site_fann = detect_fann(title + " " + b["alt_title"], b["genre"] + " " + b["description"][:200])
+            a, site_author, site_maslak = attribute(b["author"], title + " " + b["alt_title"], site_fann, authors, uploaders)
             wk = work_key(display)
             records.append([
-                b["id"], display[:200], (a["display"] if a else b["author"])[:120],
-                detect_fann(title + " " + b["alt_title"], b["genre"] + " " + b["description"][:200]),
-                (a["maslak"] if a else "") or b["site_maslak"],
+                b["id"], display[:200], site_author[:120],
+                site_fann,
+                site_maslak or b["site_maslak"],
                 century_of(a["death"]) if a and a["death"] else None,
                 "" if is_generic(wk) else wk, 300, b["year"], b["source"],
                 b["alt_title"][:200], "", b["site_label"], "", b["page"], b["pdf"], b["cover"], b.get("reader", ""),

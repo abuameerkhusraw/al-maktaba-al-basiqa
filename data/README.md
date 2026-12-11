@@ -2,6 +2,16 @@
 
 `authors.csv` lists authors with name variants, school of thought (maslak) and Hijri year of death. A book takes its school of thought and century from its author here. Add new authors as new rows.
 
+A commentary (sharh, hashiya) takes the school of thought of its commentator, not of the author of
+the book it explains: "شرح سنن ابن ماجہ" is not credited to Imam Ibn Majah. When the commentator is
+not in `authors.csv` the school of thought stays unidentified. A translation of a hadith, fiqh,
+tafsir or aqaid book that names its translator takes the translator's school of thought the same way.
+
+## uploaders.csv
+Uploaders, libraries and channels that archive.org shows as a book's "creator". They are not
+authors, so such a book shows no author instead of the uploader's name. Names with a web address,
+"library", "media", "channel" and the like are treated as uploaders without being listed.
+
 ## corrections.csv
 Approved fixes from readers' reports (the comments box on each book page, whose answers go to the
 library's Google Sheet; see `FEEDBACK.md`). One row per archive.org identifier; fill only the

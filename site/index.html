@@ -7,7 +7,9 @@
 <meta name="author" content="Abu Ameer Khusraw">
 <meta name="description" content="Al-Maktaba al-Basiqa: a free comprehensive library of Urdu and Arabic Islamic books — search by subject, school of thought and century; read and download from the original source. Presented by Abu Ameer Khusraw.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="og.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="المکتبۃ الباسقۃ">
 <link rel="canonical" href="https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/">
 <meta name="theme-color" content="#0f3d2e">
 <meta property="og:type" content="website">
@@ -37,6 +39,7 @@
       <button data-ui="en" lang="en">English</button>
     </div>
     <nav class="side-list" id="langTabs" role="tablist"></nav>
+    <nav class="side-list" id="sideSaved"></nav>
     <h4 class="side-h" data-t="maslak"></h4>
     <nav class="side-list" id="sideMaslak"></nav>
     <h4 class="side-h" data-t="fann"></h4>
@@ -47,6 +50,7 @@
       <summary class="side-h" data-t="century"></summary>
       <nav class="side-list" id="sideCentury"></nav>
     </details>
+    <button class="install-btn" id="installBtn" data-t="install" hidden></button>
   </aside>
   <div class="side-backdrop" id="sideBackdrop" hidden></div>
 

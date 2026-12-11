@@ -14,6 +14,8 @@ A free catalogue of Urdu and Arabic Islamic books, browsable by subject (fann), 
 - `site/` is the website, hosted free on GitHub Pages.
 - Each book page has a comments and corrections box. Readers need no account: their notes go to a Google Form whose answers land in the owner's Google Sheet, and approved comments can be shown back on the page. Setup: [`FEEDBACK.md`](FEEDBACK.md).
 - `data/authors.csv` is the list of authors: name variants, school of thought and year of death (Hijri). A book's school of thought and century are taken from this list. New authors are added to this file.
+- A commentary (sharh) takes the commentator's school of thought, not the original author's. A translation with a named translator takes the translator's. `data/uploaders.csv` lists uploaders and channels, which are never shown as authors.
+- Readers can save books to "My list" (kept only in their own browser), search inside a book's text (archive.org books with OCR) and install the site as an app on a phone or computer.
 
 School-of-thought keys: `ahlesunnat` (Ahl-e-Sunnat, Barelvi), `mutaqaddimin` (classical scholars), `deobandi`, `ahlehadith`, `shia`, `other`.
 

@@ -26,7 +26,7 @@
       seeOrig: "اصل صفحہ دیکھیں۔", copies: n => `${n} نسخے / جلدیں`, prev: "پچھلا", next: "اگلا", page: (a, b) => `صفحہ ${a} از ${b}`,
       cent: c => `${c}ویں صدی`, updated: d => `فہرست ${d} کو تازہ کی گئی`, tabs: { ur: "اردو کتب", ar: "عربی کتب" },
       footer: "یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا؛ ہر کتاب اپنی اصل ویب سائٹ (مثلاً archive.org) سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔ فہرست ہر ہفتے خود بخود تازہ ہوتی ہے۔",
-      fannL: { fatawa: "فتاویٰ", tafsir: "تفسیر", quran: "علوم القرآن", sharh_hadith: "شروحِ حدیث", usul_hadith: "اصولِ حدیث", hadith: "حدیث", usul_fiqh: "اصولِ فقہ", fiqh: "فقہ", aqaid: "عقائد", tasawwuf: "تصوف", seerah: "سیرت", tareekh: "تاریخ و تراجم", lugha: "لغت و ادب", nahw: "نحو و صرف", mantiq: "منطق و فلسفہ", other: "دیگر" },
+      fannL: { fatawa: "فتاویٰ", tafsir: "تفسیر", quran: "علوم القرآن", sharh_hadith: "شروحِ حدیث", usul_hadith: "اصولِ حدیث", hadith: "حدیث", usul_fiqh: "اصولِ فقہ", fiqh: "فقہ", aqaid: "عقائد", tasawwuf: "تصوف", azkar: "دعا و اذکار", seerah: "سیرت", naat: "نعت و شاعری", tareekh: "تاریخ و تراجم", lugha: "لغت و ادب", nahw: "نحو و صرف", mantiq: "منطق و فلسفہ", other: "دیگر" },
       maslakL: { ahlesunnat: "اہلسنت و جماعت", deobandi: "دیوبندی", ahlehadith: "اہلحدیث / سلفی", shia: "شیعہ", qadiani: "قادیانی", ghair_muslim: "غیر مسلم", other: "دیگر بدمذہب", none: "غیر متعین" } },
     ar: { dir: "rtl", openTg: "افتح في تيليغرام", source: "المصدر", views: "المشاهدات", diedShort: d => `ت ${d}هـ`, all2: "الكل", report: "الإبلاغ عن خطأ", share: "أرسل عبر واتساب", vol: n => `المجلد ${n}`, death: d => `الوفاة: ${d}هـ`, authorBooks: n => `${n} كتاب لهذا المؤلف`,
       fbTitle: "التعليقات والتصحيحات", fbIntro: "إن رأيت خطأً في هذا الكتاب (كأن يكون في غير فنه، أو اسم المؤلف أو العنوان خطأ، أو الرابط لا يعمل) أو أردت التعليق فاكتب هنا. لا يلزم أي حساب.",
@@ -48,7 +48,7 @@
       seeOrig: "انظر الصفحة الأصلية.", copies: n => `${n} نسخ / مجلدات`, prev: "السابق", next: "التالي", page: (a, b) => `صفحة ${a} من ${b}`,
       cent: c => `القرن ${c}`, updated: d => `حُدِّث الفهرس في ${d}`, tabs: { ur: "كتب أردية", ar: "كتب عربية" },
       footer: "لا تحفظ هذه المكتبة الكتب لديها؛ يُقرأ كل كتاب ويُحمَّل من موقعه الأصلي (مثل archive.org). يُحدَّث الفهرس تلقائيًا كل أسبوع.",
-      fannL: { fatawa: "الفتاوى", tafsir: "التفسير", quran: "علوم القرآن", sharh_hadith: "شروح الحديث", usul_hadith: "مصطلح الحديث", hadith: "الحديث", usul_fiqh: "أصول الفقه", fiqh: "الفقه", aqaid: "العقيدة", tasawwuf: "التصوف", seerah: "السيرة", tareekh: "التاريخ والتراجم", lugha: "اللغة والأدب", nahw: "النحو والصرف", mantiq: "المنطق والفلسفة", other: "أخرى" },
+      fannL: { fatawa: "الفتاوى", tafsir: "التفسير", quran: "علوم القرآن", sharh_hadith: "شروح الحديث", usul_hadith: "مصطلح الحديث", hadith: "الحديث", usul_fiqh: "أصول الفقه", fiqh: "الفقه", aqaid: "العقيدة", tasawwuf: "التصوف", azkar: "الأدعية والأذكار", seerah: "السيرة", naat: "المدائح والشعر", tareekh: "التاريخ والتراجم", lugha: "اللغة والأدب", nahw: "النحو والصرف", mantiq: "المنطق والفلسفة", other: "أخرى" },
       maslakL: { ahlesunnat: "أهل السنة والجماعة", deobandi: "الديوبندية", ahlehadith: "أهل الحديث / السلفية", shia: "الشيعة", qadiani: "القاديانية", ghair_muslim: "غير المسلمين", other: "فرق أخرى", none: "غير محدد" } },
     en: { dir: "ltr", openTg: "Open in Telegram", source: "Source", views: "views", diedShort: d => `d. ${d} AH`, all2: "All", report: "Report a mistake", share: "Send on WhatsApp", vol: n => `Vol. ${n}`, death: d => `Died ${d} AH`, authorBooks: n => `${n} books by this author`,
       fbTitle: "Comments and corrections", fbIntro: "Seen a mistake in this book's entry (wrong subject, wrong author or title, a link that doesn't work) or want to say something? Write it here. No account is needed.",
@@ -70,9 +70,27 @@
       seeOrig: "see the original page.", copies: n => `${n} copies / volumes`, prev: "Previous", next: "Next", page: (a, b) => `Page ${a} of ${b}`,
       cent: c => `Century ${c}`, updated: d => `Catalogue updated on ${d}`, tabs: { ur: "Urdu books", ar: "Arabic books" },
       footer: "This library does not keep any books itself; every book is read and downloaded from its original website (such as archive.org). The catalogue updates itself every week.",
-      fannL: { fatawa: "Fatawa", tafsir: "Tafsir", quran: "Quranic sciences", sharh_hadith: "Hadith commentaries", usul_hadith: "Hadith sciences", hadith: "Hadith", usul_fiqh: "Usul al-Fiqh", fiqh: "Fiqh", aqaid: "Aqeedah", tasawwuf: "Tasawwuf", seerah: "Seerah", tareekh: "History & biography", lugha: "Language & literature", nahw: "Grammar", mantiq: "Logic & philosophy", other: "Other" },
+      fannL: { fatawa: "Fatawa", tafsir: "Tafsir", quran: "Quranic sciences", sharh_hadith: "Hadith commentaries", usul_hadith: "Hadith sciences", hadith: "Hadith", usul_fiqh: "Usul al-Fiqh", fiqh: "Fiqh", aqaid: "Aqeedah", tasawwuf: "Tasawwuf", azkar: "Duas & adhkar", seerah: "Seerah", naat: "Naat & poetry", tareekh: "History & biography", lugha: "Language & literature", nahw: "Grammar", mantiq: "Logic & philosophy", other: "Other" },
       maslakL: { ahlesunnat: "Ahl-e-Sunnat wa Jama'at", deobandi: "Deobandi", ahlehadith: "Ahl-e-Hadith / Salafi", shia: "Shia", qadiani: "Qadiani", ghair_muslim: "Non-Muslim", other: "Other sects", none: "Not identified" } },
   };
+  Object.assign(T.ur, { saved: "میری فہرست", save: "فہرست میں رکھیں", savedOn: "فہرست میں ہے ✓", unsave: "فہرست سے نکالیں",
+    savedEmpty: "آپ کی فہرست ابھی خالی ہے۔ کسی کتاب کے صفحے پر «فہرست میں رکھیں» دبائیں تو وہ یہاں آ جائے گی۔",
+    savedNote: "یہ فہرست صرف اسی فون یا کمپیوٹر کے براؤزر میں محفوظ رہتی ہے۔",
+    inSearch: "اس کتاب کے اندر تلاش", inSearchPh: "کوئی لفظ لکھیں، مثلاً نماز", inSearchBtn: "تلاش کریں",
+    inSearchNote: "کتاب کا متن archive.org نے خودکار طریقے (OCR) سے پڑھا ہے، اس لیے ہو سکتا ہے کچھ الفاظ نہ ملیں۔",
+    textSearch: q => `«${q}» کو کتابوں کے متن کے اندر تلاش کریں (archive.org)`, install: "ایپ کی طرح انسٹال کریں" });
+  Object.assign(T.ar, { saved: "قائمتي", save: "أضف إلى قائمتي", savedOn: "في قائمتي ✓", unsave: "احذف من قائمتي",
+    savedEmpty: "قائمتك فارغة الآن. اضغط «أضف إلى قائمتي» في صفحة أي كتاب ليظهر هنا.",
+    savedNote: "تُحفظ هذه القائمة في هذا المتصفح فقط.",
+    inSearch: "البحث داخل هذا الكتاب", inSearchPh: "اكتب كلمة، مثل: الصلاة", inSearchBtn: "ابحث",
+    inSearchNote: "نص الكتاب مأخوذ من التعرف الآلي على الحروف (OCR) في archive.org، فقد لا تُوجد بعض الكلمات.",
+    textSearch: q => `ابحث عن «${q}» داخل نصوص الكتب (archive.org)`, install: "ثبّت المكتبة كتطبيق" });
+  Object.assign(T.en, { saved: "My list", save: "Add to my list", savedOn: "In my list ✓", unsave: "Remove from my list",
+    savedEmpty: "Your list is empty. Press “Add to my list” on a book's page and it will appear here.",
+    savedNote: "This list is kept in this browser only.",
+    inSearch: "Search inside this book", inSearchPh: "Type a word", inSearchBtn: "Search",
+    inSearchNote: "The book's text comes from archive.org's automatic text recognition (OCR), so some words may not be found.",
+    textSearch: q => `Search for “${q}” inside the text of books (archive.org)`, install: "Install as an app" });
   const t = () => T[state.ui];
   const num = n => Number(n).toLocaleString(state.ui === "en" ? "en-US" : state.ui === "ar" ? "ar-EG" : "ur-PK");
 
@@ -122,6 +140,30 @@
   const coverOf = r => isSite(r) ? (r[16] || "") : cover(r[0]);
   const cover = id => `https://archive.org/services/img/${enc(id)}`;
 
+  // "My list": book ids saved in this browser only (localStorage), per catalogue language
+  const SAVE_KEY = "basiqa-saved";
+  const savedAll = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "{}") || {}; } catch { return {}; } };
+  const savedIds = (lang = state.lang) => savedAll()[lang] || [];
+  const isSaved = g => { const ids = savedIds(); return g.items.some(i => ids.includes(i[0])); };
+  function toggleSave(g) {
+    const all = savedAll(), ids = all[state.lang] || [];
+    all[state.lang] = isSaved(g) ? ids.filter(id => !g.items.some(i => i[0] === id)) : [g.id, ...ids];
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(all)); } catch {}
+    renderSavedLink();
+  }
+  const saveBtn = (g, big) => {
+    const L = t(), on = isSaved(g);
+    return big
+      ? `<button class="btn ghost save-btn" data-save="${esc(g.id)}" aria-pressed="${on}" title="${esc(on ? L.unsave : L.save)}">${esc(on ? L.savedOn : L.save)}</button>`
+      : `<button class="save" data-save="${esc(g.id)}" aria-pressed="${on}" title="${esc(on ? L.unsave : L.save)}" aria-label="${esc(on ? L.unsave : L.save)}">${on ? "★" : "☆"}</button>`;
+  };
+  function renderSavedLink() {
+    const box = $("#sideSaved");
+    if (!box || !state.lang) return;
+    const n = savedIds().length, here = /\/saved$/.test(location.hash);
+    box.innerHTML = `<button data-go="#/${state.lang}/saved" aria-pressed="${here}"><span>★ ${esc(t().saved)}</span><span class="n">${num(n)}</span></button>`;
+  }
+
   function applyUI() {
     const L = t();
     document.documentElement.lang = state.ui;
@@ -136,10 +178,11 @@
     if (state.meta) {
       $("#updated").textContent = L.updated(state.meta.updated);
       renderTabs();
+      renderSavedLink();
       if (state.lang && state.books[state.lang]) {
         state.books[state.lang].forEach(g => { g.title = titleFor(g.items[0]); });
         fillFilters(true);
-        state.current ? showBook(state.current) : render();
+        state.current ? showBook(state.current) : /\/saved$/.test(location.hash) ? showSaved() : render();
       }
     }
   }
@@ -306,7 +349,7 @@
           <span class="by" dir="auto">${esc(by)}</span>
         </a>
         <span class="chips">${c.join("")}</span>
-        <span class="acts">${g.src === "telegram" ? `<a class="primary" href="${tgUrl(g.items[0])}" target="_blank" rel="noopener">${esc(L.read)}</a>` : `<a class="primary" href="${href}/read">${esc(L.read)}</a>`}<a href="${href}">${esc(L.details)}</a></span>
+        <span class="acts">${g.src === "telegram" ? `<a class="primary" href="${tgUrl(g.items[0])}" target="_blank" rel="noopener">${esc(L.read)}</a>` : `<a class="primary" href="${href}/read">${esc(L.read)}</a>`}<a href="${href}">${esc(L.details)}</a>${saveBtn(g)}</span>
       </div>`;
   }
 
@@ -328,6 +371,25 @@
     window.scrollTo({ top: 0 });
   }
 
+  async function showSaved() {
+    const L = t(), lang = state.lang;
+    state.current = null;
+    if (!state.full[lang] && savedIds().some(id => !state.byId[lang][id])) await requestFull(lang);
+    if (state.lang !== lang) return;
+    const books = [...new Set(savedIds().map(id => state.byId[lang][id]).filter(Boolean))];
+    $("#list").hidden = true; $("#pager").hidden = true; $("#home").hidden = true;
+    const b = $("#book");
+    b.hidden = false;
+    b.innerHTML = `
+      <button class="back" id="back">${esc(L.back)}</button>
+      <h2>★ ${esc(L.saved)}</h2>
+      <p class="meta">${esc(books.length ? L.books(num(books.length)) + " · " + L.savedNote : L.savedEmpty + " " + L.savedNote)}</p>
+      <div class="list">${books.map(card).join("")}</div>`;
+    document.title = `${L.saved} — المکتبۃ الباسقۃ`;
+    renderSidebar(); renderSavedLink();
+    window.scrollTo({ top: 0 });
+  }
+
   function render() {
     const L = t();
     state.current = null;
@@ -340,7 +402,10 @@
     state.page = Math.min(state.page, pages);
     const start = (state.page - 1) * PER_PAGE;
     $("#status").textContent = L.books(num(list.length)) + (state.full[state.lang] ? "" : " …");
-    $("#list").innerHTML = list.slice(start, start + PER_PAGE).map(card).join("") || `<p>${esc(L.none)}</p>`;
+    const q = $("#q").value.trim();
+    $("#list").innerHTML = (list.slice(start, start + PER_PAGE).map(card).join("") || `<p>${esc(L.none)}</p>`) +
+      (q && state.page >= pages ? `<p class="textsearch"><a href="https://archive.org/search?query=${enc(q)}&sin=TXT" target="_blank" rel="noopener">${esc(L.textSearch(q))}</a></p>` : "");
+    renderSavedLink();
     $("#pager").innerHTML = pages > 1 ? `
       <button ${state.page <= 1 ? "disabled" : ""} data-p="${state.page - 1}">${esc(L.prev)}</button>
       <span>${esc(L.page(num(state.page), num(pages)))}</span>
@@ -364,10 +429,20 @@
           <p class="meta" id="bookMeta"></p>
           <div class="acts">
             <a class="btn ghost" href="https://wa.me/?text=${enc(g.title + "\n" + location.href)}" target="_blank" rel="noopener">${esc(L.share)}</a>
+            ${saveBtn(g, true)}
             ${fbOn() ? `<button class="btn ghost" data-fb="1">${esc(L.report)}</button>` : ""}
           </div>
         </div>
       </div>
+      ${g.src === "archive" ? `<form class="insearch" id="inSearch">
+        <label for="inTerm">${esc(L.inSearch)}</label>
+        <div class="insearch-row">
+          ${g.items.length > 1 ? `<select name="id" aria-label="${esc(L.inSearch)}">${g.items.filter(r => !isSite(r) && !isTg(r)).map(r => `<option value="${esc(r[0])}">${esc(volOf(r) != null ? L.vol(num(volOf(r))) : titleFor(r))}</option>`).join("")}</select>` : `<input type="hidden" name="id" value="${esc(g.id)}">`}
+          <input id="inTerm" name="term" type="search" dir="auto" placeholder="${esc(L.inSearchPh)}" required>
+          <button class="btn" type="submit">${esc(L.inSearchBtn)}</button>
+        </div>
+        <small>${esc(L.inSearchNote)}</small>
+      </form>` : ""}
       ${WARN.has(g.maslak) ? `<p class="warn">${esc(L.warn(L.maslakL[g.maslak]))}</p>` : ""}
       <div id="desc" class="desc" dir="auto"></div>
       <div id="readerBox"></div>
@@ -529,19 +604,23 @@
     box.scrollIntoView({ behavior: "smooth" });
   }
 
-  function read(id) {
+  // archive.org's own reader; with a term it opens with that word searched inside the book's text
+  function read(id, term) {
     const box = $("#readerBox");
-    box.innerHTML = `<p class="loading">${esc(t().openingReader)}</p><iframe class="reader" src="https://archive.org/embed/${enc(id)}" allowfullscreen title="${esc(t().read)}"></iframe>`;
+    const src = `https://archive.org/embed/${enc(id)}` + (term ? `/mode/2up/search/${enc(term)}` : "");
+    box.innerHTML = `<p class="loading">${esc(t().openingReader)}</p><iframe class="reader" src="${src}" allowfullscreen title="${esc(t().read)}"></iframe>`;
     box.querySelector("iframe").addEventListener("load", () => box.querySelector(".loading")?.remove());
     box.scrollIntoView({ behavior: "smooth" });
   }
 
-  // routing: #/ur  ·  #/ar  ·  #/ur/book/<archive id>
+  // routing: #/ur  ·  #/ar  ·  #/ur/book/<archive id>  ·  #/ur/author/<name>  ·  #/ur/saved
   async function route() {
-    const m = location.hash.match(/^#\/(\w+)(?:\/(book|author)\/(.+))?$/);
+    const m = location.hash.match(/^#\/(\w+)(?:\/(book|author)\/(.+)|\/(saved))?$/);
     const langs = Object.keys(state.meta.languages);
     const lang = m && langs.includes(m[1]) ? m[1] : (state.lang || langs[0]);
     if (lang !== state.lang) await setLang(lang);
+    renderSavedLink();
+    if (m && m[4] === "saved") return showSaved();
     if (m && m[2] === "author") {
       const name = decodeURIComponent(m[3]);
       if (!state.full[lang]) { await requestFull(lang); }
@@ -585,7 +664,32 @@
     if (el.dataset.files) return showFiles(el.dataset.files);
     if (el.dataset.fb) { $("#fb").scrollIntoView({ behavior: "smooth" }); return $("#fbForm select").focus({ preventScroll: true }); }
   });
+  document.addEventListener("click", e => {
+    const s = e.target.closest("[data-save]");
+    if (s) {
+      e.preventDefault();
+      const g = state.byId[state.lang] && state.byId[state.lang][s.dataset.save];
+      if (!g) return;
+      toggleSave(g);
+      const L = t(), on = isSaved(g);
+      [...document.querySelectorAll("[data-save]")].filter(b => b.dataset.save === s.dataset.save).forEach(b => {
+        b.setAttribute("aria-pressed", on);
+        b.title = on ? L.unsave : L.save;
+        if (b.classList.contains("save")) { b.textContent = on ? "★" : "☆"; b.setAttribute("aria-label", b.title); }
+        else b.textContent = on ? L.savedOn : L.save;
+      });
+      return;
+    }
+    const goto = e.target.closest("[data-go]");
+    if (goto) { drawer(false); state.listScroll = window.scrollY; go(goto.dataset.go); }
+  });
   $("#book").addEventListener("submit", e => {
+    if (e.target.id === "inSearch") {
+      e.preventDefault();
+      const f = e.target, term = f.querySelector('[name="term"]').value.trim();
+      if (term) read(f.querySelector('[name="id"]').value, term);
+      return;
+    }
     if (e.target.id !== "fbForm" || !state.current) return;
     e.preventDefault();
     sendFeedback(e.target, state.current);
@@ -625,6 +729,18 @@
     lastHash = location.hash;
     route();
   });
+
+  // install as an app (Android / desktop Chrome and Edge offer this; on iPhone use Share → Add to Home Screen)
+  let installEvt = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("#installBtn").hidden = false; });
+  $("#installBtn").addEventListener("click", async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch {}
+    installEvt = null; $("#installBtn").hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { $("#installBtn").hidden = true; });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
   // start
   (async () => {
