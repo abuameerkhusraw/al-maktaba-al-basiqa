@@ -1,8 +1,8 @@
 // Al-Maktaba al-Basiqa service worker: lets the site be installed as an app and open without internet.
 // Network first for everything on this site, so a new build or the new weekly catalogue is used at once;
 // the saved copy is used only when the network fails. Books themselves (archive.org etc.) are not cached.
-const CACHE = "basiqa-v1";
-const SHELL = ["./", "index.html", "app.js", "style.css", "favicon.svg", "manifest.webmanifest",
+const CACHE = "basiqa-v2";
+const SHELL = ["./", "index.html", "app.js", "comments.js", "style.css", "favicon.svg", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "data/meta.json", "data/books-ur-top.json", "data/books-ar-top.json"];
 
 self.addEventListener("install", e => {

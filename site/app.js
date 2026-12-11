@@ -7,15 +7,10 @@
 
   const T = {
     ur: { dir: "rtl", openTg: "ٹیلی گرام پر کھولیں", source: "ماخذ", views: "دیکھا گیا", diedShort: d => `وفات ${d}ھ`, all2: "سب", report: "غلطی کی اطلاع", share: "WhatsApp پر بھیجیں", vol: n => `جلد ${n}`, death: d => `وفات: ${d}ھ`, authorBooks: n => `اس مصنف کی ${n} کتب`,
-      fbTitle: "تبصرے اور اصلاح", fbIntro: "اس کتاب میں کوئی غلطی نظر آئے (مثلاً کتاب غلط فن میں ہے، مصنف یا نام غلط ہے، لنک کام نہیں کرتا) یا کچھ کہنا ہو تو یہاں لکھیں۔ اس کے لیے کوئی اکاؤنٹ نہیں چاہیے۔",
-      fbKind: "بات کس بارے میں ہے؟", fbText: "تفصیل (درست معلومات بھی لکھ دیں)", fbName: "آپ کا نام (اختیاری)", fbSend: "بھیجیں", fbSending: "بھیجا جا رہا ہے…",
-      fbThanks: "شکریہ! آپ کی بات پہنچ گئی۔ جانچ کے بعد درستی کر دی جائے گی، اور تبصرہ منظوری کے بعد یہاں نظر آئے گا۔", fbErr: "بات نہیں بھیجی جا سکی۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔",
-      fbEmpty: "پہلے تفصیل لکھیں۔", fbReader: "ایک قاری", fbPublic: "قارئین کے تبصرے",
-      fbKinds: { fann: "کتاب غلط فن میں ہے", author: "مصنف کا نام غلط ہے", title: "کتاب کا نام غلط ہے", maslak: "مسلک غلط لکھا ہے", link: "لنک یا فائل کام نہیں کرتی", remove: "یہ کتاب یہاں نہیں ہونی چاہیے", comment: "تبصرہ یا کوئی اور بات" },
       warn: m => `تنبیہ: یہ کتاب ${m} کی ہے۔ یہ اہلِ علم کے کام کی ہے؛ عوامِ اہلسنت از خود اس کا مطالعہ نہ کریں۔`, reportBody: "درست معلومات یہاں لکھیں (نام / مصنف / فن / مسلک):",
       intro: n => `یہاں اردو اور عربی کی ${n} اسلامی کتب موجود ہیں۔ فن، مسلک یا صدی منتخب کر کے تلاش کریں، اور کتاب اس کی اصل ویب سائٹ سے پڑھیں یا ڈاؤن لوڈ کریں۔`,
       featured: "مشہور کتب", byFann: "فنون", filtersBtn: "فلٹر", roman: "رومن اردو", openingReader: "کتاب کھل رہی ہے…",
-      year: "سال", downloads: "ڈاؤن لوڈز", details: "تفصیل", contact: "غلطی کی اطلاع یا تجویز", clear: "سب صاف کریں",
+      year: "سال", downloads: "ڈاؤن لوڈز", details: "تفصیل", contact: "تبصرے اور تجاویز", clear: "سب صاف کریں",
       copyright: "کتب کے جملہ حقوق ان کے ناشرین اور مصنفین کے پاس ہیں۔ اگر کوئی کتاب یہاں نہیں ہونی چاہیے تو اطلاع دیں، فہرست سے ہٹا دی جائے گی۔",
       brandName: "المکتبۃ الباسقۃ", brandSub: "مفت اسلامی کتب خانہ · پیشکش: ابو امیر خسرو", searchPh: "کتاب یا مصنف کا نام لکھیں…",
       fann: "فن", maslak: "مسلک", century: "صدی (ہجری)", sort: "ترتیب", pop: "زیادہ پڑھی گئی", byTitle: "نام کے لحاظ سے",
@@ -29,15 +24,10 @@
       fannL: { fatawa: "فتاویٰ", tafsir: "تفسیر", quran: "علوم القرآن", sharh_hadith: "شروحِ حدیث", usul_hadith: "اصولِ حدیث", hadith: "حدیث", usul_fiqh: "اصولِ فقہ", fiqh: "فقہ", aqaid: "عقائد", tasawwuf: "تصوف", azkar: "دعا و اذکار", seerah: "سیرت", naat: "نعت و شاعری", tareekh: "تاریخ و تراجم", lugha: "لغت و ادب", nahw: "نحو و صرف", mantiq: "منطق و فلسفہ", other: "دیگر" },
       maslakL: { ahlesunnat: "اہلسنت و جماعت", deobandi: "دیوبندی", ahlehadith: "اہلحدیث / سلفی", shia: "شیعہ", qadiani: "قادیانی", ghair_muslim: "غیر مسلم", other: "دیگر بدمذہب", none: "غیر متعین" } },
     ar: { dir: "rtl", openTg: "افتح في تيليغرام", source: "المصدر", views: "المشاهدات", diedShort: d => `ت ${d}هـ`, all2: "الكل", report: "الإبلاغ عن خطأ", share: "أرسل عبر واتساب", vol: n => `المجلد ${n}`, death: d => `الوفاة: ${d}هـ`, authorBooks: n => `${n} كتاب لهذا المؤلف`,
-      fbTitle: "التعليقات والتصحيحات", fbIntro: "إن رأيت خطأً في هذا الكتاب (كأن يكون في غير فنه، أو اسم المؤلف أو العنوان خطأ، أو الرابط لا يعمل) أو أردت التعليق فاكتب هنا. لا يلزم أي حساب.",
-      fbKind: "موضوع الملاحظة", fbText: "التفصيل (واكتب المعلومات الصحيحة أيضًا)", fbName: "اسمك (اختياري)", fbSend: "أرسل", fbSending: "جارٍ الإرسال…",
-      fbThanks: "شكرًا! وصلت ملاحظتك. سيُصحَّح الخطأ بعد المراجعة، ويظهر التعليق هنا بعد الموافقة عليه.", fbErr: "تعذر الإرسال. تحقق من الاتصال وحاول مرة أخرى.",
-      fbEmpty: "اكتب التفصيل أولًا.", fbReader: "أحد القراء", fbPublic: "تعليقات القراء",
-      fbKinds: { fann: "الكتاب في غير فنه", author: "اسم المؤلف خطأ", title: "عنوان الكتاب خطأ", maslak: "المذهب المذكور خطأ", link: "الرابط أو الملف لا يعمل", remove: "لا ينبغي إدراج هذا الكتاب هنا", comment: "تعليق أو أمر آخر" },
       warn: m => `تنبيه: هذا الكتاب من كتب ${m}. وهو لأهل العلم؛ فلا يطالعه عامة أهل السنة من تلقاء أنفسهم.`, reportBody: "اكتب المعلومات الصحيحة هنا (العنوان / المؤلف / الفن / المذهب):",
       intro: n => `تضم المكتبة ${n} كتابًا إسلاميًا بالأردية والعربية. ابحث حسب الفن أو المذهب أو القرن، واقرأ الكتاب أو حمِّله من موقعه الأصلي.`,
       featured: "كتب مشهورة", byFann: "الفنون", filtersBtn: "التصفية", roman: "أردو بحروف لاتينية", openingReader: "جارٍ فتح الكتاب…",
-      year: "السنة", downloads: "التحميلات", details: "الوصف", contact: "الإبلاغ عن خطأ أو اقتراح", clear: "مسح الكل",
+      year: "السنة", downloads: "التحميلات", details: "الوصف", contact: "التعليقات والاقتراحات", clear: "مسح الكل",
       copyright: "حقوق الكتب محفوظة لناشريها ومؤلفيها. إن كان ينبغي إزالة كتاب فأخبرونا ليُحذف من الفهرس.",
       brandName: "المكتبة الباسقة", brandSub: "مكتبة إسلامية مجانية · تقديم: أبو أمير خسرو", searchPh: "اكتب اسم الكتاب أو المؤلف…",
       fann: "الفن", maslak: "المذهب", century: "القرن (الهجري)", sort: "الترتيب", pop: "الأكثر قراءة", byTitle: "حسب العنوان",
@@ -51,15 +41,10 @@
       fannL: { fatawa: "الفتاوى", tafsir: "التفسير", quran: "علوم القرآن", sharh_hadith: "شروح الحديث", usul_hadith: "مصطلح الحديث", hadith: "الحديث", usul_fiqh: "أصول الفقه", fiqh: "الفقه", aqaid: "العقيدة", tasawwuf: "التصوف", azkar: "الأدعية والأذكار", seerah: "السيرة", naat: "المدائح والشعر", tareekh: "التاريخ والتراجم", lugha: "اللغة والأدب", nahw: "النحو والصرف", mantiq: "المنطق والفلسفة", other: "أخرى" },
       maslakL: { ahlesunnat: "أهل السنة والجماعة", deobandi: "الديوبندية", ahlehadith: "أهل الحديث / السلفية", shia: "الشيعة", qadiani: "القاديانية", ghair_muslim: "غير المسلمين", other: "فرق أخرى", none: "غير محدد" } },
     en: { dir: "ltr", openTg: "Open in Telegram", source: "Source", views: "views", diedShort: d => `d. ${d} AH`, all2: "All", report: "Report a mistake", share: "Send on WhatsApp", vol: n => `Vol. ${n}`, death: d => `Died ${d} AH`, authorBooks: n => `${n} books by this author`,
-      fbTitle: "Comments and corrections", fbIntro: "Seen a mistake in this book's entry (wrong subject, wrong author or title, a link that doesn't work) or want to say something? Write it here. No account is needed.",
-      fbKind: "What is it about?", fbText: "Details (please also write the correct information)", fbName: "Your name (optional)", fbSend: "Send", fbSending: "Sending…",
-      fbThanks: "Thank you! Your note has arrived. Mistakes are fixed after review, and comments appear here once approved.", fbErr: "Could not send. Check your connection and try again.",
-      fbEmpty: "Please write the details first.", fbReader: "A reader", fbPublic: "Readers' comments",
-      fbKinds: { fann: "Book is under the wrong subject", author: "Author's name is wrong", title: "Book title is wrong", maslak: "School of thought is wrong", link: "A link or file doesn't work", remove: "This book should not be listed", comment: "A comment or something else" },
       warn: m => `Caution: this book is by ${m}. It is meant for scholars; ordinary Ahl-e-Sunnat readers should not study it on their own.`, reportBody: "Write the correct details here (title / author / subject / school of thought):",
       intro: n => `${n} Urdu and Arabic Islamic books. Browse by subject, school of thought or century, then read or download each book from its original website.`,
       featured: "Famous books", byFann: "Subjects", filtersBtn: "Filters", roman: "Roman Urdu", openingReader: "Opening the book…",
-      year: "Year", downloads: "Downloads", details: "Description", contact: "Report a mistake or suggest a book", clear: "Clear all",
+      year: "Year", downloads: "Downloads", details: "Description", contact: "Comments and suggestions", clear: "Clear all",
       copyright: "All rights to the books belong to their publishers and authors. If a book should not be listed, tell us and it will be removed from the catalogue.",
       brandName: "Al-Maktaba al-Basiqa", brandSub: "A free Islamic library · Presented by Abu Ameer Khusraw", searchPh: "Search a book or author…",
       fann: "Subject", maslak: "School of thought", century: "Century (Hijri)", sort: "Sort", pop: "Most read", byTitle: "By title",
@@ -119,19 +104,10 @@
   const VOL_RE = /(?:جلد|ج|حصہ|حصه|الجزء|الجزء|المجلد|مجلد|jild|jilid|vol(?:ume)?|part|juz)[\s._#:-]*([0-9٠-٩۰-۹]{1,3})(?![0-9٠-٩۰-۹])/i;
   const volOf = r => { const m = `${r[10] || ""} ${r[1]} ${r[0].replace(/[_-]/g, " ")}`.match(VOL_RE); return m ? +m[1].replace(/[٠-٩۰-۹]/g, d => DIG[d]) : null; };
   const WARN = new Set(["deobandi", "ahlehadith", "shia", "qadiani", "ghair_muslim", "other"]);
-  // Comments and mistake reports need no account: they go to a Google Form owned by the library,
-  // whose answers land in the owner's Google Sheet.
-  //   form: the form's address ending in /formResponse
-  //   ids:  the entry number of each question (from the form's "Get pre-filled link")
-  //   list: optional "Publish to web" CSV address of the sheet tab holding approved comments,
-  //         columns: timestamp, book id, kind, comment, name
-  const FEEDBACK = {
-    form: "",
-    ids: { book: "", details: "", kind: "", text: "", name: "" },
-    list: "",
-  };
-  const fbOn = () => !!(FEEDBACK.form && FEEDBACK.ids.book && FEEDBACK.ids.text);
-  const FB_KINDS = ["fann", "author", "title", "maslak", "link", "remove", "comment"];
+  // Comments and mistake reports: comments.js (no account; see comments-worker/)
+  const FB_KINDS = ["fann", "author", "title", "maslak", "link", "remove", "other"];
+  const openComments = () => window.BasiqaComments && BasiqaComments.open({ site: "maktaba", page: "home",
+    title: "المکتبۃ الباسقۃ", url: location.origin + location.pathname, lang: state.ui, kinds: FB_KINDS });
   const isTg = r => r[9] === "telegram";
   const tgUrl = r => `https://t.me/${r[0].slice(3)}`;
   const SRC = { archive: "archive.org", telegram: "Telegram", dawateislami: "دعوت اسلامی" };
@@ -161,7 +137,8 @@
     const box = $("#sideSaved");
     if (!box || !state.lang) return;
     const n = savedIds().length, here = /\/saved$/.test(location.hash);
-    box.innerHTML = `<button data-go="#/${state.lang}/saved" aria-pressed="${here}"><span>★ ${esc(t().saved)}</span><span class="n">${num(n)}</span></button>`;
+    box.innerHTML = `<button data-go="#/${state.lang}/saved" aria-pressed="${here}"><span>★ ${esc(t().saved)}</span><span class="n">${num(n)}</span></button>`
+      + `<button data-comments="1" aria-pressed="false"><span>✎ ${esc(t().contact)}</span></button>`;
   }
 
   function applyUI() {
@@ -171,9 +148,6 @@
     document.body.className = "ui-" + state.ui;
     document.querySelectorAll("[data-t]").forEach(el => { const v = L[el.dataset.t]; if (typeof v === "string") el.textContent = v; });
     $("#q").placeholder = L.searchPh;
-    const fl = $("#feedbackLink");
-    if (fbOn()) fl.href = FEEDBACK.form.replace(/formResponse$/, "viewform") + `?usp=pp_url&entry.${FEEDBACK.ids.book}=general`;
-    fl.hidden = !fbOn(); $("#feedbackSep").hidden = !fbOn();
     document.querySelectorAll(".ui-lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ui === state.ui));
     if (state.meta) {
       $("#updated").textContent = L.updated(state.meta.updated);
@@ -430,7 +404,7 @@
           <div class="acts">
             <a class="btn ghost" href="https://wa.me/?text=${enc(g.title + "\n" + location.href)}" target="_blank" rel="noopener">${esc(L.share)}</a>
             ${saveBtn(g, true)}
-            ${fbOn() ? `<button class="btn ghost" data-fb="1">${esc(L.report)}</button>` : ""}
+            <button class="btn ghost" data-fb="1">${esc(L.report)}</button>
           </div>
         </div>
       </div>
@@ -463,99 +437,13 @@
           </div>`}
           <div class="files" id="files-${esc(r[0])}"></div>
         </div>`).join("")}
-      ${fbOn() ? `<section class="fb" id="fb">${feedbackBox(g)}</section>` : ""}`;
+      <section id="fb"></section>`;
     document.title = `${g.title} — المکتبۃ الباسقۃ`;
     renderSidebar();
     window.scrollTo({ top: 0 });
     loadDetails(g);
-    loadComments(g);
-  }
-
-  // ---- comments and mistake reports (no account needed) ----
-  function feedbackBox(g) {
-    const L = t();
-    return `
-      <h3>${esc(L.fbTitle)}</h3>
-      <div class="fb-list" id="fbList"></div>
-      <form class="fb-form" id="fbForm" novalidate>
-        <p class="fb-intro">${esc(L.fbIntro)}</p>
-        <label>${esc(L.fbKind)}
-          <select name="kind">${FB_KINDS.map(k => `<option value="${k}">${esc(L.fbKinds[k])}</option>`).join("")}</select>
-        </label>
-        <label>${esc(L.fbText)}
-          <textarea name="text" rows="4" maxlength="2000" dir="auto" required></textarea>
-        </label>
-        <label>${esc(L.fbName)}
-          <input name="name" maxlength="80" dir="auto" autocomplete="name">
-        </label>
-        <input class="fb-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="fb-row"><button class="btn" type="submit">${esc(L.fbSend)}</button><span class="fb-msg" id="fbMsg" aria-live="polite"></span></div>
-      </form>`;
-  }
-
-  async function sendFeedback(form, g) {
-    const L = t(), msg = $("#fbMsg"), btn = form.querySelector("button[type=submit]");
-    const field = n => form.querySelector(`[name="${n}"]`);
-    const text = field("text").value.trim();
-    if (field("website").value) return; // filled only by spam robots
-    if (!text) { msg.textContent = L.fbEmpty; field("text").focus(); return; }
-    const kind = field("kind").value, ur = T.ur;
-    const details = [`کتاب: ${g.items[0][1]}`, `مصنف: ${g.author || "-"}`, `فن: ${ur.fannL[g.fann] || g.fann}`,
-      `مسلک: ${ur.maslakL[g.maslak] || g.maslak}`, `زبان: ${state.lang === "ar" ? "عربی" : "اردو"}`, `لنک: ${location.href}`].join("\n");
-    const fd = new URLSearchParams();
-    const put = (k, v) => { if (FEEDBACK.ids[k]) fd.set("entry." + FEEDBACK.ids[k], v); };
-    put("book", g.id); put("details", details); put("kind", `${kind} — ${ur.fbKinds[kind]}`);
-    put("text", text); put("name", field("name").value.trim());
-    btn.disabled = true; msg.textContent = L.fbSending;
-    try {
-      await fetch(FEEDBACK.form, { method: "POST", mode: "no-cors", body: fd });
-      form.reset();
-      msg.textContent = L.fbThanks;
-    } catch {
-      msg.textContent = L.fbErr;
-    }
-    btn.disabled = false;
-  }
-
-  // small CSV reader (quoted fields may hold commas and line breaks)
-  function parseCSV(txt) {
-    const rows = []; let row = [], f = "", q = false;
-    for (let i = 0; i < txt.length; i++) {
-      const c = txt[i];
-      if (q) { if (c === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
-      else if (c === '"') q = true;
-      else if (c === ",") { row.push(f); f = ""; }
-      else if (c === "\n" || c === "\r") { if (c === "\r" && txt[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
-      else f += c;
-    }
-    if (f || row.length) { row.push(f); rows.push(row); }
-    return rows;
-  }
-
-  let commentsP = null;
-  function getComments() {
-    if (!FEEDBACK.list) return Promise.resolve({});
-    return commentsP || (commentsP = fetch(FEEDBACK.list, { cache: "no-cache" }).then(r => r.ok ? r.text() : "").then(txt => {
-      const by = {};
-      parseCSV(txt).slice(1).forEach(([time, id, kind, text, name]) => {
-        if (!id || !text || !text.trim()) return;
-        (by[id.trim()] = by[id.trim()] || []).push({ time, kind: String(kind || "").split(" ")[0], text: text.trim(), name: (name || "").trim() });
-      });
-      return by;
-    }).catch(() => { commentsP = null; return {}; }));
-  }
-
-  async function loadComments(g) {
-    if (!fbOn() || !FEEDBACK.list) return;
-    const list = (await getComments())[g.id] || [];
-    const box = document.getElementById("fbList");
-    if (!box || state.current !== g || !list.length) return;
-    const L = t();
-    box.innerHTML = `<h4>${esc(L.fbPublic)} (${num(list.length)})</h4>` + list.map(c => `
-      <div class="fb-item">
-        <p class="fb-head">${L.fbKinds[c.kind] && c.kind !== "comment" ? `<span class="chip gold">${esc(L.fbKinds[c.kind])}</span> ` : ""}<b dir="auto">${esc(c.name || L.fbReader)}</b>${c.time ? ` · <span class="fb-time">${esc(String(c.time).split(" ")[0])}</span>` : ""}</p>
-        <p dir="auto">${esc(c.text)}</p>
-      </div>`).join("");
+    if (window.BasiqaComments) BasiqaComments.mount($("#fb"), { site: "maktaba", page: "book:" + g.id, title: g.title,
+      url: location.href, lang: state.ui, kinds: FB_KINDS });
   }
 
   const meta = {};
@@ -662,7 +550,7 @@
     if (el.dataset.read) return read(el.dataset.read);
     if (el.dataset.readpdf) return readPdf(el.dataset.readpdf);
     if (el.dataset.files) return showFiles(el.dataset.files);
-    if (el.dataset.fb) { $("#fb").scrollIntoView({ behavior: "smooth" }); return $("#fbForm select").focus({ preventScroll: true }); }
+    if (el.dataset.fb) { $("#fb").scrollIntoView({ behavior: "smooth" }); const m = $("#fb textarea"); if (m) m.focus({ preventScroll: true }); return; }
   });
   document.addEventListener("click", e => {
     const s = e.target.closest("[data-save]");
@@ -680,6 +568,7 @@
       });
       return;
     }
+    if (e.target.closest("[data-comments]")) { e.preventDefault(); drawer(false); return openComments(); }
     const goto = e.target.closest("[data-go]");
     if (goto) { drawer(false); state.listScroll = window.scrollY; go(goto.dataset.go); }
   });
@@ -690,9 +579,6 @@
       if (term) read(f.querySelector('[name="id"]').value, term);
       return;
     }
-    if (e.target.id !== "fbForm" || !state.current) return;
-    e.preventDefault();
-    sendFeedback(e.target, state.current);
   });
   $("#langTabs").addEventListener("click", e => {
     const l = e.target.closest("button")?.dataset.lang;

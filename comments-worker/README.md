@@ -4,7 +4,7 @@ No-sign-up comments for Al-Maktaba al-Basiqa and the Ahl-e-Sunnat Video Library.
 The first comment from a browser gets the next number (#1, #2, ...), which is the commenter's name on both sites.
 The widget both sites load is `site/comments.js` (copied as `comments.js` in the video library repo).
 
-## Deploy (Windows, PowerShell)
+## Deploy again (Windows, PowerShell)
 
 ```powershell
 cd $env:USERPROFILE
@@ -12,14 +12,10 @@ git clone https://github.com/abuameerkhusraw/al-maktaba-al-basiqa
 cd al-maktaba-al-basiqa\comments-worker
 npm install
 npx wrangler login                     # Cloudflare opens in the browser: press Allow
-$out = npx wrangler d1 create basiqa-comments 2>&1 | Out-String; $out
-$id = [regex]::Match($out, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}').Value; $id
-(Get-Content wrangler.toml) -replace 'PUT_DATABASE_ID_HERE', $id | Set-Content wrangler.toml
-npx wrangler d1 execute basiqa-comments --remote --file=schema.sql
 npx wrangler deploy                    # prints https://basiqa-comments.<subdomain>.workers.dev
 ```
 
-If a database named `basiqa-comments` already exists, `npx wrangler d1 list` shows its id; put that id in `wrangler.toml`.
+Live at https://basiqa-comments.abuameerkhusraw.workers.dev (D1 database `basiqa-comments`, id in `wrangler.toml`). To redeploy after a change, only `npx wrangler deploy` is needed.
 
 Check: open `https://basiqa-comments.<subdomain>.workers.dev/api/comments.json` — it should show `{"generated":…,"commenters":0,"count":0,"comments":[]}`.
 

@@ -6,4 +6,4 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "basiqa-comments"
-database_id = "PUT_DATABASE_ID_HERE"
+database_id = "afa16303-7fb2-4fd6-a54b-f65715b14952"
