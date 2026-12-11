@@ -74,6 +74,9 @@ class FannTests(unittest.TestCase):
                 self.assertEqual(detect_fann(title), "naat")
         # "شعر" only as a whole word: Imam Ash'ari is not poetry
         self.assertNotEqual(detect_fann("الابانہ عن اصول الدیانہ للاشعری"), "naat")
+        # "Ghazali" is not "ghazal"
+        self.assertEqual(detect_fann("Mukashifat ul quloob By Imam Ghazali urdu Translation"), "tasawwuf")
+        self.assertEqual(detect_fann("Keemiya e Saadat By Imam Ghazli urdu Translation"), "tasawwuf")
 
     def test_former_other_titles(self):
         cases = {
@@ -107,6 +110,10 @@ class AttributionTests(unittest.TestCase):
         self.assertEqual(self.attr("حافظ ابن حجر عسقلانی", "فتح الباری شرح صحیح بخاری")[1], "حافظ ابن حجر عسقلانی")
         self.assertEqual(self.attr("امام نووی", "شرح النووي على مسلم")[1], "امام نووی")
         self.assertEqual(self.attr("", "شرح فقہ اکبر ملا علی قاری")[1], "ملا علی قاری")
+
+    def test_commentator_named_in_creator_field(self):
+        creator = "امام احمد رضا خان علیہ الرحمہ, شارح مفتی فیض احمد اویسی علیہ الرحمہ"
+        self.assertEqual(self.attr(creator, "Al Haqaiq Fi Al Hadaiq Al Maruf Sharah Hadaiq e Bakhshish")[1], "مفتی فیض احمد اویسی")
 
     def test_named_translator_decides_maslak_of_hadith_translation(self):
         a, name, maslak = self.attr("", "Sahih Muslim - Urdu Translation by Shaykh Muhammad Abdullah")

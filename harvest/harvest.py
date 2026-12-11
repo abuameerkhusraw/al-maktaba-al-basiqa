@@ -206,12 +206,23 @@ def is_original_author(a, title):
 _NAMED_TRANSLATOR = re.compile(r"(translation|translated|tarjuma|tarjama|tarjamah|ترجمہ)\s+(by|از)\s+\S|مترجم\s+\S")
 
 
+_CREATOR_SHARIH = re.compile(r"(^|\s)(شارح|شرح|حاشیہ|sharhe|sharih|shareh|sharah by|sharh by|commentary by)\s")
+
+
 def attribute(creator, title, fann, authors, uploaders=()):
     """(author record or None, author name to show, maslak).
 
     The maslak always comes from a matched author, never from the uploader. For a commentary the
     commentator's maslak is used; for a translation of a hadith / fiqh / tafsir book that names its
     translator, the translator's. When that person is not known the maslak is left unidentified."""
+    # The creator field itself may name the commentator: "..., شارح مفتی فیض احمد اویسی".
+    m = _CREATOR_SHARIH.search(norm(creator))
+    if m:
+        tail = norm(creator)[m.end():]
+        b = next((x for x in authors if any(v in tail for v in x["variants"])
+                  and not any(w in tail for w in x["works"])), None)
+        if b is not None and not is_original_author(b, title):
+            return b, b["display"], b["maslak"]
     a = match_author(creator, title, authors)
     shown_creator = "" if is_uploader(creator, uploaders) else creator
     if a is None:
