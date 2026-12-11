@@ -1,0 +1,9 @@
+name = "basiqa-comments"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "basiqa-comments"
+database_id = "PUT_DATABASE_ID_HERE"

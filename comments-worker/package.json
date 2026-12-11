@@ -1,0 +1,12 @@
+{
+  "name": "basiqa-comments",
+  "private": true,
+  "description": "No-sign-up comments for Al-Maktaba al-Basiqa and the Ahl-e-Sunnat Video Library (Cloudflare Worker + D1)",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "schema": "wrangler d1 execute basiqa-comments --remote --file=schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
