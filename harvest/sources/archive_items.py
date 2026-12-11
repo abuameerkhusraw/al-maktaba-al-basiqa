@@ -1,6 +1,6 @@
 """archive.org items that hold many books as separate files (e.g. RidawiStudentPack,
 alahazrat-urdu-books): each PDF inside the item becomes its own book. Items are listed in
-data/archive-items.csv."""
+data/archive-items.csv. An item with no PDF becomes one entry linking to the item page."""
 import csv
 import json
 import os
@@ -54,6 +54,24 @@ def harvest():
                 "pdf": f"https://archive.org/download/{ident}/{path}",
                 "reader": f"https://archive.org/embed/{ident}/{path}",
                 "lang": lang,
+                "year": "",
+                "site_maslak_override": item.get("maslak", ""),
+            })
+        if not files and meta.get("metadata"):
+            # no PDF inside (only images or an archive file): one entry that opens the item page
+            title = (item.get("note") or meta["metadata"].get("title") or ident).strip()
+            out.append({
+                "id": f"archivefile:{ident}"[:220],
+                "title": title,
+                "alt_title": "",
+                "author": "",
+                "genre": item.get("note", ""),
+                "description": "",
+                "cover": f"https://archive.org/services/img/{ident}",
+                "page": f"https://archive.org/details/{ident}",
+                "pdf": "",
+                "reader": "",
+                "lang": item.get("lang") or "ur",
                 "year": "",
                 "site_maslak_override": item.get("maslak", ""),
             })
