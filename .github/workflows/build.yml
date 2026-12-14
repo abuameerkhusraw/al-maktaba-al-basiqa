@@ -48,6 +48,26 @@ jobs:
           restore-keys: sources-
       - name: Harvest book links
         run: python harvest/harvest.py
+      - name: Check the new catalogue is complete (never publish an empty or cut-down list)
+        run: |
+          python - <<'PY'
+          import json, os, sys, urllib.request
+          new = json.load(open("site/data/meta.json", encoding="utf-8"))["languages"]
+          for lang, d in new.items():
+              for f in (f"site/data/books-{lang}.json", f"site/data/books-{lang}-top.json"):
+                  if not os.path.exists(f) or os.path.getsize(f) < 1000:
+                      sys.exit(f"{f} is missing or empty")
+          try:
+              url = "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/meta.json"
+              old = json.load(urllib.request.urlopen(url, timeout=30))["languages"]
+          except Exception as e:
+              print("live catalogue not readable, skipping comparison:", e); old = {}
+          for lang, d in old.items():
+              was, now = d.get("group_count") or d.get("count", 0), new.get(lang, {}).get("group_count") or new.get(lang, {}).get("count", 0)
+              print(f"{lang}: live {was:,} -> new {now:,}")
+              if was and now < was * 0.8:
+                  sys.exit(f"{lang} catalogue shrank from {was} to {now}: a source probably failed; keeping the live site")
+          PY
       - name: Save source cache
         if: always()
         uses: actions/cache/save@v4

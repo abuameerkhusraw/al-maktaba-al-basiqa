@@ -164,3 +164,11 @@ main{padding:6px 20px 10px}
 .tg-mark b{font-family:var(--f-en);font-size:15px;letter-spacing:.5px}
 .tg-mark small{font-size:13px;line-height:1.7;opacity:.95}
 .side-list button.sub{padding-inline-start:22px;font-size:.93em}
+/* active filters as chips above the list, so a filter picked in the (hidden) sidebar is always visible */
+.active-filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 22px 0}
+.active-filters button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer}
+.active-filters button.all{background:transparent;text-decoration:underline}
+.filters-btn[data-n]::after{content:attr(data-n);display:inline-block;min-width:1.4em;margin-inline-start:6px;border-radius:999px;background:#c9a227;color:#123;font-size:.8em;line-height:1.4em;text-align:center}
+.featured.sections button .n{opacity:.7;font-size:.85em}
+.list p.loading{color:var(--muted)}
+@media (max-width:760px){.active-filters{margin:8px 14px 0}}

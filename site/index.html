@@ -62,20 +62,21 @@
       <label class="sr" for="q" data-t="searchPh"></label>
       <input id="q" type="search" autocomplete="off">
       <label class="sort"><span data-t="sort"></span>
-        <select id="fSort">
+        <select id="fSort" autocomplete="off">
           <option value="pop" data-t="pop"></option>
           <option value="title" data-t="byTitle"></option>
         </select>
       </label>
       <div class="sr">
-        <select id="fFann" aria-hidden="true" tabindex="-1"></select>
-        <select id="fMaslak" aria-hidden="true" tabindex="-1"></select>
-        <select id="fCentury" aria-hidden="true" tabindex="-1"></select>
-        <select id="fSource" aria-hidden="true" tabindex="-1"><option value=""></option></select>
-        <select id="fDars" aria-hidden="true" tabindex="-1"><option value=""></option><option value="darsiyat"></option><option value="makhtutat"></option><option value="muqaddimat"></option></select>
+        <select id="fFann" autocomplete="off" aria-hidden="true" tabindex="-1"></select>
+        <select id="fMaslak" autocomplete="off" aria-hidden="true" tabindex="-1"></select>
+        <select id="fCentury" autocomplete="off" aria-hidden="true" tabindex="-1"></select>
+        <select id="fSource" autocomplete="off" aria-hidden="true" tabindex="-1"><option value=""></option></select>
+        <select id="fDars" autocomplete="off" aria-hidden="true" tabindex="-1"><option value=""></option><option value="darsiyat"></option><option value="makhtutat"></option><option value="muqaddimat"></option></select>
       </div>
     </header>
     <p class="status" id="status" aria-live="polite"></p>
+    <div class="active-filters" id="activeF" hidden></div>
 
     <main id="app">
       <section id="home" class="home" hidden></section>

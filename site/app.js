@@ -3,7 +3,7 @@
 (() => {
   const PER_PAGE = 30;
   const $ = s => document.querySelector(s);
-  const state = { meta: null, lang: null, ui: "ur", books: {}, full: {}, loadingFull: {}, byId: {}, sec: {}, groups: [], page: 1, current: null };
+  const state = { meta: null, lang: null, ui: "ur", books: {}, full: {}, loadingFull: {}, byId: {}, sec: {}, failFull: {}, groups: [], page: 1, current: null };
 
   const T = {
     ur: { dir: "rtl", openTg: "ٹیلی گرام پر کھولیں", source: "ماخذ", views: "دیکھا گیا", diedShort: d => `وفات ${d}ھ`, all2: "سب", report: "غلطی کی اطلاع", share: "WhatsApp پر بھیجیں", vol: n => `جلد ${n}`, death: d => `وفات: ${d}ھ`, authorBooks: n => `اس مصنف کی ${n} کتب`,
@@ -15,12 +15,12 @@
       brandName: "المکتبۃ الباسقۃ", brandSub: "مفت اسلامی کتب خانہ · پیشکش: ابو امیر خسرو", searchPh: "کتاب یا مصنف کا نام لکھیں…",
       fann: "فن", maslak: "مسلک", century: "صدی (ہجری)", sort: "ترتیب", pop: "زیادہ پڑھی گئی", byTitle: "نام کے لحاظ سے",
       allFann: "سب فنون", all: "سب", allCent: "سب صدیاں", books: n => `${n} کتب`, loading: "فہرست لوڈ ہو رہی ہے…",
-      notReady: "فہرست ابھی تیار نہیں ہوئی۔ کچھ دیر بعد دوبارہ کوشش کریں۔", none: "کوئی کتاب نہیں ملی۔", unknown: "مصنف نامعلوم",
+      notReady: "فہرست ابھی تیار نہیں ہوئی۔ کچھ دیر بعد دوبارہ کوشش کریں۔", none: "کوئی کتاب نہیں ملی۔", waitFull: "پوری فہرست لوڈ ہو رہی ہے، ذرا انتظار کریں…", failFull: "پوری فہرست لوڈ نہیں ہو سکی (انٹرنیٹ کمزور ہے)۔", retry: "دوبارہ کوشش کریں", clearAll: "سب فلٹر ہٹائیں", sectionsHome: "خاص حصے", unknown: "مصنف نامعلوم",
       back: "← فہرست پر واپس", read: "پڑھیں", download: "ڈاؤن لوڈ (PDF / Word)", orig: "اصل صفحہ",
       filesLoading: "فائلیں تلاش ہو رہی ہیں…", noFiles: "اس نسخے میں PDF یا Word فائل نہیں ملی؛", filesErr: "فائلوں کی فہرست نہیں مل سکی؛",
       seeOrig: "اصل صفحہ دیکھیں۔", copies: n => `${n} نسخے / جلدیں`, prev: "پچھلا", next: "اگلا", page: (a, b) => `صفحہ ${a} از ${b}`,
       cent: c => `${c}ویں صدی`, updated: d => `فہرست ${d} کو تازہ کی گئی`, tabs: { ur: "اردو کتب", ar: "عربی کتب" },
-      footer: "یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا؛ ہر کتاب اپنی اصل ویب سائٹ (مثلاً archive.org) سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔ فہرست ہر ہفتے خود بخود تازہ ہوتی ہے۔",
+      footer: "یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا؛ ہر کتاب اپنی اصل ویب سائٹ (مثلاً archive.org) سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔ فہرست ہر روز خود بخود تازہ ہوتی ہے۔",
       fannL: { fatawa: "فتاویٰ", tafsir: "تفسیر", quran: "علوم القرآن", sharh_hadith: "شروحِ حدیث", usul_hadith: "اصولِ حدیث", hadith: "حدیث", usul_fiqh: "اصولِ فقہ", fiqh: "فقہ", aqaid: "عقائد", tasawwuf: "تصوف", azkar: "دعا و اذکار", seerah: "سیرت", naat: "نعت و شاعری", tareekh: "تاریخ", tarajim: "تراجم و سوانح", lugha: "لغت و ادب", nahw: "نحو و صرف", mantiq: "منطق و فلسفہ", other: "دیگر" },
       maslakL: { ahlesunnat: "اہلسنت و جماعت", deobandi: "دیوبندی", ahlehadith: "اہلحدیث / سلفی", shia: "شیعہ", qadiani: "قادیانی", ghair_muslim: "غیر مسلم", other: "دیگر بدمذہب", none: "غیر متعین" } },
     ar: { dir: "rtl", openTg: "افتح في تيليغرام", source: "المصدر", views: "المشاهدات", diedShort: d => `ت ${d}هـ`, all2: "الكل", report: "الإبلاغ عن خطأ", share: "أرسل عبر واتساب", vol: n => `المجلد ${n}`, death: d => `الوفاة: ${d}هـ`, authorBooks: n => `${n} كتاب لهذا المؤلف`,
@@ -31,13 +31,13 @@
       copyright: "حقوق الكتب محفوظة لناشريها ومؤلفيها. إن كان ينبغي إزالة كتاب فأخبرونا ليُحذف من الفهرس.",
       brandName: "المكتبة الباسقة", brandSub: "مكتبة إسلامية مجانية · تقديم: أبو أمير خسرو", searchPh: "اكتب اسم الكتاب أو المؤلف…",
       fann: "الفن", maslak: "المذهب", century: "القرن (الهجري)", sort: "الترتيب", pop: "الأكثر قراءة", byTitle: "حسب العنوان",
-      allFann: "جميع الفنون", all: "الكل", allCent: "جميع القرون", books: n => `${n} كتاب`, loading: "جارٍ تحميل الفهرس…",
+      allFann: "جميع الفنون", all: "الكل", allCent: "جميع القرون", books: n => `${n} كتاب`, loading: "جارٍ تحميل الفهرس…", waitFull: "جارٍ تحميل الفهرس الكامل…", failFull: "تعذّر تحميل الفهرس الكامل (الاتصال ضعيف).", retry: "أعد المحاولة", clearAll: "إزالة كل المرشحات", sectionsHome: "أقسام خاصة",
       notReady: "الفهرس غير جاهز بعد، حاول لاحقًا.", none: "لم يُعثر على كتاب.", unknown: "مؤلف غير معروف",
       back: "→ العودة إلى الفهرس", read: "اقرأ", download: "تحميل (PDF / Word)", orig: "الصفحة الأصلية",
       filesLoading: "جارٍ البحث عن الملفات…", noFiles: "لا يوجد ملف PDF أو Word في هذه النسخة؛", filesErr: "تعذر جلب قائمة الملفات؛",
       seeOrig: "انظر الصفحة الأصلية.", copies: n => `${n} نسخ / مجلدات`, prev: "السابق", next: "التالي", page: (a, b) => `صفحة ${a} من ${b}`,
       cent: c => `القرن ${c}`, updated: d => `حُدِّث الفهرس في ${d}`, tabs: { ur: "كتب أردية", ar: "كتب عربية" },
-      footer: "لا تحفظ هذه المكتبة الكتب لديها؛ يُقرأ كل كتاب ويُحمَّل من موقعه الأصلي (مثل archive.org). يُحدَّث الفهرس تلقائيًا كل أسبوع.",
+      footer: "لا تحفظ هذه المكتبة الكتب لديها؛ يُقرأ كل كتاب ويُحمَّل من موقعه الأصلي (مثل archive.org). يُحدَّث الفهرس تلقائيًا كل يوم.",
       fannL: { fatawa: "الفتاوى", tafsir: "التفسير", quran: "علوم القرآن", sharh_hadith: "شروح الحديث", usul_hadith: "مصطلح الحديث", hadith: "الحديث", usul_fiqh: "أصول الفقه", fiqh: "الفقه", aqaid: "العقيدة", tasawwuf: "التصوف", azkar: "الأدعية والأذكار", seerah: "السيرة", naat: "المدائح والشعر", tareekh: "التاريخ", tarajim: "التراجم والسير", lugha: "اللغة والأدب", nahw: "النحو والصرف", mantiq: "المنطق والفلسفة", other: "أخرى" },
       maslakL: { ahlesunnat: "أهل السنة والجماعة", deobandi: "الديوبندية", ahlehadith: "أهل الحديث / السلفية", shia: "الشيعة", qadiani: "القاديانية", ghair_muslim: "غير المسلمين", other: "فرق أخرى", none: "غير محدد" } },
     en: { dir: "ltr", openTg: "Open in Telegram", source: "Source", views: "views", diedShort: d => `d. ${d} AH`, all2: "All", report: "Report a mistake", share: "Send on WhatsApp", vol: n => `Vol. ${n}`, death: d => `Died ${d} AH`, authorBooks: n => `${n} books by this author`,
@@ -48,13 +48,13 @@
       copyright: "All rights to the books belong to their publishers and authors. If a book should not be listed, tell us and it will be removed from the catalogue.",
       brandName: "Al-Maktaba al-Basiqa", brandSub: "A free Islamic library · Presented by Abu Ameer Khusraw", searchPh: "Search a book or author…",
       fann: "Subject", maslak: "School of thought", century: "Century (Hijri)", sort: "Sort", pop: "Most read", byTitle: "By title",
-      allFann: "All subjects", all: "All", allCent: "All centuries", books: n => `${n} books`, loading: "Loading catalogue…",
+      allFann: "All subjects", all: "All", allCent: "All centuries", books: n => `${n} books`, loading: "Loading catalogue…", waitFull: "Loading the full catalogue…", failFull: "The full catalogue could not load (weak connection).", retry: "Try again", clearAll: "Clear all filters", sectionsHome: "Special sections",
       notReady: "The catalogue is not ready yet. Please try again later.", none: "No books found.", unknown: "Unknown author",
       back: "← Back to list", read: "Read", download: "Download (PDF / Word)", orig: "Original page",
       filesLoading: "Looking for files…", noFiles: "No PDF or Word file in this copy;", filesErr: "Could not get the file list;",
       seeOrig: "see the original page.", copies: n => `${n} copies / volumes`, prev: "Previous", next: "Next", page: (a, b) => `Page ${a} of ${b}`,
       cent: c => `Century ${c}`, updated: d => `Catalogue updated on ${d}`, tabs: { ur: "Urdu books", ar: "Arabic books" },
-      footer: "This library does not keep any books itself; every book is read and downloaded from its original website (such as archive.org). The catalogue updates itself every week.",
+      footer: "This library does not keep any books itself; every book is read and downloaded from its original website (such as archive.org). The catalogue updates itself every day.",
       fannL: { fatawa: "Fatawa", tafsir: "Tafsir", quran: "Quranic sciences", sharh_hadith: "Hadith commentaries", usul_hadith: "Hadith sciences", hadith: "Hadith", usul_fiqh: "Usul al-Fiqh", fiqh: "Fiqh", aqaid: "Aqeedah", tasawwuf: "Tasawwuf", azkar: "Duas & adhkar", seerah: "Seerah", naat: "Naat & poetry", tareekh: "History", tarajim: "Biographies", lugha: "Language & literature", nahw: "Grammar", mantiq: "Logic & philosophy", other: "Other" },
       maslakL: { ahlesunnat: "Ahl-e-Sunnat wa Jama'at", deobandi: "Deobandi", ahlehadith: "Ahl-e-Hadith / Salafi", shia: "Shia", qadiani: "Qadiani", ghair_muslim: "Non-Muslim", other: "Other sects", none: "Not identified" } },
   };
@@ -263,6 +263,7 @@
   function requestFull(lang) {
     if (state.full[lang]) return Promise.resolve();
     if (state.loadingFull[lang]) return state.loadingFull[lang];
+    state.failFull[lang] = false;
     state.loadingFull[lang] = loadJSON(`data/books-${lang}.json`).then(rows => {
       buildGroups(lang, rows);
       state.full[lang] = true;
@@ -271,7 +272,8 @@
         state.pendingId ? route() : (state.current ? null : render());
       }
     }).catch(() => {
-      if (state.lang === lang) $("#status").textContent += " ·";
+      state.failFull[lang] = true;
+      if (state.lang === lang && !state.current) render();
     }).finally(() => { state.loadingFull[lang] = null; });
     return state.loadingFull[lang];
   }
@@ -309,6 +311,13 @@
     return out.join("");
   }
 
+  function secRow(L) {
+    const sec = state.sec[state.lang] || {};
+    const btns = Object.entries(L.secL || {}).filter(([k]) => sec[k] && sec[k].size)
+      .map(([k, l]) => `<button data-sec="${k}">${esc(l)} <span class="n">${num(sec[k].size)}</span></button>`);
+    return btns.length ? `<h2>${esc(L.sectionsHome)}</h2><div class="featured sections">${btns.join("")}</div>` : "";
+  }
+
   function renderHome() {
     const L = t(), home = $("#home");
     if (activeFilters()) { home.hidden = true; return; }
@@ -323,8 +332,26 @@
     home.hidden = false;
     home.innerHTML = `
       <p class="intro">${esc(L.intro(num(totalBooks)))}</p>
+      ${secRow(L)}
       ${featured.length ? `<h2>${esc(L.featured)}</h2><div class="featured">${featured.map(f => `<button data-q="${esc(f)}">${esc(f)}</button>`).join("")}</div>` : ""}
 `;
+  }
+
+  // the active filters as chips above the list (the sidebar is hidden on phones)
+  function renderActive() {
+    const L = t(), box = $("#activeF"), out = [];
+    const add = (sel, label) => { if ($(sel).value) out.push(`<button data-clear="${sel}">${esc(label)} ✕</button>`); };
+    add("#fDars", (L.secL || {})[$("#fDars").value] || $("#fDars").value);
+    add("#fFann", L.fannL[$("#fFann").value] || $("#fFann").value);
+    add("#fMaslak", L.maslakL[$("#fMaslak").value] || $("#fMaslak").value);
+    add("#fSource", $("#fSource").selectedOptions[0]?.textContent || $("#fSource").value);
+    add("#fCentury", $("#fCentury").selectedOptions[0]?.textContent || $("#fCentury").value);
+    if ($("#q").value.trim()) out.push(`<button data-clear="#q">“${esc($("#q").value.trim())}” ✕</button>`);
+    if (out.length > 1) out.push(`<button class="all" data-clear="*">${esc(L.clearAll)}</button>`);
+    box.innerHTML = out.join("");
+    box.hidden = !out.length;
+    const n = ["#fFann", "#fMaslak", "#fCentury", "#fSource", "#fDars"].filter(sel => $(sel).value).length;
+    if (n) $("#filtersBtn").dataset.n = n; else delete $("#filtersBtn").dataset.n;
   }
 
   function card(g) {
@@ -397,7 +424,13 @@
     const start = (state.page - 1) * PER_PAGE;
     $("#status").textContent = L.books(num(list.length)) + (state.full[state.lang] ? "" : " …");
     const q = $("#q").value.trim();
-    $("#list").innerHTML = (list.slice(start, start + PER_PAGE).map(card).join("") || `<p>${esc(L.none)}</p>`) +
+    const full = state.full[state.lang], failed = state.failFull[state.lang];
+    if (!list.length && !full && !failed) requestFull(state.lang);
+    const empty = full ? `<p>${esc(L.none)}</p>`
+      : failed ? `<p>${esc(L.failFull)} <button class="btn ghost" data-retry="1">${esc(L.retry)}</button></p>`
+      : `<p class="loading">${esc(L.waitFull)}</p>`;
+    renderActive();
+    $("#list").innerHTML = (list.slice(start, start + PER_PAGE).map(card).join("") || empty) +
       (q && state.page >= pages ? `<p class="textsearch"><a href="https://archive.org/search?query=${enc(q)}&sin=TXT" target="_blank" rel="noopener">${esc(L.textSearch(q))}</a></p>` : "");
     renderSavedLink();
     $("#pager").innerHTML = pages > 1 ? `
@@ -554,6 +587,14 @@
   const refresh = () => { state.page = 1; go(`#/${state.lang}`); render(); requestFull(state.lang); };
   $("#q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 250); });
   ["#fFann", "#fMaslak", "#fCentury", "#fSort"].forEach(s => $(s).addEventListener("change", refresh));
+  $("#activeF").addEventListener("click", e => {
+    const b = e.target.closest("button[data-clear]");
+    if (!b) return;
+    const sels = b.dataset.clear === "*" ? ["#q", "#fFann", "#fMaslak", "#fCentury", "#fSource", "#fDars"] : [b.dataset.clear];
+    sels.forEach(s => $(s).value = "");
+    state.listScroll = 0; refresh();
+  });
+  $("#list").addEventListener("click", e => { if (e.target.closest("[data-retry]")) { requestFull(state.lang).then(() => render()); render(); } });
   $("#pager").addEventListener("click", e => { const p = e.target.closest("button")?.dataset.p; if (p) { state.page = +p; render(); requestFull(state.lang); window.scrollTo({ top: $("#list").offsetTop - 10 }); } });
   $("#list").addEventListener("click", () => { state.listScroll = window.scrollY; });
   $("#home").addEventListener("click", e => {
@@ -561,6 +602,7 @@
     if (!b) return;
     if (b.dataset.q) { $("#q").value = b.dataset.q; ["#fFann", "#fMaslak", "#fCentury", "#fSource", "#fDars"].forEach(s => $(s).value = ""); }
     if (b.dataset.fann) $("#fFann").value = b.dataset.fann;
+    if (b.dataset.sec) { $("#fDars").value = b.dataset.sec; $("#fFann").value = ""; }
     state.listScroll = 0; refresh();
   });
   $("#book").addEventListener("click", e => {
