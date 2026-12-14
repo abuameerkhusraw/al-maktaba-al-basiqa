@@ -8,6 +8,7 @@ ahlehadith from the site (see harvest.py)."""
 import json
 import os
 import re
+import time
 import urllib.parse
 
 from .common import get, pmap
@@ -77,32 +78,52 @@ def pdf_of(page_url):
 
 
 def load_cache():
+    """{"pdf": {num: address}, "cards": {num: card}}; older caches held only the PDF addresses."""
     try:
         with open(CACHE, encoding="utf-8") as f:
-            return json.load(f)
+            data = json.load(f)
     except (OSError, ValueError):
-        return {}
+        return {"pdf": {}, "cards": {}}
+    if not isinstance(data.get("pdf"), dict):
+        data = {"pdf": data, "cards": {}}
+    data.setdefault("cards", {})
+    return data
+
+
+def _list_page(n):
+    """One listing page, read slowly: the site answers 404 when pages are asked for too fast."""
+    url = f"{SITE}/latest-books" + (f"?page={n}" if n > 1 else "")
+    for wait in (1, 20, 60):
+        time.sleep(wait)
+        html = get(url, tries=1)
+        if html:
+            return html
+    return ""
 
 
 def harvest():
-    first = get(f"{SITE}/latest-books")
-    last = max([int(x) for x in re.findall(r"latest-books\?page=(\d+)", first)] or [1])
-    last = min(last, MAX_PAGES)
-    pages = [first] + pmap(lambda n: get(f"{SITE}/latest-books?page={n}"), range(2, last + 1))
-    cards = {}
-    for html in pages:
-        for c in parse_list(html):
-            cards.setdefault(c["num"], c)
-    print(f"  kitabosunnat: {len(cards)} books on {last} listing pages")
     cache = load_cache()
-    todo = [c for c in cards.values() if c["num"] not in cache][:PDF_FETCH_LIMIT]
-    for c, pdf in zip(todo, pmap(lambda c: pdf_of(c["page"]), todo)):
+    first = _list_page(1)
+    last = min(max([int(x) for x in re.findall(r"latest-books\?page=(\d+)", first)] or [1]), MAX_PAGES)
+    cards, misses = dict(cache["cards"]), 0
+    for n in range(1, last + 1):
+        found = parse_list(first if n == 1 else _list_page(n))
+        misses = 0 if found else misses + 1
+        for c in found:
+            cards[c["num"]] = c
+        if misses >= 5:  # the site stopped answering: keep what earlier runs saw, go on next run
+            print(f"  kitabosunnat: listing stopped at page {n}")
+            break
+    cache["cards"] = cards
+    print(f"  kitabosunnat: {len(cards)} books known ({last} listing pages on the site)")
+    todo = [c for c in cards.values() if c["num"] not in cache["pdf"]][:PDF_FETCH_LIMIT]
+    for c, pdf in zip(todo, pmap(lambda c: pdf_of(c["page"]), todo, workers=4)):
         if pdf:
-            cache[c["num"]] = pdf
+            cache["pdf"][c["num"]] = pdf
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     with open(CACHE, "w", encoding="utf-8") as f:
         json.dump(cache, f, ensure_ascii=False)
-    print(f"  kitabosunnat: read {len(todo)} book pages; {len(cache)} PDF addresses known")
+    print(f"  kitabosunnat: read {len(todo)} book pages; {len(cache['pdf'])} PDF addresses known")
     out = []
     for c in cards.values():
         tag_slugs = " ".join(s for s, _ in c["tags"])
@@ -117,7 +138,7 @@ def harvest():
             "cover": c["cover"].replace("_thumb.", ".") if c["cover"] else "",
             "page": c["page"],
             "reader": "",
-            "pdf": cache.get(c["num"], ""),
+            "pdf": cache["pdf"].get(c["num"], ""),
             "lang": "ur",
             "year": c["year"],
             "views": c["views"],
