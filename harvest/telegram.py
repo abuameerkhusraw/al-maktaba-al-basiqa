@@ -28,12 +28,18 @@ _DATE = re.compile(r'<time datetime="(\d{4})-')
 _CH_TITLE = re.compile(r'class="tgme_channel_info_header_title"[^>]*>(?:<span[^>]*>)?(.*?)</', re.S)
 
 
+CHANNEL_MASLAK = {}
+
+
 def load_channels():
     path = os.path.join(ROOT, "data", "telegram.csv")
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8") as f:
-        return [r["channel"].strip() for r in csv.DictReader(f) if (r.get("channel") or "").strip()]
+        rows = [r for r in csv.DictReader(f) if (r.get("channel") or "").strip()]
+    for r in rows:
+        CHANNEL_MASLAK[r["channel"].strip()] = (r.get("maslak") or "").strip()
+    return [r["channel"].strip() for r in rows]
 
 
 def _text(fragment):

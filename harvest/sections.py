@@ -1,4 +1,4 @@
-"""Special sections shown beside the fanns: Darsiyat, manuscripts (مخطوطات) and introductions (مقدمات).
+"""Special sections shown beside the fanns: Darsiyat, manuscripts (مخطوطات) and books about books (تعارفِ کتب).
 
 Darsiyat (درسیات): madrasa syllabus books (Dars-e-Nizami texts, their commentaries and notes).
 
@@ -52,10 +52,21 @@ def is_darsi(*texts):
 _MANUSCRIPT = [" " + norm(w) + " " for w in (
     "مخطوط", "مخطوطہ", "مخطوطة", "مخطوطات", "قلمی نسخہ", "نسخہ قلمی", "قلمی نسخے", "نسخۃ خطیۃ", "نسخہ خطیہ", "خطی نسخہ",
     "makhtoot", "makhtota", "makhtuta", "makhtutat", "makhtootah", "manuscript", "manuscripts", "qalmi nuskha")]
-# introductions written to other books (مقدمہ، تقدیم، تقریظ، پیش لفظ) when the title starts with one
-_INTRO_START = [norm(w) + " " for w in (
-    "مقدمہ", "مقدمۃ", "مقدمات", "تقدیم", "تقریظ", "تقاریظ", "پیش لفظ", "دیباچہ", "تمہید",
-    "muqaddima", "muqaddimah", "muqaddama", "muqadma", "muqaddimat", "introduction to", "taqreez", "taqariz")]
+# books about books (تعارفِ کتب): bibliographies, catalogues and works that introduce other books
+_TAARUF = [" " + norm(w) + " " for w in (
+    "کشف الظنون", "ایضاح المکنون", "ہدیۃ العارفین", "ابجد العلوم", "مفتاح السعادۃ ومصباح السیادۃ",
+    "مفتاح السعادۃ و مصباح السیادۃ", "معجم المطبوعات", "تاریخ الادب العربی لبروکلمان", "تاریخ الادب العربی بروکلمان",
+    "تاریخ التراث العربی", "فہرس الفہارس", "فہرس الفہارس والاثبات", "الفہرست لابن الندیم", "الفہرست ابن الندیم",
+    "فہرست ابن الندیم", "اسماء الکتب", "الرسالۃ المستطرفۃ", "معجم ما الف", "المجمل المعدد", "معجم المصنفات",
+    "فہرست تصانیف", "فہرست کتب", "فہرس الکتب", "فہرست مخطوطات", "فہرس المخطوطات", "فہرست کتب خانہ",
+    "کتابیات", "ببلیوگرافی", "تعارف کتب", "تعارف الکتب", "التعریف بالکتب", "کتب کا تعارف", "کتابوں کا تعارف",
+    "تعارف درس نظامی", "درس نظامی کا تعارف", "درسی کتب کا تعارف", "تصانیف کا تعارف", "تالیفات کا تعارف",
+    "kashf uz zunoon", "kashf al zunun", "kashf az zunun", "abjad ul uloom", "hadiyyat ul arifeen", "fihrist ibn nadim",
+    "ibn al nadim", "kitabiyat", "bibliography", "taaruf e kutub", "taruf e kutub", "kutub ka taaruf",
+    "kitabon ka taaruf", "brockelmann")]
+_TAARUF_EXACT = {norm(w) for w in ("الفہرست", "الفهرست", "al fihrist", "fihrist")}
+_TAARUF_WORD = norm("تعارف")
+_BOOK_WORDS = [" " + norm(w) + " " for w in ("کتب", "کتاب", "کتابوں", "تصانیف", "تالیفات", "مصنفات", "درس نظامی", "الکتب")]
 
 
 def is_manuscript(*texts):
@@ -63,5 +74,15 @@ def is_manuscript(*texts):
     return any(m in t for m in _MANUSCRIPT)
 
 
-def is_intro(*titles):
-    return any((norm(t) + " ").startswith(w) for t in titles if t for w in _INTRO_START)
+def is_taaruf(*titles):
+    """A bibliography, catalogue or other book whose subject is other books."""
+    for x in titles:
+        if not x:
+            continue
+        n = norm(str(x))
+        t = " " + n + " "
+        if n in _TAARUF_EXACT or any(m in t for m in _TAARUF):
+            return True
+        if _TAARUF_WORD in n and any(w in t for w in _BOOK_WORDS):
+            return True
+    return False

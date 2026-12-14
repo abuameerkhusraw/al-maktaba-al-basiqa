@@ -9,7 +9,7 @@
     ur: { dir: "rtl", openTg: "ٹیلی گرام پر کھولیں", source: "ماخذ", views: "دیکھا گیا", diedShort: d => `وفات ${d}ھ`, all2: "سب", report: "غلطی کی اطلاع", share: "WhatsApp پر بھیجیں", vol: n => `جلد ${n}`, death: d => `وفات: ${d}ھ`, authorBooks: n => `اس مصنف کی ${n} کتب`,
       warn: m => `تنبیہ: یہ کتاب ${m} کی ہے۔ یہ اہلِ علم کے کام کی ہے؛ عوامِ اہلسنت از خود اس کا مطالعہ نہ کریں۔`, reportBody: "درست معلومات یہاں لکھیں (نام / مصنف / فن / مسلک):",
       intro: n => `یہاں اردو اور عربی کی ${n} اسلامی کتب موجود ہیں۔ فن، مسلک یا صدی منتخب کر کے تلاش کریں، اور کتاب اس کی اصل ویب سائٹ سے پڑھیں یا ڈاؤن لوڈ کریں۔`,
-      featured: "مشہور کتب", navHome: "شروع", navSearch: "تلاش", navSaved: "میری فہرست", navComments: "تبصرے", byFann: "فنون", filtersBtn: "فلٹر", roman: "رومن اردو", openingReader: "کتاب کھل رہی ہے…",
+      featured: "مشہور کتب", navHome: "شروع", navSearch: "تلاش", navSaved: "میری فہرست", navComments: "تبصرے", themeDark: "رات کا انداز (ڈارک موڈ)", themeLight: "دن کا انداز", byFann: "فنون", filtersBtn: "فلٹر", roman: "رومن اردو", openingReader: "کتاب کھل رہی ہے…",
       year: "سال", downloads: "ڈاؤن لوڈز", details: "تفصیل", contact: "تبصرے اور تجاویز", clear: "سب صاف کریں",
       copyright: "کتب کے جملہ حقوق ان کے ناشرین اور مصنفین کے پاس ہیں۔ اگر کوئی کتاب یہاں نہیں ہونی چاہیے تو اطلاع دیں، فہرست سے ہٹا دی جائے گی۔",
       brandName: "المکتبۃ الباسقۃ", brandSub: "مفت اسلامی کتب خانہ · پیشکش: ابو امیر خسرو", searchPh: "کتاب یا مصنف کا نام لکھیں…",
@@ -26,7 +26,7 @@
     ar: { dir: "rtl", openTg: "افتح في تيليغرام", source: "المصدر", views: "المشاهدات", diedShort: d => `ت ${d}هـ`, all2: "الكل", report: "الإبلاغ عن خطأ", share: "أرسل عبر واتساب", vol: n => `المجلد ${n}`, death: d => `الوفاة: ${d}هـ`, authorBooks: n => `${n} كتاب لهذا المؤلف`,
       warn: m => `تنبيه: هذا الكتاب من كتب ${m}. وهو لأهل العلم؛ فلا يطالعه عامة أهل السنة من تلقاء أنفسهم.`, reportBody: "اكتب المعلومات الصحيحة هنا (العنوان / المؤلف / الفن / المذهب):",
       intro: n => `تضم المكتبة ${n} كتابًا إسلاميًا بالأردية والعربية. ابحث حسب الفن أو المذهب أو القرن، واقرأ الكتاب أو حمِّله من موقعه الأصلي.`,
-      featured: "كتب مشهورة", navHome: "الرئيسية", navSearch: "بحث", navSaved: "قائمتي", navComments: "ملاحظات", byFann: "الفنون", filtersBtn: "التصفية", roman: "أردو بحروف لاتينية", openingReader: "جارٍ فتح الكتاب…",
+      featured: "كتب مشهورة", navHome: "الرئيسية", navSearch: "بحث", navSaved: "قائمتي", navComments: "ملاحظات", themeDark: "الوضع الليلي", themeLight: "الوضع النهاري", byFann: "الفنون", filtersBtn: "التصفية", roman: "أردو بحروف لاتينية", openingReader: "جارٍ فتح الكتاب…",
       year: "السنة", downloads: "التحميلات", details: "الوصف", contact: "التعليقات والاقتراحات", clear: "مسح الكل",
       copyright: "حقوق الكتب محفوظة لناشريها ومؤلفيها. إن كان ينبغي إزالة كتاب فأخبرونا ليُحذف من الفهرس.",
       brandName: "المكتبة الباسقة", brandSub: "مكتبة إسلامية مجانية · تقديم: أبو أمير خسرو", searchPh: "اكتب اسم الكتاب أو المؤلف…",
@@ -43,7 +43,7 @@
     en: { dir: "ltr", openTg: "Open in Telegram", source: "Source", views: "views", diedShort: d => `d. ${d} AH`, all2: "All", report: "Report a mistake", share: "Send on WhatsApp", vol: n => `Vol. ${n}`, death: d => `Died ${d} AH`, authorBooks: n => `${n} books by this author`,
       warn: m => `Caution: this book is by ${m}. It is meant for scholars; ordinary Ahl-e-Sunnat readers should not study it on their own.`, reportBody: "Write the correct details here (title / author / subject / school of thought):",
       intro: n => `${n} Urdu and Arabic Islamic books. Browse by subject, school of thought or century, then read or download each book from its original website.`,
-      featured: "Famous books", navHome: "Home", navSearch: "Search", navSaved: "My list", navComments: "Feedback", byFann: "Subjects", filtersBtn: "Filters", roman: "Roman Urdu", openingReader: "Opening the book…",
+      featured: "Famous books", navHome: "Home", navSearch: "Search", navSaved: "My list", navComments: "Feedback", themeDark: "Dark mode", themeLight: "Light mode", byFann: "Subjects", filtersBtn: "Filters", roman: "Roman Urdu", openingReader: "Opening the book…",
       year: "Year", downloads: "Downloads", details: "Description", contact: "Comments and suggestions", clear: "Clear all",
       copyright: "All rights to the books belong to their publishers and authors. If a book should not be listed, tell us and it will be removed from the catalogue.",
       brandName: "Al-Maktaba al-Basiqa", brandSub: "A free Islamic library · Presented by Abu Ameer Khusraw", searchPh: "Search a book or author…",
@@ -64,22 +64,51 @@
     inSearch: "اس کتاب کے اندر تلاش", inSearchPh: "کوئی لفظ لکھیں، مثلاً نماز", inSearchBtn: "تلاش کریں",
     inSearchNote: "کتاب کا متن archive.org نے خودکار طریقے (OCR) سے پڑھا ہے، اس لیے ہو سکتا ہے کچھ الفاظ نہ ملیں۔",
     textSearch: q => `«${q}» کو کتابوں کے متن کے اندر تلاش کریں (archive.org)`, install: "ایپ کی طرح انسٹال کریں",
-    sections: "خاص حصے", secL: { darsiyat: "درسیات (تمام درسی کتب)", makhtutat: "مخطوطات (قلمی نسخے)", muqaddimat: "کتب کے مقدمات" } });
+    sections: "خاص حصے", secL: { darsiyat: "درسیات (تمام درسی کتب)", makhtutat: "مخطوطات (قلمی نسخے)", taaruf: "تعارفِ کتب (کتب کے بارے میں کتب)" } });
   Object.assign(T.ar, { saved: "قائمتي", save: "أضف إلى قائمتي", savedOn: "في قائمتي ✓", unsave: "احذف من قائمتي",
     savedEmpty: "قائمتك فارغة الآن. اضغط «أضف إلى قائمتي» في صفحة أي كتاب ليظهر هنا.",
     savedNote: "تُحفظ هذه القائمة في هذا المتصفح فقط.",
     inSearch: "البحث داخل هذا الكتاب", inSearchPh: "اكتب كلمة، مثل: الصلاة", inSearchBtn: "ابحث",
     inSearchNote: "نص الكتاب مأخوذ من التعرف الآلي على الحروف (OCR) في archive.org، فقد لا تُوجد بعض الكلمات.",
     textSearch: q => `ابحث عن «${q}» داخل نصوص الكتب (archive.org)`, install: "ثبّت المكتبة كتطبيق",
-    sections: "أقسام خاصة", secL: { darsiyat: "الكتب الدراسية (الدرس النظامي)", makhtutat: "المخطوطات", muqaddimat: "مقدمات الكتب" } });
+    sections: "أقسام خاصة", secL: { darsiyat: "الكتب الدراسية (الدرس النظامي)", makhtutat: "المخطوطات", taaruf: "التعريف بالكتب (الفهارس والببليوغرافيا)" } });
   Object.assign(T.en, { saved: "My list", save: "Add to my list", savedOn: "In my list ✓", unsave: "Remove from my list",
     savedEmpty: "Your list is empty. Press “Add to my list” on a book's page and it will appear here.",
     savedNote: "This list is kept in this browser only.",
     inSearch: "Search inside this book", inSearchPh: "Type a word", inSearchBtn: "Search",
     inSearchNote: "The book's text comes from archive.org's automatic text recognition (OCR), so some words may not be found.",
     textSearch: q => `Search for “${q}” inside the text of books (archive.org)`, install: "Install as an app",
-    sections: "Special sections", secL: { darsiyat: "Darsiyat (madrasa syllabus)", makhtutat: "Manuscripts", muqaddimat: "Introductions to books" } });
+    sections: "Special sections", secL: { darsiyat: "Darsiyat (madrasa syllabus)", makhtutat: "Manuscripts", taaruf: "Books about books (bibliographies)" } });
   const t = () => T[state.ui];
+
+  // optional dark mode: saved per device; without a saved choice it follows the phone or computer setting
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  const darkMq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  const savedTheme = () => { try { return localStorage.getItem("basiqa-theme"); } catch (e) { return null; } };
+  const isDark = () => document.documentElement.dataset.theme === "dark";
+  function setTheme(mode) {
+    document.documentElement.dataset.theme = mode;
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = mode === "dark" ? "#0c2219" : "#0f3d2e";
+    themeLabels();
+  }
+  function themeLabels() {
+    const L = T[state.ui] || {}, dark = isDark();
+    document.querySelectorAll(".theme-btn").forEach(b => {
+      b.innerHTML = dark ? SUN : MOON;  // the icon shows the mode a press switches to
+      b.setAttribute("aria-pressed", String(dark));
+      b.setAttribute("aria-label", dark ? (L.themeLight || "Light mode") : (L.themeDark || "Dark mode"));
+      b.title = b.getAttribute("aria-label");
+    });
+  }
+  if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", e => { if (!savedTheme()) setTheme(e.matches ? "dark" : "light"); });
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".theme-btn")) return;
+    const next = isDark() ? "light" : "dark";
+    try { localStorage.setItem("basiqa-theme", next); } catch (err) { /* private mode: applies to this visit only */ }
+    setTheme(next);
+  });
   const num = n => Number(n).toLocaleString(state.ui === "en" ? "en-US" : state.ui === "ar" ? "ar-EG" : "ur-PK");
 
   const norm = s => String(s || "").toLowerCase()
@@ -150,6 +179,7 @@
     document.documentElement.dir = L.dir;
     document.body.className = "ui-" + state.ui;
     document.querySelectorAll("[data-t]").forEach(el => { const v = L[el.dataset.t]; if (typeof v === "string") el.textContent = v; });
+    themeLabels();
     $("#q").placeholder = L.searchPh;
     document.querySelectorAll(".ui-lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ui === state.ui));
     if (state.meta) {
@@ -184,7 +214,7 @@
     };
     list("#sideMaslak", "#fMaslak", Object.entries(L.maslakL), count("maslak"));
     list("#sideFann", "#fFann", Object.entries(L.fannL), count("fann"));
-    // special sections: Darsiyat (with sub-sections by fann), manuscripts, introductions
+    // special sections: Darsiyat (with sub-sections by fann), manuscripts, books about books
     const secNow = $("#fDars").value, fNow = $("#fFann").value, out = [];
     for (const [key, label] of Object.entries(L.secL)) {
       const sg = groups.filter(g => g.sec.has(key));

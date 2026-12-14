@@ -17,7 +17,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
-from sections import is_darsi, is_intro, is_manuscript
+from sections import is_darsi, is_manuscript, is_taaruf
 from sources import alahazratnet, alahazratnetwork, archive_items, blogger, dawateislami, kitabosunnat
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
@@ -373,6 +373,8 @@ def main():
             display = clean_title(title) or title
             tg_fann = detect_fann(title, b["caption"][:300])
             a, tg_author, tg_maslak = attribute("", title + " " + b["caption"][:300], tg_fann, authors, uploaders)
+            if not tg_maslak and not a:  # unknown author: the channel's own school of thought (from data/telegram.csv)
+                tg_maslak = telegram.CHANNEL_MASLAK.get(b.get("channel", ""), "")
             wk = work_key(display)
             records.append([
                 f"tg:{b['post']}", display[:200], tg_author,
@@ -451,14 +453,14 @@ def main():
                     if i == 1 and not r[10]:
                         r[10] = r[1]
                     r[i] = v
-        # special sections: Darsiyat (marked by the source, or a syllabus text in the title), manuscripts, introductions
+        # special sections: Darsiyat (marked by the source, or a syllabus text in the title), manuscripts, books about books
         names = {r[0]: (r[1], r[10] if len(r) > 10 else "", r[11] if len(r) > 11 else "") for r in records}
         darsi_ids.update(i for i, t in names.items() if is_darsi(*t))
         manuscript_ids.update(i for i, t in names.items() if is_manuscript(*t))
         sections = {
             "darsiyat": sorted(darsi_ids & names.keys()),
             "makhtutat": sorted(manuscript_ids & names.keys()),
-            "muqaddimat": sorted(i for i, t in names.items() if is_intro(*t)),
+            "taaruf": sorted(i for i, t in names.items() if is_taaruf(*t)),
         }
         with open(os.path.join(OUT, f"sections-{lang}.json"), "w", encoding="utf-8") as f:
             json.dump(sections, f, ensure_ascii=False, separators=(",", ":"))

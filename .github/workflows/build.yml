@@ -47,6 +47,8 @@ jobs:
           key: sources-${{ github.run_id }}
           restore-keys: sources-
       - name: Harvest book links
+        env:
+          USE_TELEGRAM: "1"
         run: python harvest/harvest.py
       - name: Check the new catalogue is complete (never publish an empty or cut-down list)
         run: |

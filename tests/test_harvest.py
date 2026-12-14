@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "harvest"))
 
 from classify import detect_fann, is_generic, transliterate_roman_urdu, work_key  # noqa: E402
+from sections import is_manuscript, is_taaruf  # noqa: E402
 from harvest import attribute, is_uploader, load_authors, load_uploaders, match_author  # noqa: E402
 
 
@@ -160,6 +161,19 @@ class NewSourceTests(unittest.TestCase):
         finally:
             kitabosunnat.get = old_get
 
+
+
+class SectionsTest(unittest.TestCase):
+    def test_books_about_books(self):
+        for t in ("كشف الظنون عن أسامي الكتب والفنون", "الفهرست", "تعارف درس نظامی", "المجمل المعدد لتالیفات المجدد"):
+            self.assertTrue(is_taaruf(t), t)
+        # a book's own preface or an introduction to a subject is not a book about books
+        for t in ("مقدمہ ابن خلدون", "تعارفِ اسلام", "فہرست مضامین", "مقدمة في أصول التفسير"):
+            self.assertFalse(is_taaruf(t), t)
+
+    def test_manuscripts(self):
+        self.assertTrue(is_manuscript("قلمی نسخہ فتاوی"))
+        self.assertFalse(is_manuscript("قلمی دوات"))
 
 if __name__ == "__main__":
     unittest.main()
