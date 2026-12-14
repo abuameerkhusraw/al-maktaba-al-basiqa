@@ -14,6 +14,8 @@
 }
 [hidden]{display:none!important}
 *{box-sizing:border-box}
+/* nothing may make the page wider than the screen (phones would zoom the whole page out) */
+html,body{overflow-x:clip;max-width:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ur);font-size:17px;line-height:2}
 body.ui-ar{font-family:var(--f-ar);font-size:18px;line-height:1.9}
 body.ui-en{font-family:var(--f-en);font-size:15px;line-height:1.6}

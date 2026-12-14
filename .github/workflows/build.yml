@@ -3,7 +3,12 @@ name: Build library (daily)
 on:
   schedule:
     - cron: "17 2 * * *"   # every day 07:17 Pakistan time: new books from every source
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      site_only:
+        description: "Publish site changes only, reusing the live book lists (no harvest)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["harvest/**", "site/**", "data/**", ".github/workflows/**"]
@@ -46,7 +51,17 @@ jobs:
           path: .cache
           key: sources-${{ github.run_id }}
           restore-keys: sources-
+      - name: Reuse the live book lists (site-only publish)
+        if: inputs.site_only
+        run: |
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
+          mkdir -p site/data
+          for f in meta.json books-ur.json books-ar.json books-ur-top.json books-ar-top.json sections-ur.json sections-ar.json; do
+            curl -fsSL --retry 3 -o "site/data/$f" "$base/$f"
+          done
+          ls -la site/data
       - name: Harvest book links
+        if: ${{ !inputs.site_only }}
         env:
           USE_TELEGRAM: "1"
         run: python harvest/harvest.py
@@ -71,7 +86,7 @@ jobs:
                   sys.exit(f"{lang} catalogue shrank from {was} to {now}: a source probably failed; keeping the live site")
           PY
       - name: Save source cache
-        if: always()
+        if: always() && !inputs.site_only
         uses: actions/cache/save@v4
         with:
           path: .cache
@@ -110,7 +125,7 @@ jobs:
             if (existing) await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
             else await github.rest.issues.createComment({ owner, repo, issue_number, body });
       - name: Stamp file versions (so browsers fetch the new app.js and style.css)
-        run: sed -i "s/app\.js\"/app.js?v=${GITHUB_SHA::7}\"/; s/style\.css\"/style.css?v=${GITHUB_SHA::7}\"/" site/index.html && grep -o 'app.js?v=[a-z0-9]*' site/index.html
+        run: sed -i "s/app\.js\"/app.js?v=${GITHUB_SHA::7}\"/; s/comments\.js\"/comments.js?v=${GITHUB_SHA::7}\"/; s/style\.css\"/style.css?v=${GITHUB_SHA::7}\"/" site/index.html && grep -o 'app.js?v=[a-z0-9]*' site/index.html
       - uses: actions/configure-pages@v5
         if: steps.vis.outputs.public == 'true'
       - uses: actions/upload-pages-artifact@v3
