@@ -1,0 +1,10 @@
+kos-nisabi.html: 200 https://kitabosunnat.com/kutub-library/kutub-library/taleem-w-talum-aur-deeni-madaris/nisabi-kutub text/html; charset=UTF-8 434979
+kos-book.html: 200 https://kitabosunnat.com/kutub-library/tafseer-ibne-kaseer-takhreej-shuda-1 text/html; charset=UTF-8 373786
+kos-sitemap.html: 200 https://kitabosunnat.com/sitemap.html text/html; charset=UTF-8 453613
+kos-latest.html: 200 https://kitabosunnat.com/latest-books text/html; charset=UTF-8 425455
+kos-sitemap.xml: 200 https://kitabosunnat.com/sitemap.xml application/xml 2119102
+fb1.html: 200 https://mbasic.facebook.com/login.php?next=https%3A%2F%2Fmbasic.facebook.com%2Frjalalalsnwaljma&refsrc=deprecated&_rdr application/xhtml+xml; charset=utf-8 4280
+fb2.html: 200 https://mbasic.facebook.com/login.php?next=https%3A%2F%2Fmbasic.facebook.com%2Fmhmd.slym.ansary.adrwy&refsrc=deprecated&_rdr application/xhtml+xml; charset=utf-8 4280
+fb3.html: 200 https://mbasic.facebook.com/login.php?next=https%3A%2F%2Fmbasic.facebook.com%2Fmassam.qadiri&refsrc=deprecated&_rdr application/xhtml+xml; charset=utf-8 4280
+fb1www.html: 200 https://www.facebook.com/rjalalalsnwaljma text/html; charset="utf-8" 547352
+archive darsi: 200 https://archive.org/advancedsearch.php?q=identifier%3ADarsENizami%2A%20OR%20title%3A%28%22dars%20e%20nizami%22%20OR%20%22%D8%AF%D8%B1%D8%B3%20%D9%86%D8%B8%D8%A7%D9%85%DB%8C%22%20OR%20%22dars-e-nizami%22%20OR%20darsiyat%20OR%20%22%D8%AF%D8%B1%D8%B3%DB%8C%D8%A7%D8%AA%22%20OR%20%22%D8%A7%D9%84%D8%AF%D8%B1%D8%B3%20%D8%A7%D9%84%D9%86%D8%B8%D8%A7%D9%85%D9%8A%22%29&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=uploader&fl[]=imagecount&fl[]=language&rows=1000&output=json application/json 27509
