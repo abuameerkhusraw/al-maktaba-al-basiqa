@@ -17,7 +17,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
-from darsiyat import is_darsi
+from sections import is_darsi, is_intro, is_manuscript
 from sources import alahazratnet, alahazratnetwork, archive_items, blogger, dawateislami, kitabosunnat
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
@@ -165,9 +165,14 @@ def derived_kind(text):
     return ("tarjuma", pos) if pos is not None else ("", None)
 
 
+def _has_work(t, w):
+    """A known work named as whole words in the padded title: "الکافی" (al-Kulayni) is not in "الکافیہ"."""
+    return (" " + w + " ") in t
+
+
 def _after_sharh(t, w):
     pos = _word_pos(t, SHARH_MARKERS)
-    return pos is not None and t.find(w) > pos
+    return pos is not None and t.find(" " + w + " ") > pos
 
 
 def match_author(creator, title, authors):
@@ -180,7 +185,7 @@ def match_author(creator, title, authors):
                 return a
     # a commentary (sharh) on a known work is by someone else, so don't credit the original author
     def credited(w):
-        return w in t and not _after_sharh(t, w)
+        return _has_work(t, w) and not _after_sharh(t, w)
     for a in authors:
         if any(credited(w) for w in a["works"]):
             return a
@@ -197,7 +202,7 @@ def is_original_author(a, title):
     kind, pos = derived_kind(t)
     if kind != "sharh":
         return False
-    hits = [t.find(w) for w in a["works"] if w in t]
+    hits = [t.find(" " + w + " ") for w in a["works"] if _has_work(t, w)]
     if any(h <= pos for h in hits):
         return False  # a's own book is named first: "فتح الباری شرح صحیح بخاری" is Ibn Hajar's
     if hits:
@@ -312,6 +317,7 @@ def main():
     meta["sources"] = {"archive": "archive.org", "telegram": "Telegram", **{k: lbl for k, _, lbl, _ in SITES}}
     for lang, label, query, limit in QUERIES:
         print("Harvesting", label)
+        darsi_ids, manuscript_ids = set(), set()
         raw = scrape(query, limit)
         since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - RECENT_DAYS * 86400))
         try:
@@ -333,6 +339,8 @@ def main():
             subjects = it.get("subject") or []
             subjects = subjects if isinstance(subjects, list) else [subjects]
             fann = detect_fann(title, " ".join(map(str, subjects)))
+            if is_manuscript(" ".join(map(str, subjects))):
+                manuscript_ids.add(ident)
             a, author_name, maslak = attribute(creator, title, fann, authors, uploaders)
             if a is None and creator and author_name:
                 unmatched_creators[creator] += 1
@@ -376,7 +384,6 @@ def main():
             tg_count += 1
         print(f"  telegram books added: {tg_count}")
         site_count = 0
-        darsi_ids = set()
         by_ident = {r[0]: r for r in records}
         for b in site_books:
             if b["lang"] != lang or b["id"] in seen:
@@ -444,11 +451,17 @@ def main():
                     if i == 1 and not r[10]:
                         r[10] = r[1]
                     r[i] = v
-        # Darsiyat section: books marked by their source, or whose title names a syllabus text
-        darsi_ids.update(r[0] for r in records if is_darsi(r[1], r[10] if len(r) > 10 else "", r[11] if len(r) > 11 else ""))
-        darsi_ids &= {r[0] for r in records}
-        with open(os.path.join(OUT, f"darsiyat-{lang}.json"), "w", encoding="utf-8") as f:
-            json.dump(sorted(darsi_ids), f, ensure_ascii=False, separators=(",", ":"))
+        # special sections: Darsiyat (marked by the source, or a syllabus text in the title), manuscripts, introductions
+        names = {r[0]: (r[1], r[10] if len(r) > 10 else "", r[11] if len(r) > 11 else "") for r in records}
+        darsi_ids.update(i for i, t in names.items() if is_darsi(*t))
+        manuscript_ids.update(i for i, t in names.items() if is_manuscript(*t))
+        sections = {
+            "darsiyat": sorted(darsi_ids & names.keys()),
+            "makhtutat": sorted(manuscript_ids & names.keys()),
+            "muqaddimat": sorted(i for i, t in names.items() if is_intro(*t)),
+        }
+        with open(os.path.join(OUT, f"sections-{lang}.json"), "w", encoding="utf-8") as f:
+            json.dump(sections, f, ensure_ascii=False, separators=(",", ":"))
         with open(os.path.join(OUT, f"books-{lang}.json"), "w", encoding="utf-8") as f:
             json.dump(records, f, ensure_ascii=False, separators=(",", ":"))
         # small first file (most-read books) so the page shows something at once on slow networks
@@ -471,7 +484,7 @@ def main():
             "fann_counts": dict(fann_counts),
             "maslak_counts": dict(maslak_counts),
             "century_counts": dict(century_counts),
-            "darsiyat_count": len({(r[6] or r[0]) for r in records if r[0] in darsi_ids}),
+            "section_counts": {k: len(v) for k, v in sections.items()},
             "source_counts": dict(Counter(r[9] for r in records)),
             "unmatched_creators_top": [[name, count, unmatched_samples[name]] for name, count in unmatched_creators.most_common(30)],
         }

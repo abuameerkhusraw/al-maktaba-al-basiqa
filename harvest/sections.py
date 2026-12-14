@@ -1,4 +1,6 @@
-"""Darsiyat (درسیات): madrasa syllabus books (Dars-e-Nizami texts, their commentaries and notes).
+"""Special sections shown beside the fanns: Darsiyat, manuscripts (مخطوطات) and introductions (مقدمات).
+
+Darsiyat (درسیات): madrasa syllabus books (Dars-e-Nizami texts, their commentaries and notes).
 
 A book is darsi when its source marks it so (a Dars-e-Nizami collection on archive.org listed with
 darsiyat=1 in data/archive-items.csv, Kitabosunnat's "nisabi kutub" tag) or when its title names
@@ -44,3 +46,22 @@ _TEXTS = [" " + norm(t) + " " for t in TEXTS if len(norm(t)) >= 4]
 def is_darsi(*texts):
     t = " " + norm(" ".join(str(x or "") for x in texts)) + " "
     return any(m in t for m in _MARKERS) or any(x in t for x in _TEXTS)
+
+
+# manuscripts: hand-written copies (a title or the archive.org subject says so)
+_MANUSCRIPT = [" " + norm(w) + " " for w in (
+    "مخطوط", "مخطوطہ", "مخطوطة", "مخطوطات", "قلمی نسخہ", "نسخہ قلمی", "قلمی نسخے", "نسخۃ خطیۃ", "نسخہ خطیہ", "خطی نسخہ",
+    "makhtoot", "makhtota", "makhtuta", "makhtutat", "makhtootah", "manuscript", "manuscripts", "qalmi nuskha")]
+# introductions written to other books (مقدمہ، تقدیم، تقریظ، پیش لفظ) when the title starts with one
+_INTRO_START = [norm(w) + " " for w in (
+    "مقدمہ", "مقدمۃ", "مقدمات", "تقدیم", "تقریظ", "تقاریظ", "پیش لفظ", "دیباچہ", "تمہید",
+    "muqaddima", "muqaddimah", "muqaddama", "muqadma", "muqaddimat", "introduction to", "taqreez", "taqariz")]
+
+
+def is_manuscript(*texts):
+    t = " " + norm(" ".join(str(x or "") for x in texts)) + " "
+    return any(m in t for m in _MANUSCRIPT)
+
+
+def is_intro(*titles):
+    return any((norm(t) + " ").startswith(w) for t in titles if t for w in _INTRO_START)

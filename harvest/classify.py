@@ -31,7 +31,7 @@ FANN_RULES = [
                                     "futooh ul ghaib", "futooh al ghaib", "futuh al ghaib", "ghunyat", "tanbeeh ul ghafileen", "tazkiya", "akhlaq", "islah"]),
     ("fiqh",       "فقہ",          ["فقہ", "فقه", "مسائل", "احکام", "أحكام", "نماز", "صلاة", "زکوة", "زکوۃ", "زكاة", "طلاق", "نکاح", "نكاح", "میراث", "فرائض", "بہار شریعت",
                                     "بہشتی زیور", "جنتی زیور", "الہدایہ", "هداية", "ہدایہ", "قدوری", "قدوري", "کنز الدقائق", "رد المحتار", "نور الایضاح", "رسم المفتی",
-                                    "رمضان", "روزہ", "روزے", "عمرہ", "=حج", "قربانی", "hidaya", "hedaya", "quduri", "fiqh", "namaz", "salah", "zakat", "talaq", "nikah",
+                                    "رمضان", "روزہ", "روزے", "عمرہ", "=حج", "قربانی", "غسل", "کفن", "تکفین", "جنازہ", "=میت", "ghusl", "kafan", "janaza", "hidaya", "hedaya", "quduri", "fiqh", "namaz", "salah", "zakat", "talaq", "nikah",
                                     "masail", "bahar e shariat", "bahare shariat", "bahishti zewar", "behishti zewar", "jannati zewar", "hanafi", "noor ul aizah",
                                     "noor ul idah", "rasm ul mufti", "rasmil mufti", "ramazan", "ramadan", "roza", "hajj", "umrah", "qurbani"]),
     ("aqaid",      "عقائد",        ["عقائد", "عقیدہ", "عقيدة", "العقائد", "توحید", "توحيد", "الإيمان", "تقویۃ الایمان", "علم الكلام", "بدعت", "شرک", "جاء الحق", "ختم نبوت",
@@ -47,9 +47,9 @@ FANN_RULES = [
                                     "seerah", "sirah", "milad", "mawlid", "shamail", "raheeq", "madarij", "madaraj"]),
     ("quran",      "علوم القرآن",  ["علوم القرآن", "قرآن", "قران", "القرآن", "تجوید", "تجويد", "قراءات", "پارہ", "الفوز الکبیر", "quran", "koran", "tajweed", "tajwid",
                                     "para ", "fauz ul kabeer", "fouz ul kabeer", "alfouz ul kabeer"]),
-    ("tareekh",    "تاریخ و تراجم", ["تاریخ", "تاريخ", "تذکرہ", "تذكرة", "طبقات", "تراجم", "سوانح", "اخبار الاخیار", "صحابہ", "صحابة", "خلفائے", "خلفاء", "یزید", "کربلا",
-                                    "شہادت نامہ", "history", "biography", "tareekh", "tarikh", "tazkira", "sawaneh", "tabaqat", "tabqat", "akhbar ul akhyar",
-                                    "sahaba", "khulafa", "yazeed", "yazid", "karbala"]),
+    ("tarajim",    "تراجم و سوانح", ["تذکرہ", "تذكرة", "طبقات", "تراجم", "سوانح", "حالات زندگی", "اخبار الاخیار", "صحابہ", "صحابة", "خلفائے", "خلفاء",
+                                    "biography", "tazkira", "tazkirah", "sawaneh", "sawanih", "tabaqat", "tabqat", "akhbar ul akhyar", "sahaba", "khulafa"]),
+    ("tareekh",    "تاریخ",        ["تاریخ", "تاريخ", "یزید", "کربلا", "شہادت نامہ", "history", "tareekh", "tarikh", "yazeed", "yazid", "karbala"]),
     ("lugha",      "لغت و ادب",    ["=لغت", "=لغة", "=اللغة", "لغات", "lughat", "قاموس", "معجم", "ادب", "أدب", "گلستان", "گلستاں", "بوستان", "بوستاں", "کریما", "فارسی", "انشاء", "الانشاء", "تسہیل المصادر", "tasheel ul masadir", "tasheelul masaadir",
                                     "منثورات", "مقامات حریری", "مقامات حریریہ", "maqamat e hariri", "maqamat al hariri", "القراءۃ الراشدۃ", "القراءہ الراشدہ", "العربیۃ", "العربیہ", "العربيہ", "dictionary", "gulistan", "bostan",
                                     "boostan", "karima", "kareema", "farsi", "persian", "insha", "adab"]),
@@ -224,6 +224,14 @@ def _hit(n: str, w: str) -> bool:
     return nw in n
 
 
+# "سیرت" alone is the Seerah of the Prophet ﷺ only when the title says so; "سیرت امام اعظم" is a biography
+_SEERAH_OWN = ["میلاد", "مولد", "شمائل", "مدارج النبوۃ", "مدارج النبوت", "الرحیق المختوم", "الشفا", "سیرت حلبیہ", "ابن ہشام",
+               "milad", "mawlid", "shamail", "raheeq", "madarij", "madaraj", "ibn hisham"]
+_PROPHET = ["نبی", "النبی", "نبوی", "النبوی", "نبویہ", "النبویہ", "رسول", "الرسول", "مصطفی", "المصطفی", "محمد", "حضور", "سرور کونین",
+            "سید المرسلین", "خاتم النبیین", "رحمۃ للعالمین", "رحمت عالم", "سرکار", "آقا", "پیغمبر", "nabi", "nabawi", "nabvi",
+            "rasool", "rasul", "prophet", "mustafa", "muhammad", "huzoor", "sarkar", "rehmat", "rahmat"]
+
+
 def _detect(text: str) -> str:
     n = " " + norm(text) + " "
     for key, words in FANN_OVERRIDES:
@@ -231,6 +239,8 @@ def _detect(text: str) -> str:
             return key
     for key, _label, words in FANN_RULES:
         if any(_hit(n, w) for w in words):
+            if key == "seerah" and not any(_hit(n, w) for w in _SEERAH_OWN + ["=" + p for p in _PROPHET]):
+                return "tarajim"
             return key
     return "other"
 

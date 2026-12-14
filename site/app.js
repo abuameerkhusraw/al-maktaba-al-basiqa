@@ -3,7 +3,7 @@
 (() => {
   const PER_PAGE = 30;
   const $ = s => document.querySelector(s);
-  const state = { meta: null, lang: null, ui: "ur", books: {}, full: {}, loadingFull: {}, byId: {}, dars: {}, groups: [], page: 1, current: null };
+  const state = { meta: null, lang: null, ui: "ur", books: {}, full: {}, loadingFull: {}, byId: {}, sec: {}, groups: [], page: 1, current: null };
 
   const T = {
     ur: { dir: "rtl", openTg: "ٹیلی گرام پر کھولیں", source: "ماخذ", views: "دیکھا گیا", diedShort: d => `وفات ${d}ھ`, all2: "سب", report: "غلطی کی اطلاع", share: "WhatsApp پر بھیجیں", vol: n => `جلد ${n}`, death: d => `وفات: ${d}ھ`, authorBooks: n => `اس مصنف کی ${n} کتب`,
@@ -21,7 +21,7 @@
       seeOrig: "اصل صفحہ دیکھیں۔", copies: n => `${n} نسخے / جلدیں`, prev: "پچھلا", next: "اگلا", page: (a, b) => `صفحہ ${a} از ${b}`,
       cent: c => `${c}ویں صدی`, updated: d => `فہرست ${d} کو تازہ کی گئی`, tabs: { ur: "اردو کتب", ar: "عربی کتب" },
       footer: "یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا؛ ہر کتاب اپنی اصل ویب سائٹ (مثلاً archive.org) سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔ فہرست ہر ہفتے خود بخود تازہ ہوتی ہے۔",
-      fannL: { fatawa: "فتاویٰ", tafsir: "تفسیر", quran: "علوم القرآن", sharh_hadith: "شروحِ حدیث", usul_hadith: "اصولِ حدیث", hadith: "حدیث", usul_fiqh: "اصولِ فقہ", fiqh: "فقہ", aqaid: "عقائد", tasawwuf: "تصوف", azkar: "دعا و اذکار", seerah: "سیرت", naat: "نعت و شاعری", tareekh: "تاریخ و تراجم", lugha: "لغت و ادب", nahw: "نحو و صرف", mantiq: "منطق و فلسفہ", other: "دیگر" },
+      fannL: { fatawa: "فتاویٰ", tafsir: "تفسیر", quran: "علوم القرآن", sharh_hadith: "شروحِ حدیث", usul_hadith: "اصولِ حدیث", hadith: "حدیث", usul_fiqh: "اصولِ فقہ", fiqh: "فقہ", aqaid: "عقائد", tasawwuf: "تصوف", azkar: "دعا و اذکار", seerah: "سیرت", naat: "نعت و شاعری", tareekh: "تاریخ", tarajim: "تراجم و سوانح", lugha: "لغت و ادب", nahw: "نحو و صرف", mantiq: "منطق و فلسفہ", other: "دیگر" },
       maslakL: { ahlesunnat: "اہلسنت و جماعت", deobandi: "دیوبندی", ahlehadith: "اہلحدیث / سلفی", shia: "شیعہ", qadiani: "قادیانی", ghair_muslim: "غیر مسلم", other: "دیگر بدمذہب", none: "غیر متعین" } },
     ar: { dir: "rtl", openTg: "افتح في تيليغرام", source: "المصدر", views: "المشاهدات", diedShort: d => `ت ${d}هـ`, all2: "الكل", report: "الإبلاغ عن خطأ", share: "أرسل عبر واتساب", vol: n => `المجلد ${n}`, death: d => `الوفاة: ${d}هـ`, authorBooks: n => `${n} كتاب لهذا المؤلف`,
       warn: m => `تنبيه: هذا الكتاب من كتب ${m}. وهو لأهل العلم؛ فلا يطالعه عامة أهل السنة من تلقاء أنفسهم.`, reportBody: "اكتب المعلومات الصحيحة هنا (العنوان / المؤلف / الفن / المذهب):",
@@ -38,7 +38,7 @@
       seeOrig: "انظر الصفحة الأصلية.", copies: n => `${n} نسخ / مجلدات`, prev: "السابق", next: "التالي", page: (a, b) => `صفحة ${a} من ${b}`,
       cent: c => `القرن ${c}`, updated: d => `حُدِّث الفهرس في ${d}`, tabs: { ur: "كتب أردية", ar: "كتب عربية" },
       footer: "لا تحفظ هذه المكتبة الكتب لديها؛ يُقرأ كل كتاب ويُحمَّل من موقعه الأصلي (مثل archive.org). يُحدَّث الفهرس تلقائيًا كل أسبوع.",
-      fannL: { fatawa: "الفتاوى", tafsir: "التفسير", quran: "علوم القرآن", sharh_hadith: "شروح الحديث", usul_hadith: "مصطلح الحديث", hadith: "الحديث", usul_fiqh: "أصول الفقه", fiqh: "الفقه", aqaid: "العقيدة", tasawwuf: "التصوف", azkar: "الأدعية والأذكار", seerah: "السيرة", naat: "المدائح والشعر", tareekh: "التاريخ والتراجم", lugha: "اللغة والأدب", nahw: "النحو والصرف", mantiq: "المنطق والفلسفة", other: "أخرى" },
+      fannL: { fatawa: "الفتاوى", tafsir: "التفسير", quran: "علوم القرآن", sharh_hadith: "شروح الحديث", usul_hadith: "مصطلح الحديث", hadith: "الحديث", usul_fiqh: "أصول الفقه", fiqh: "الفقه", aqaid: "العقيدة", tasawwuf: "التصوف", azkar: "الأدعية والأذكار", seerah: "السيرة", naat: "المدائح والشعر", tareekh: "التاريخ", tarajim: "التراجم والسير", lugha: "اللغة والأدب", nahw: "النحو والصرف", mantiq: "المنطق والفلسفة", other: "أخرى" },
       maslakL: { ahlesunnat: "أهل السنة والجماعة", deobandi: "الديوبندية", ahlehadith: "أهل الحديث / السلفية", shia: "الشيعة", qadiani: "القاديانية", ghair_muslim: "غير المسلمين", other: "فرق أخرى", none: "غير محدد" } },
     en: { dir: "ltr", openTg: "Open in Telegram", source: "Source", views: "views", diedShort: d => `d. ${d} AH`, all2: "All", report: "Report a mistake", share: "Send on WhatsApp", vol: n => `Vol. ${n}`, death: d => `Died ${d} AH`, authorBooks: n => `${n} books by this author`,
       warn: m => `Caution: this book is by ${m}. It is meant for scholars; ordinary Ahl-e-Sunnat readers should not study it on their own.`, reportBody: "Write the correct details here (title / author / subject / school of thought):",
@@ -55,7 +55,7 @@
       seeOrig: "see the original page.", copies: n => `${n} copies / volumes`, prev: "Previous", next: "Next", page: (a, b) => `Page ${a} of ${b}`,
       cent: c => `Century ${c}`, updated: d => `Catalogue updated on ${d}`, tabs: { ur: "Urdu books", ar: "Arabic books" },
       footer: "This library does not keep any books itself; every book is read and downloaded from its original website (such as archive.org). The catalogue updates itself every week.",
-      fannL: { fatawa: "Fatawa", tafsir: "Tafsir", quran: "Quranic sciences", sharh_hadith: "Hadith commentaries", usul_hadith: "Hadith sciences", hadith: "Hadith", usul_fiqh: "Usul al-Fiqh", fiqh: "Fiqh", aqaid: "Aqeedah", tasawwuf: "Tasawwuf", azkar: "Duas & adhkar", seerah: "Seerah", naat: "Naat & poetry", tareekh: "History & biography", lugha: "Language & literature", nahw: "Grammar", mantiq: "Logic & philosophy", other: "Other" },
+      fannL: { fatawa: "Fatawa", tafsir: "Tafsir", quran: "Quranic sciences", sharh_hadith: "Hadith commentaries", usul_hadith: "Hadith sciences", hadith: "Hadith", usul_fiqh: "Usul al-Fiqh", fiqh: "Fiqh", aqaid: "Aqeedah", tasawwuf: "Tasawwuf", azkar: "Duas & adhkar", seerah: "Seerah", naat: "Naat & poetry", tareekh: "History", tarajim: "Biographies", lugha: "Language & literature", nahw: "Grammar", mantiq: "Logic & philosophy", other: "Other" },
       maslakL: { ahlesunnat: "Ahl-e-Sunnat wa Jama'at", deobandi: "Deobandi", ahlehadith: "Ahl-e-Hadith / Salafi", shia: "Shia", qadiani: "Qadiani", ghair_muslim: "Non-Muslim", other: "Other sects", none: "Not identified" } },
   };
   Object.assign(T.ur, { saved: "میری فہرست", save: "فہرست میں رکھیں", savedOn: "فہرست میں ہے ✓", unsave: "فہرست سے نکالیں",
@@ -64,21 +64,21 @@
     inSearch: "اس کتاب کے اندر تلاش", inSearchPh: "کوئی لفظ لکھیں، مثلاً نماز", inSearchBtn: "تلاش کریں",
     inSearchNote: "کتاب کا متن archive.org نے خودکار طریقے (OCR) سے پڑھا ہے، اس لیے ہو سکتا ہے کچھ الفاظ نہ ملیں۔",
     textSearch: q => `«${q}» کو کتابوں کے متن کے اندر تلاش کریں (archive.org)`, install: "ایپ کی طرح انسٹال کریں",
-    darsiyat: "درسیات", allDars: "تمام درسی کتب" });
+    sections: "خاص حصے", secL: { darsiyat: "درسیات (تمام درسی کتب)", makhtutat: "مخطوطات (قلمی نسخے)", muqaddimat: "کتب کے مقدمات" } });
   Object.assign(T.ar, { saved: "قائمتي", save: "أضف إلى قائمتي", savedOn: "في قائمتي ✓", unsave: "احذف من قائمتي",
     savedEmpty: "قائمتك فارغة الآن. اضغط «أضف إلى قائمتي» في صفحة أي كتاب ليظهر هنا.",
     savedNote: "تُحفظ هذه القائمة في هذا المتصفح فقط.",
     inSearch: "البحث داخل هذا الكتاب", inSearchPh: "اكتب كلمة، مثل: الصلاة", inSearchBtn: "ابحث",
     inSearchNote: "نص الكتاب مأخوذ من التعرف الآلي على الحروف (OCR) في archive.org، فقد لا تُوجد بعض الكلمات.",
     textSearch: q => `ابحث عن «${q}» داخل نصوص الكتب (archive.org)`, install: "ثبّت المكتبة كتطبيق",
-    darsiyat: "الكتب الدراسية (الدرس النظامي)", allDars: "كل الكتب الدراسية" });
+    sections: "أقسام خاصة", secL: { darsiyat: "الكتب الدراسية (الدرس النظامي)", makhtutat: "المخطوطات", muqaddimat: "مقدمات الكتب" } });
   Object.assign(T.en, { saved: "My list", save: "Add to my list", savedOn: "In my list ✓", unsave: "Remove from my list",
     savedEmpty: "Your list is empty. Press “Add to my list” on a book's page and it will appear here.",
     savedNote: "This list is kept in this browser only.",
     inSearch: "Search inside this book", inSearchPh: "Type a word", inSearchBtn: "Search",
     inSearchNote: "The book's text comes from archive.org's automatic text recognition (OCR), so some words may not be found.",
     textSearch: q => `Search for “${q}” inside the text of books (archive.org)`, install: "Install as an app",
-    darsiyat: "Darsiyat (madrasa syllabus)", allDars: "All syllabus books" });
+    sections: "Special sections", secL: { darsiyat: "Darsiyat (madrasa syllabus)", makhtutat: "Manuscripts", muqaddimat: "Introductions to books" } });
   const t = () => T[state.ui];
   const num = n => Number(n).toLocaleString(state.ui === "en" ? "en-US" : state.ui === "ar" ? "ar-EG" : "ur-PK");
 
@@ -182,11 +182,18 @@
     };
     list("#sideMaslak", "#fMaslak", Object.entries(L.maslakL), count("maslak"));
     list("#sideFann", "#fFann", Object.entries(L.fannL), count("fann"));
-    // Darsiyat (madrasa syllabus books), sub-sections by fann
-    const dg = groups.filter(g => g.dars), dc = dg.reduce((m, g) => (m[g.fann] = (m[g.fann] || 0) + 1, m), {});
-    const dOn = $("#fDars").value === "1", fNow = $("#fFann").value;
-    $("#sideDars").innerHTML = dg.length ? [`<button data-dars="" aria-pressed="${dOn && !fNow}"><span>${esc(L.allDars)}</span><span class="n">${num(dg.length)}</span></button>`,
-      ...Object.entries(L.fannL).filter(([k]) => dc[k]).map(([k, l]) => `<button class="sub" data-dars="${esc(k)}" aria-pressed="${dOn && fNow === k}"><span>${esc(l)}</span><span class="n">${num(dc[k])}</span></button>`)].join("") : "";
+    // special sections: Darsiyat (with sub-sections by fann), manuscripts, introductions
+    const secNow = $("#fDars").value, fNow = $("#fFann").value, out = [];
+    for (const [key, label] of Object.entries(L.secL)) {
+      const sg = groups.filter(g => g.sec.has(key));
+      if (!sg.length) continue;
+      out.push(`<button data-sec="${key}" data-subfann="" aria-pressed="${secNow === key && !fNow}"><span>${esc(label)}</span><span class="n">${num(sg.length)}</span></button>`);
+      if (key !== "darsiyat") continue;
+      const dc = sg.reduce((m, g) => (m[g.fann] = (m[g.fann] || 0) + 1, m), {});
+      for (const [k, l] of Object.entries(L.fannL).filter(([k]) => dc[k]))
+        out.push(`<button class="sub" data-sec="${key}" data-subfann="${esc(k)}" aria-pressed="${secNow === key && fNow === k}"><span>${esc(l)}</span><span class="n">${num(dc[k])}</span></button>`);
+    }
+    $("#sideDars").innerHTML = out.join("");
     list("#sideSource", "#fSource", Object.entries({ ...SRC, ...((state.meta && state.meta.sources) || {}) }), count("src"));
     const cents = count("century");
     list("#sideCentury", "#fCentury", Object.keys(cents).filter(c => c !== "null").map(Number).sort((a, b) => a - b).map(c => [String(c), L.cent(num(c))]), cents);
@@ -232,7 +239,7 @@
       g.maslak = g.items.find(i => i[4])?.[4] || "none";
       if (g.maslak === "mutaqaddimin") g.maslak = "ahlesunnat";
       g.century = g.items.find(i => i[5])?.[5] || null;
-      g.dars = !!state.dars[lang] && g.items.some(i => state.dars[lang].has(i[0]));
+      g.sec = new Set(Object.entries(state.sec[lang] || {}).filter(([, ids]) => g.items.some(i => ids.has(i[0]))).map(([k]) => k));
       g.roman = lang === "ur" && isRoman(h[1]);
       g.search = norm(g.items.map(i => `${i[1]} ${i[2]} ${i[10] || ""} ${i[11] || ""}`).join(" "));
       for (const i of g.items) byId[i[0]] = g;
@@ -245,7 +252,10 @@
   async function ensureLang(lang) {
     if (state.books[lang]) return;
     $("#status").textContent = t().loading;
-    if (!state.dars[lang]) { try { state.dars[lang] = new Set(await loadJSON(`data/darsiyat-${lang}.json`)); } catch { state.dars[lang] = new Set(); } }
+    if (!state.sec[lang]) {
+      try { state.sec[lang] = Object.fromEntries(Object.entries(await loadJSON(`data/sections-${lang}.json`)).map(([k, ids]) => [k, new Set(ids)])); }
+      catch { state.sec[lang] = {}; }
+    }
     try { buildGroups(lang, await loadJSON(`data/books-${lang}-top.json`)); }
     catch { buildGroups(lang, await loadJSON(`data/books-${lang}.json`)); state.full[lang] = true; }
   }
@@ -281,7 +291,7 @@
   function filtered() {
     const q = norm($("#q").value), words = q ? q.split(" ") : [];
     const fann = $("#fFann").value, maslak = $("#fMaslak").value, cent = $("#fCentury").value, src = $("#fSource").value, dars = $("#fDars").value;
-    const list = state.books[state.lang].filter(g => (!fann || g.fann === fann) && (!maslak || g.maslak === maslak) && (!src || g.src === src) && (!dars || g.dars) &&
+    const list = state.books[state.lang].filter(g => (!fann || g.fann === fann) && (!maslak || g.maslak === maslak) && (!src || g.src === src) && (!dars || g.sec.has(dars)) &&
       (!cent || String(g.century) === cent) && words.every(w => g.search.includes(w)));
     if ($("#fSort").value === "title") return list.sort((a, b) => a.title.localeCompare(b.title, state.lang));
     // an Ahl-e-Sunnat library: their books come first unless the visitor picks another maslak
@@ -598,11 +608,11 @@
   $("#filtersBtn").addEventListener("click", () => drawer(!$("#side").classList.contains("open")));
   $("#sideBackdrop").addEventListener("click", () => drawer(false));
   $("#side").addEventListener("click", e => {
-    const d = e.target.closest("button[data-dars]");
+    const d = e.target.closest("button[data-sec]");
     if (d) {
       const on = d.getAttribute("aria-pressed") === "true";
-      $("#fDars").value = on ? "" : "1";
-      $("#fFann").value = on ? "" : d.dataset.dars;
+      $("#fDars").value = on ? "" : d.dataset.sec;
+      $("#fFann").value = on ? "" : d.dataset.subfann;
       state.listScroll = 0; drawer(false); refresh(); window.scrollTo({ top: 0 });
       return;
     }

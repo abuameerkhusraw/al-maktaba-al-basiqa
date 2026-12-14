@@ -82,7 +82,7 @@ class FannTests(unittest.TestCase):
         cases = {
             "مکاشفۃ القلوب": "tasawwuf", "شرح نور الایضاح": "fiqh", "شرح اصول شاشی": "usul_fiqh",
             "اشرف الانشاء": "lugha", "شرح میزان الصرف": "nahw", "صبح و شام کے مسنون اذکار": "azkar",
-            "Tabaqat Ibn Saad": "tareekh", "شرح معانی الآثار": "hadith", "مختار النحو شرح ہدایۃ النحو": "nahw",
+            "Tabaqat Ibn Saad": "tarajim", "شرح معانی الآثار": "hadith", "مختار النحو شرح ہدایۃ النحو": "nahw",
             "Sharah Jami Tirmizi Shareef": "sharh_hadith", "حجۃ اللہ البالغہ": "other", "کنز الایمان": "quran",
         }
         for title, expected in cases.items():
@@ -133,7 +133,7 @@ class AttributionTests(unittest.TestCase):
 
 class NewSourceTests(unittest.TestCase):
     def test_darsiyat_titles(self):
-        from darsiyat import is_darsi
+        from sections import is_darsi
         for title in ("ہدایۃ النحو مع حاشیہ", "Kafiya Urdu Sharah", "درس نظامی کی کتب", "قدوری مترجم"):
             with self.subTest(title=title):
                 self.assertTrue(is_darsi(title))
