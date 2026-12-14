@@ -66,6 +66,8 @@ _TAARUF = [" " + norm(w) + " " for w in (
     "kitabon ka taaruf", "brockelmann")]
 _TAARUF_EXACT = {norm(w) for w in ("الفہرست", "الفهرست", "al fihrist", "fihrist")}
 _TAARUF_WORD = norm("تعارف")
+_NOT_TAARUF = [" " + norm(w) + " " for w in ("المراق", "الجنون", "kashaf ul zanoon anil miraq")]
+_LIBRARY = [" " + norm(w) + " " for w in ("کتب خانے", "کتب خانہ", "کتب خانوں")]
 _BOOK_WORDS = [" " + norm(w) + " " for w in ("کتب", "کتاب", "کتابوں", "تصانیف", "تالیفات", "مصنفات", "درس نظامی", "الکتب")]
 
 
@@ -81,8 +83,12 @@ def is_taaruf(*titles):
             continue
         n = norm(str(x))
         t = " " + n + " "
+        if any(m in t for m in _NOT_TAARUF):
+            continue
         if n in _TAARUF_EXACT or any(m in t for m in _TAARUF):
             return True
+        for lib in _LIBRARY:
+            t = t.replace(lib, " ")
         if _TAARUF_WORD in n and any(w in t for w in _BOOK_WORDS):
             return True
     return False
