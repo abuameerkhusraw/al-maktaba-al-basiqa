@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 CACHE = os.path.join(ROOT, ".cache", "kitabosunnat.json")
 MAX_PAGES = int(os.environ.get("KOS_MAX_PAGES", "600"))
 PDF_FETCH_LIMIT = int(os.environ.get("KOS_PDF_LIMIT", "1500"))  # book pages read per run
+CAT_PAGE_BUDGET = int(os.environ.get("KOS_CAT_PAGES", "450"))  # section listing pages read per run
 # subject tags that mark a madrasa syllabus (darsi) book
 DARSI_TAGS = ("nisabi-kutub",)
 # the site's main sections, used for the fann when the title and tags name none
@@ -90,10 +91,9 @@ def load_cache():
     return data
 
 
-def _list_page(n):
-    """One listing page, read slowly: the site answers 404 when pages are asked for too fast."""
-    url = f"{SITE}/latest-books" + (f"?page={n}" if n > 1 else "")
-    for wait in (1, 20, 60):
+def _get_slow(url):
+    """One page, read slowly: the site answers 404 when pages are asked for too fast."""
+    for wait in (0.7, 15):
         time.sleep(wait)
         html = get(url, tries=1)
         if html:
@@ -101,21 +101,58 @@ def _list_page(n):
     return ""
 
 
+def _list_page(n):
+    return _get_slow(f"{SITE}/latest-books" + (f"?page={n}" if n > 1 else ""))
+
+
+def _last_page(html, base):
+    nums = [int(x) for x in re.findall(re.escape(base) + r"\?page=(\d+)", html)]
+    return max(nums or [1])
+
+
 def harvest():
     cache = load_cache()
+    cards = dict(cache["cards"])
     first = _list_page(1)
-    last = min(max([int(x) for x in re.findall(r"latest-books\?page=(\d+)", first)] or [1]), MAX_PAGES)
-    cards, misses = dict(cache["cards"]), 0
-    for n in range(1, last + 1):
+    last = min(_last_page(first, f"{SITE}/latest-books"), MAX_PAGES)
+    misses = 0
+    for n in range(1, last + 1):  # newest books first; the site stops answering after about 50 pages
         found = parse_list(first if n == 1 else _list_page(n))
         misses = 0 if found else misses + 1
         for c in found:
             cards[c["num"]] = c
-        if misses >= 5:  # the site stopped answering: keep what earlier runs saw, go on next run
-            print(f"  kitabosunnat: listing stopped at page {n}")
+        if misses >= 3:
+            print(f"  kitabosunnat: latest-books listing stopped at page {n}")
             break
+    # the rest of the catalogue through the subject sections, a part each run (position kept in the cache)
+    books = {c["page"] for c in cards.values()}
+    cats = sorted(set(u for u in re.findall(r'href="(https://kitabosunnat\.com/kutub-library/[^"#?]+)"', first)) - books)
+    pos, budget = cache.get("cat_pos", 0) % max(len(cats), 1), CAT_PAGE_BUDGET
+    done = 0
+    while cats and budget > 0 and done < len(cats):
+        base = cats[pos]
+        html = _get_slow(base)
+        budget -= 1
+        pages, miss = [html], 0
+        for n in range(2, min(_last_page(html, base), MAX_PAGES) + 1):
+            if budget <= 0:
+                break
+            h = _get_slow(f"{base}?page={n}")
+            budget -= 1
+            miss = 0 if h else miss + 1
+            pages.append(h)
+            if miss >= 3:
+                break
+        for h in pages:
+            for c in parse_list(h):
+                old = cards.get(c["num"])
+                if old:  # keep every subject tag seen for the book
+                    c["tags"] = old["tags"] + [t for t in c["tags"] if t not in old["tags"]]
+                cards[c["num"]] = c
+        pos, done = (pos + 1) % len(cats), done + 1
+    cache["cat_pos"] = pos
     cache["cards"] = cards
-    print(f"  kitabosunnat: {len(cards)} books known ({last} listing pages on the site)")
+    print(f"  kitabosunnat: {len(cards)} books known; read {done} of {len(cats)} sections this run")
     todo = [c for c in cards.values() if c["num"] not in cache["pdf"]][:PDF_FETCH_LIMIT]
     for c, pdf in zip(todo, pmap(lambda c: pdf_of(c["page"]), todo, workers=4)):
         if pdf:
