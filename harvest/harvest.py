@@ -373,8 +373,6 @@ def main():
             display = clean_title(title) or title
             tg_fann = detect_fann(title, b["caption"][:300])
             a, tg_author, tg_maslak = attribute("", title + " " + b["caption"][:300], tg_fann, authors, uploaders)
-            if not tg_maslak and not a:  # unknown author: the channel's own school of thought (from data/telegram.csv)
-                tg_maslak = telegram.CHANNEL_MASLAK.get(b.get("channel", ""), "")
             wk = work_key(display)
             records.append([
                 f"tg:{b['post']}", display[:200], tg_author,
