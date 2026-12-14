@@ -9,7 +9,7 @@
     ur: { dir: "rtl", openTg: "ٹیلی گرام پر کھولیں", source: "ماخذ", views: "دیکھا گیا", diedShort: d => `وفات ${d}ھ`, all2: "سب", report: "غلطی کی اطلاع", share: "WhatsApp پر بھیجیں", vol: n => `جلد ${n}`, death: d => `وفات: ${d}ھ`, authorBooks: n => `اس مصنف کی ${n} کتب`,
       warn: m => `تنبیہ: یہ کتاب ${m} کی ہے۔ یہ اہلِ علم کے کام کی ہے؛ عوامِ اہلسنت از خود اس کا مطالعہ نہ کریں۔`, reportBody: "درست معلومات یہاں لکھیں (نام / مصنف / فن / مسلک):",
       intro: n => `یہاں اردو اور عربی کی ${n} اسلامی کتب موجود ہیں۔ فن، مسلک یا صدی منتخب کر کے تلاش کریں، اور کتاب اس کی اصل ویب سائٹ سے پڑھیں یا ڈاؤن لوڈ کریں۔`,
-      featured: "مشہور کتب", byFann: "فنون", filtersBtn: "فلٹر", roman: "رومن اردو", openingReader: "کتاب کھل رہی ہے…",
+      featured: "مشہور کتب", navHome: "شروع", navSearch: "تلاش", navSaved: "میری فہرست", navComments: "تبصرے", byFann: "فنون", filtersBtn: "فلٹر", roman: "رومن اردو", openingReader: "کتاب کھل رہی ہے…",
       year: "سال", downloads: "ڈاؤن لوڈز", details: "تفصیل", contact: "تبصرے اور تجاویز", clear: "سب صاف کریں",
       copyright: "کتب کے جملہ حقوق ان کے ناشرین اور مصنفین کے پاس ہیں۔ اگر کوئی کتاب یہاں نہیں ہونی چاہیے تو اطلاع دیں، فہرست سے ہٹا دی جائے گی۔",
       brandName: "المکتبۃ الباسقۃ", brandSub: "مفت اسلامی کتب خانہ · پیشکش: ابو امیر خسرو", searchPh: "کتاب یا مصنف کا نام لکھیں…",
@@ -26,7 +26,7 @@
     ar: { dir: "rtl", openTg: "افتح في تيليغرام", source: "المصدر", views: "المشاهدات", diedShort: d => `ت ${d}هـ`, all2: "الكل", report: "الإبلاغ عن خطأ", share: "أرسل عبر واتساب", vol: n => `المجلد ${n}`, death: d => `الوفاة: ${d}هـ`, authorBooks: n => `${n} كتاب لهذا المؤلف`,
       warn: m => `تنبيه: هذا الكتاب من كتب ${m}. وهو لأهل العلم؛ فلا يطالعه عامة أهل السنة من تلقاء أنفسهم.`, reportBody: "اكتب المعلومات الصحيحة هنا (العنوان / المؤلف / الفن / المذهب):",
       intro: n => `تضم المكتبة ${n} كتابًا إسلاميًا بالأردية والعربية. ابحث حسب الفن أو المذهب أو القرن، واقرأ الكتاب أو حمِّله من موقعه الأصلي.`,
-      featured: "كتب مشهورة", byFann: "الفنون", filtersBtn: "التصفية", roman: "أردو بحروف لاتينية", openingReader: "جارٍ فتح الكتاب…",
+      featured: "كتب مشهورة", navHome: "الرئيسية", navSearch: "بحث", navSaved: "قائمتي", navComments: "ملاحظات", byFann: "الفنون", filtersBtn: "التصفية", roman: "أردو بحروف لاتينية", openingReader: "جارٍ فتح الكتاب…",
       year: "السنة", downloads: "التحميلات", details: "الوصف", contact: "التعليقات والاقتراحات", clear: "مسح الكل",
       copyright: "حقوق الكتب محفوظة لناشريها ومؤلفيها. إن كان ينبغي إزالة كتاب فأخبرونا ليُحذف من الفهرس.",
       brandName: "المكتبة الباسقة", brandSub: "مكتبة إسلامية مجانية · تقديم: أبو أمير خسرو", searchPh: "اكتب اسم الكتاب أو المؤلف…",
@@ -43,7 +43,7 @@
     en: { dir: "ltr", openTg: "Open in Telegram", source: "Source", views: "views", diedShort: d => `d. ${d} AH`, all2: "All", report: "Report a mistake", share: "Send on WhatsApp", vol: n => `Vol. ${n}`, death: d => `Died ${d} AH`, authorBooks: n => `${n} books by this author`,
       warn: m => `Caution: this book is by ${m}. It is meant for scholars; ordinary Ahl-e-Sunnat readers should not study it on their own.`, reportBody: "Write the correct details here (title / author / subject / school of thought):",
       intro: n => `${n} Urdu and Arabic Islamic books. Browse by subject, school of thought or century, then read or download each book from its original website.`,
-      featured: "Famous books", byFann: "Subjects", filtersBtn: "Filters", roman: "Roman Urdu", openingReader: "Opening the book…",
+      featured: "Famous books", navHome: "Home", navSearch: "Search", navSaved: "My list", navComments: "Feedback", byFann: "Subjects", filtersBtn: "Filters", roman: "Roman Urdu", openingReader: "Opening the book…",
       year: "Year", downloads: "Downloads", details: "Description", contact: "Comments and suggestions", clear: "Clear all",
       copyright: "All rights to the books belong to their publishers and authors. If a book should not be listed, tell us and it will be removed from the catalogue.",
       brandName: "Al-Maktaba al-Basiqa", brandSub: "A free Islamic library · Presented by Abu Ameer Khusraw", searchPh: "Search a book or author…",
@@ -166,6 +166,8 @@
 
   function renderTabs() {
     const L = t();
+    $("#mTabs").innerHTML = Object.entries(state.meta.languages).map(([k, v]) =>
+      `<button role="tab" data-lang="${k}" aria-selected="${k === state.lang}">${esc(L.tabs[k] || v.label)}</button>`).join("");
     $("#langTabs").innerHTML = Object.entries(state.meta.languages).map(([k, v]) =>
       `<button role="tab" data-lang="${k}" aria-selected="${k === state.lang}"><span>${esc(L.tabs[k] || v.label)}</span><span class="n">${num(v.group_count || v.count)}</span></button>`).join("");
   }
@@ -351,8 +353,21 @@
     box.innerHTML = out.join("");
     box.hidden = !out.length;
     const n = ["#fFann", "#fMaslak", "#fCentury", "#fSource", "#fDars"].filter(sel => $(sel).value).length;
-    if (n) $("#filtersBtn").dataset.n = n; else delete $("#filtersBtn").dataset.n;
+    for (const b of [$("#filtersBtn"), $('#mNav [data-mnav="filters"]')]) if (n) b.dataset.n = n; else delete b.dataset.n;
+    renderQuick(); setNav(out.length ? "search" : "home");
   }
+
+  // phones: one scrollable row of section and subject chips under the search box
+  function renderQuick() {
+    const L = t(), sec = state.sec[state.lang] || {}, dars = $("#fDars").value, fann = $("#fFann").value;
+    const counts = state.meta.languages[state.lang].fann_counts || {};
+    const out = Object.entries(L.secL || {}).filter(([k]) => sec[k] && sec[k].size)
+      .map(([k, l]) => `<button class="sec" data-qsec="${k}" aria-pressed="${dars === k}">${esc(l.replace(/\s*\(.*\)$/, ""))}</button>`);
+    for (const [k, l] of Object.entries(L.fannL)) if (k !== "other" && (counts[k] || k === fann))
+      out.push(`<button data-qfann="${k}" aria-pressed="${fann === k}">${esc(l)}</button>`);
+    $("#quick").innerHTML = out.join("");
+  }
+  function setNav(k) { document.querySelectorAll("#mNav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.mnav === k))); }
 
   function card(g) {
     const L = t(), href = `#/${state.lang}/book/${enc(g.id)}`;
@@ -407,6 +422,7 @@
       <p class="meta">${esc(books.length ? L.books(num(books.length)) + " · " + L.savedNote : L.savedEmpty + " " + L.savedNote)}</p>
       <div class="list">${books.map(card).join("")}</div>`;
     document.title = `${L.saved} — المکتبۃ الباسقۃ`;
+    setNav("saved");
     renderSidebar(); renderSavedLink();
     window.scrollTo({ top: 0 });
   }
@@ -642,10 +658,32 @@
       return;
     }
   });
+  $("#mTabs").addEventListener("click", e => {
+    const l = e.target.closest("button")?.dataset.lang;
+    if (l) { $("#q").value = ""; ["#fFann", "#fMaslak", "#fCentury", "#fSource", "#fDars"].forEach(s => $(s).value = ""); state.listScroll = 0; go(`#/${l}`); }
+  });
   $("#langTabs").addEventListener("click", e => {
     const l = e.target.closest("button")?.dataset.lang;
     if (l) { drawer(false); $("#q").value = ""; ["#fFann", "#fMaslak", "#fCentury", "#fSource", "#fDars"].forEach(s => $(s).value = ""); state.listScroll = 0; go(`#/${l}`); }
   });
+  $("#quick").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const on = b.getAttribute("aria-pressed") === "true";
+    if (b.dataset.qsec) { $("#fDars").value = on ? "" : b.dataset.qsec; if (!on) $("#fFann").value = ""; }
+    if (b.dataset.qfann) $("#fFann").value = on ? "" : b.dataset.qfann;
+    state.listScroll = 0; refresh(); window.scrollTo({ top: 0 });
+  });
+  $("#mNav").addEventListener("click", e => {
+    const k = e.target.closest("button")?.dataset.mnav;
+    if (!k) return;
+    if (k === "home") { $("#q").value = ""; ["#fFann", "#fMaslak", "#fCentury", "#fSource", "#fDars"].forEach(s => $(s).value = ""); state.listScroll = 0; drawer(false); refresh(); window.scrollTo({ top: 0 }); }
+    if (k === "search") { drawer(false); if (state.current || /\/(saved|author)/.test(location.hash)) go(`#/${state.lang}`); window.scrollTo({ top: 0 }); $("#q").focus(); }
+    if (k === "filters") drawer(!$("#side").classList.contains("open"));
+    if (k === "saved") { drawer(false); state.listScroll = window.scrollY; go(`#/${state.lang}/saved`); }
+    if (k === "comments") { drawer(false); openComments(); }
+  });
+  $("#sideClose").addEventListener("click", () => drawer(false));
   const drawer = open => { $("#side").classList.toggle("open", open); $("#sideBackdrop").hidden = !open; $("#filtersBtn").setAttribute("aria-expanded", open); };
   $("#filtersBtn").addEventListener("click", () => drawer(!$("#side").classList.contains("open")));
   $("#sideBackdrop").addEventListener("click", () => drawer(false));

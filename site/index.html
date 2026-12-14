@@ -26,6 +26,7 @@
 <body>
 <div class="shell">
   <aside class="side" id="side">
+    <button class="side-close" id="sideClose" aria-label="Close">✕</button>
     <a class="brand" href="#/">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M14 46V20c6-3 12-3 18 1 6-4 12-4 18-1v26c-6-3-12-3-18 1-6-4-12-4-18-1z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 21v26" stroke="currentColor" stroke-width="3.5"/><circle cx="32" cy="11" r="3.5" fill="currentColor"/></svg></span>
       <span class="brand-text">
@@ -57,6 +58,10 @@
   <div class="side-backdrop" id="sideBackdrop" hidden></div>
 
   <div class="main">
+    <div class="m-top">
+      <a class="m-brand" href="#/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M14 46V20c6-3 12-3 18 1 6-4 12-4 18-1v26c-6-3-12-3-18 1-6-4-12-4-18-1z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 21v26" stroke="currentColor" stroke-width="3.5"/><circle cx="32" cy="11" r="3.5" fill="currentColor"/></svg></span><span data-t="brandName">المکتبۃ الباسقۃ</span></a>
+      <nav class="m-tabs" id="mTabs" role="tablist"></nav>
+    </div>
     <header class="bar">
       <button class="filters-btn" id="filtersBtn" aria-expanded="false" aria-controls="side" data-t="filtersBtn"></button>
       <label class="sr" for="q" data-t="searchPh"></label>
@@ -74,6 +79,7 @@
         <select id="fSource" autocomplete="off" aria-hidden="true" tabindex="-1"><option value=""></option></select>
         <select id="fDars" autocomplete="off" aria-hidden="true" tabindex="-1"><option value=""></option><option value="darsiyat"></option><option value="makhtutat"></option><option value="muqaddimat"></option></select>
       </div>
+      <nav class="quick" id="quick"></nav>
     </header>
     <p class="status" id="status" aria-live="polite"></p>
     <div class="active-filters" id="activeF" hidden></div>
@@ -91,6 +97,13 @@
       <p><a id="feedbackLink" href="#" data-comments="1" data-t="contact"></a> · <span id="updated"></span></p>
     </footer>
   </div>
+  <nav class="m-nav" id="mNav">
+    <button data-mnav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-t="navHome"></span></button>
+    <button data-mnav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-t="navSearch"></span></button>
+    <button data-mnav="filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-t="filtersBtn"></span></button>
+    <button data-mnav="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-t="navSaved"></span></button>
+    <button data-mnav="comments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-t="navComments"></span></button>
+  </nav>
 </div>
 <script src="comments.js"></script>
 <script src="app.js"></script>
