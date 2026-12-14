@@ -163,3 +163,4 @@ main{padding:6px 20px 10px}
 .tg-mark{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;text-align:center}
 .tg-mark b{font-family:var(--f-en);font-size:15px;letter-spacing:.5px}
 .tg-mark small{font-size:13px;line-height:1.7;opacity:.95}
+.side-list button.sub{padding-inline-start:22px;font-size:.93em}

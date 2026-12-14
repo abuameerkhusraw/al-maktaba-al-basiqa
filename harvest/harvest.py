@@ -1,7 +1,8 @@
 """Harvests book records (links only, no files) into site/data/*.json for Al-Maktaba al-Basiqa.
 
-Runs weekly in GitHub Actions. Python standard library only.
-Sources (phase 1): archive.org scrape API, Urdu and Arabic Islamic texts.
+Runs daily in GitHub Actions. Python standard library only.
+Sources: archive.org scrape API (most-read books plus everything added in the last RECENT_DAYS days),
+archive.org multi-book items, and the book websites listed in SITES.
 """
 import csv
 import gzip
@@ -16,7 +17,8 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
-from sources import alahazratnet, alahazratnetwork, archive_items, blogger, dawateislami
+from darsiyat import is_darsi
+from sources import alahazratnet, alahazratnetwork, archive_items, blogger, dawateislami, kitabosunnat
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +51,9 @@ QUERIES = [
      int(os.environ.get("MAX_AR", "30000"))),
 ]
 FIELDS = "identifier,title,creator,date,subject,downloads,language"
+# new uploads have few downloads, so they are fetched separately and kept even outside the top list
+RECENT_DAYS = int(os.environ.get("RECENT_DAYS", "120"))
+MAX_RECENT = int(os.environ.get("MAX_RECENT", "8000"))
 
 
 def get_json(url, tries=4):
@@ -63,11 +68,11 @@ def get_json(url, tries=4):
     raise RuntimeError("failed: " + url)
 
 
-def scrape(query, limit):
+def scrape(query, limit, sort="downloads desc"):
     """archive.org scrape API with cursor paging, most-downloaded first."""
     items, cursor = [], None
     while len(items) < limit:
-        params = {"q": query, "fields": FIELDS, "count": "10000", "sorts": "downloads desc"}
+        params = {"q": query, "fields": FIELDS, "count": "10000", "sorts": sort}
         if cursor:
             params["cursor"] = cursor
         # spaces must be %20, not "+": archive.org misreads "+" in this API
@@ -289,6 +294,8 @@ def main():
         ("alahazratnet", alahazratnet, "alahazrat.net", "ahlesunnat"),
         ("ataunnabi", blogger.Site("https://www.ataunnabi.com", "ataunnabi"), "عطاء النبی", "ahlesunnat"),
         ("aswajabooks", blogger.Site("https://www.aswajabooks.com", "aswajabooks"), "مكتبة أهل السنة والجماعة", ""),
+        # an Ahl-e-Hadith library: books by authors missing from data/authors.csv are labelled ahlehadith
+        ("kitabosunnat", kitabosunnat, "کتاب و سنت (محدث لائبریری)", "ahlehadith"),
         ("archivefile", archive_items, "archive.org (مجموعے)", ""),
     ]
     site_books = []
@@ -306,6 +313,11 @@ def main():
     for lang, label, query, limit in QUERIES:
         print("Harvesting", label)
         raw = scrape(query, limit)
+        since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - RECENT_DAYS * 86400))
+        try:
+            raw += scrape(f"({query}) AND addeddate:[{since} TO 2100-01-01]", MAX_RECENT, "addeddate desc")
+        except RuntimeError as e:  # the top list alone still builds the site
+            print("  recent uploads failed:", e)
         records, seen = [], set()
         unmatched_creators = Counter()
         unmatched_samples = defaultdict(list)
@@ -364,6 +376,7 @@ def main():
             tg_count += 1
         print(f"  telegram books added: {tg_count}")
         site_count = 0
+        darsi_ids = set()
         by_ident = {r[0]: r for r in records}
         for b in site_books:
             if b["lang"] != lang or b["id"] in seen:
@@ -383,14 +396,24 @@ def main():
             title = b["title"]
             display = title  # these sites give proper titles; clean_title would cut brackets etc.
             site_fann = detect_fann(title + " " + b["alt_title"], b["genre"] + " " + b["description"][:200])
+            if site_fann == "other" and b.get("fann_hint"):
+                site_fann = b["fann_hint"]
             a, site_author, site_maslak = attribute(b["author"], title + " " + b["alt_title"], site_fann, authors, uploaders)
+            if a is not None and b.get("classical_unknown") and site_maslak in ("ahlesunnat", "mutaqaddimin"):
+                # an Ahl-e-Sunnat or classical author's book on another group's site is usually that group's
+                # translation or edition; with no translator named its maslak stays unidentified
+                book_maslak = ""
+            else:
+                book_maslak = site_maslak or b["site_maslak"]
+            if b.get("darsiyat"):
+                darsi_ids.add(b["id"])
             wk = work_key(display)
             records.append([
                 b["id"], display[:200], site_author[:120],
                 site_fann,
-                site_maslak or b["site_maslak"],
+                book_maslak,
                 century_of(a["death"]) if a and a["death"] else None,
-                "" if is_generic(wk) else wk, 300, b["year"], b["source"],
+                "" if is_generic(wk) else wk, b.get("views") or 300, b["year"], b["source"],
                 b["alt_title"][:200], "", b["site_label"], "", b["page"], b["pdf"], b["cover"], b.get("reader", ""),
             ])
             site_count += 1
@@ -421,6 +444,11 @@ def main():
                     if i == 1 and not r[10]:
                         r[10] = r[1]
                     r[i] = v
+        # Darsiyat section: books marked by their source, or whose title names a syllabus text
+        darsi_ids.update(r[0] for r in records if is_darsi(r[1], r[10] if len(r) > 10 else "", r[11] if len(r) > 11 else ""))
+        darsi_ids &= {r[0] for r in records}
+        with open(os.path.join(OUT, f"darsiyat-{lang}.json"), "w", encoding="utf-8") as f:
+            json.dump(sorted(darsi_ids), f, ensure_ascii=False, separators=(",", ":"))
         with open(os.path.join(OUT, f"books-{lang}.json"), "w", encoding="utf-8") as f:
             json.dump(records, f, ensure_ascii=False, separators=(",", ":"))
         # small first file (most-read books) so the page shows something at once on slow networks
@@ -443,6 +471,8 @@ def main():
             "fann_counts": dict(fann_counts),
             "maslak_counts": dict(maslak_counts),
             "century_counts": dict(century_counts),
+            "darsiyat_count": len({(r[6] or r[0]) for r in records if r[0] in darsi_ids}),
+            "source_counts": dict(Counter(r[9] for r in records)),
             "unmatched_creators_top": [[name, count, unmatched_samples[name]] for name, count in unmatched_creators.most_common(30)],
         }
         with open(os.path.join(OUT, f"books-{lang}.json"), "rb") as f:

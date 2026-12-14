@@ -3,7 +3,7 @@
 (() => {
   const PER_PAGE = 30;
   const $ = s => document.querySelector(s);
-  const state = { meta: null, lang: null, ui: "ur", books: {}, full: {}, loadingFull: {}, byId: {}, groups: [], page: 1, current: null };
+  const state = { meta: null, lang: null, ui: "ur", books: {}, full: {}, loadingFull: {}, byId: {}, dars: {}, groups: [], page: 1, current: null };
 
   const T = {
     ur: { dir: "rtl", openTg: "ٹیلی گرام پر کھولیں", source: "ماخذ", views: "دیکھا گیا", diedShort: d => `وفات ${d}ھ`, all2: "سب", report: "غلطی کی اطلاع", share: "WhatsApp پر بھیجیں", vol: n => `جلد ${n}`, death: d => `وفات: ${d}ھ`, authorBooks: n => `اس مصنف کی ${n} کتب`,
@@ -63,19 +63,22 @@
     savedNote: "یہ فہرست صرف اسی فون یا کمپیوٹر کے براؤزر میں محفوظ رہتی ہے۔",
     inSearch: "اس کتاب کے اندر تلاش", inSearchPh: "کوئی لفظ لکھیں، مثلاً نماز", inSearchBtn: "تلاش کریں",
     inSearchNote: "کتاب کا متن archive.org نے خودکار طریقے (OCR) سے پڑھا ہے، اس لیے ہو سکتا ہے کچھ الفاظ نہ ملیں۔",
-    textSearch: q => `«${q}» کو کتابوں کے متن کے اندر تلاش کریں (archive.org)`, install: "ایپ کی طرح انسٹال کریں" });
+    textSearch: q => `«${q}» کو کتابوں کے متن کے اندر تلاش کریں (archive.org)`, install: "ایپ کی طرح انسٹال کریں",
+    darsiyat: "درسیات", allDars: "تمام درسی کتب" });
   Object.assign(T.ar, { saved: "قائمتي", save: "أضف إلى قائمتي", savedOn: "في قائمتي ✓", unsave: "احذف من قائمتي",
     savedEmpty: "قائمتك فارغة الآن. اضغط «أضف إلى قائمتي» في صفحة أي كتاب ليظهر هنا.",
     savedNote: "تُحفظ هذه القائمة في هذا المتصفح فقط.",
     inSearch: "البحث داخل هذا الكتاب", inSearchPh: "اكتب كلمة، مثل: الصلاة", inSearchBtn: "ابحث",
     inSearchNote: "نص الكتاب مأخوذ من التعرف الآلي على الحروف (OCR) في archive.org، فقد لا تُوجد بعض الكلمات.",
-    textSearch: q => `ابحث عن «${q}» داخل نصوص الكتب (archive.org)`, install: "ثبّت المكتبة كتطبيق" });
+    textSearch: q => `ابحث عن «${q}» داخل نصوص الكتب (archive.org)`, install: "ثبّت المكتبة كتطبيق",
+    darsiyat: "الكتب الدراسية (الدرس النظامي)", allDars: "كل الكتب الدراسية" });
   Object.assign(T.en, { saved: "My list", save: "Add to my list", savedOn: "In my list ✓", unsave: "Remove from my list",
     savedEmpty: "Your list is empty. Press “Add to my list” on a book's page and it will appear here.",
     savedNote: "This list is kept in this browser only.",
     inSearch: "Search inside this book", inSearchPh: "Type a word", inSearchBtn: "Search",
     inSearchNote: "The book's text comes from archive.org's automatic text recognition (OCR), so some words may not be found.",
-    textSearch: q => `Search for “${q}” inside the text of books (archive.org)`, install: "Install as an app" });
+    textSearch: q => `Search for “${q}” inside the text of books (archive.org)`, install: "Install as an app",
+    darsiyat: "Darsiyat (madrasa syllabus)", allDars: "All syllabus books" });
   const t = () => T[state.ui];
   const num = n => Number(n).toLocaleString(state.ui === "en" ? "en-US" : state.ui === "ar" ? "ar-EG" : "ur-PK");
 
@@ -179,6 +182,11 @@
     };
     list("#sideMaslak", "#fMaslak", Object.entries(L.maslakL), count("maslak"));
     list("#sideFann", "#fFann", Object.entries(L.fannL), count("fann"));
+    // Darsiyat (madrasa syllabus books), sub-sections by fann
+    const dg = groups.filter(g => g.dars), dc = dg.reduce((m, g) => (m[g.fann] = (m[g.fann] || 0) + 1, m), {});
+    const dOn = $("#fDars").value === "1", fNow = $("#fFann").value;
+    $("#sideDars").innerHTML = dg.length ? [`<button data-dars="" aria-pressed="${dOn && !fNow}"><span>${esc(L.allDars)}</span><span class="n">${num(dg.length)}</span></button>`,
+      ...Object.entries(L.fannL).filter(([k]) => dc[k]).map(([k, l]) => `<button class="sub" data-dars="${esc(k)}" aria-pressed="${dOn && fNow === k}"><span>${esc(l)}</span><span class="n">${num(dc[k])}</span></button>`)].join("") : "";
     list("#sideSource", "#fSource", Object.entries({ ...SRC, ...((state.meta && state.meta.sources) || {}) }), count("src"));
     const cents = count("century");
     list("#sideCentury", "#fCentury", Object.keys(cents).filter(c => c !== "null").map(Number).sort((a, b) => a - b).map(c => [String(c), L.cent(num(c))]), cents);
@@ -224,6 +232,7 @@
       g.maslak = g.items.find(i => i[4])?.[4] || "none";
       if (g.maslak === "mutaqaddimin") g.maslak = "ahlesunnat";
       g.century = g.items.find(i => i[5])?.[5] || null;
+      g.dars = !!state.dars[lang] && g.items.some(i => state.dars[lang].has(i[0]));
       g.roman = lang === "ur" && isRoman(h[1]);
       g.search = norm(g.items.map(i => `${i[1]} ${i[2]} ${i[10] || ""} ${i[11] || ""}`).join(" "));
       for (const i of g.items) byId[i[0]] = g;
@@ -236,6 +245,7 @@
   async function ensureLang(lang) {
     if (state.books[lang]) return;
     $("#status").textContent = t().loading;
+    if (!state.dars[lang]) { try { state.dars[lang] = new Set(await loadJSON(`data/darsiyat-${lang}.json`)); } catch { state.dars[lang] = new Set(); } }
     try { buildGroups(lang, await loadJSON(`data/books-${lang}-top.json`)); }
     catch { buildGroups(lang, await loadJSON(`data/books-${lang}.json`)); state.full[lang] = true; }
   }
@@ -266,12 +276,12 @@
     setTimeout(() => requestFull(lang), 300);
   }
 
-  const activeFilters = () => $("#q").value.trim() || $("#fFann").value || $("#fMaslak").value || $("#fCentury").value || $("#fSource").value;
+  const activeFilters = () => $("#q").value.trim() || $("#fFann").value || $("#fMaslak").value || $("#fCentury").value || $("#fSource").value || $("#fDars").value;
 
   function filtered() {
     const q = norm($("#q").value), words = q ? q.split(" ") : [];
-    const fann = $("#fFann").value, maslak = $("#fMaslak").value, cent = $("#fCentury").value, src = $("#fSource").value;
-    const list = state.books[state.lang].filter(g => (!fann || g.fann === fann) && (!maslak || g.maslak === maslak) && (!src || g.src === src) &&
+    const fann = $("#fFann").value, maslak = $("#fMaslak").value, cent = $("#fCentury").value, src = $("#fSource").value, dars = $("#fDars").value;
+    const list = state.books[state.lang].filter(g => (!fann || g.fann === fann) && (!maslak || g.maslak === maslak) && (!src || g.src === src) && (!dars || g.dars) &&
       (!cent || String(g.century) === cent) && words.every(w => g.search.includes(w)));
     if ($("#fSort").value === "title") return list.sort((a, b) => a.title.localeCompare(b.title, state.lang));
     // an Ahl-e-Sunnat library: their books come first unless the visitor picks another maslak
@@ -539,7 +549,7 @@
   $("#home").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.q) { $("#q").value = b.dataset.q; ["#fFann", "#fMaslak", "#fCentury", "#fSource"].forEach(s => $(s).value = ""); }
+    if (b.dataset.q) { $("#q").value = b.dataset.q; ["#fFann", "#fMaslak", "#fCentury", "#fSource", "#fDars"].forEach(s => $(s).value = ""); }
     if (b.dataset.fann) $("#fFann").value = b.dataset.fann;
     state.listScroll = 0; refresh();
   });
@@ -582,12 +592,20 @@
   });
   $("#langTabs").addEventListener("click", e => {
     const l = e.target.closest("button")?.dataset.lang;
-    if (l) { drawer(false); $("#q").value = ""; ["#fFann", "#fMaslak", "#fCentury", "#fSource"].forEach(s => $(s).value = ""); state.listScroll = 0; go(`#/${l}`); }
+    if (l) { drawer(false); $("#q").value = ""; ["#fFann", "#fMaslak", "#fCentury", "#fSource", "#fDars"].forEach(s => $(s).value = ""); state.listScroll = 0; go(`#/${l}`); }
   });
   const drawer = open => { $("#side").classList.toggle("open", open); $("#sideBackdrop").hidden = !open; $("#filtersBtn").setAttribute("aria-expanded", open); };
   $("#filtersBtn").addEventListener("click", () => drawer(!$("#side").classList.contains("open")));
   $("#sideBackdrop").addEventListener("click", () => drawer(false));
   $("#side").addEventListener("click", e => {
+    const d = e.target.closest("button[data-dars]");
+    if (d) {
+      const on = d.getAttribute("aria-pressed") === "true";
+      $("#fDars").value = on ? "" : "1";
+      $("#fFann").value = on ? "" : d.dataset.dars;
+      state.listScroll = 0; drawer(false); refresh(); window.scrollTo({ top: 0 });
+      return;
+    }
     const b = e.target.closest("button[data-sel]");
     if (!b) return;
     const sel = $(b.dataset.sel);

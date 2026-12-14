@@ -1,6 +1,7 @@
 """archive.org items that hold many books as separate files (e.g. RidawiStudentPack,
 alahazrat-urdu-books): each PDF inside the item becomes its own book. Items are listed in
-data/archive-items.csv. An item with no PDF becomes one entry linking to the item page."""
+data/archive-items.csv (darsiyat=1 marks a madrasa syllabus collection). An item with no PDF
+becomes one entry linking to the item page."""
 import csv
 import json
 import os
@@ -56,6 +57,7 @@ def harvest():
                 "lang": lang,
                 "year": "",
                 "site_maslak_override": item.get("maslak", ""),
+                "darsiyat": (item.get("darsiyat") or "").strip() == "1",
             })
         if not files and meta.get("metadata"):
             # no PDF inside (only images or an archive file): one entry that opens the item page
@@ -74,6 +76,7 @@ def harvest():
                 "lang": item.get("lang") or "ur",
                 "year": "",
                 "site_maslak_override": item.get("maslak", ""),
+                "darsiyat": (item.get("darsiyat") or "").strip() == "1",
             })
         print(f"  archive item {ident}: {len(files)} PDF files")
     return out

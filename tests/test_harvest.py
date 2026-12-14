@@ -131,5 +131,35 @@ class AttributionTests(unittest.TestCase):
         self.assertEqual(self.attr("زوہیب حسن عطاری", "تبیان القرآن")[1], "علامہ غلام رسول سعیدی")
 
 
+class NewSourceTests(unittest.TestCase):
+    def test_darsiyat_titles(self):
+        from darsiyat import is_darsi
+        for title in ("ہدایۃ النحو مع حاشیہ", "Kafiya Urdu Sharah", "درس نظامی کی کتب", "قدوری مترجم"):
+            with self.subTest(title=title):
+                self.assertTrue(is_darsi(title))
+        for title in ("فتاوی رضویہ", "تفسیر نور الہدیٰ", "محمد اللہ کی سوانح"):
+            with self.subTest(title=title):
+                self.assertFalse(is_darsi(title))
+
+    def test_kitabosunnat_card_and_pdf(self):
+        from sources import kitabosunnat
+        card = ('<div class="horizontal-book-box-main"><div class="horizontal-book-lable"><span>1</span> #500</div>'
+                '<h3>مصنف : <a href="https://kitabosunnat.com/musannifeen/x">حبیب الرحمن</a></h3><p>مشاہدات:74845</p>'
+                '<img src="https://kitabosunnat.com/book_images/a_thumb.jpg" /><div class="book-total-pages">صفحات:39</div>'
+                '<h2><a href="https://kitabosunnat.com/kutub-library/akhirat">آخرت(مطالعہ حدیث کورس)</a></h2>'
+                '<p>(جمعرات 24 جنوری 2013ء)</p><li><a href="https://kitabosunnat.com/kutub-library/kutub-library/'
+                'taleem-w-talum-aur-deeni-madaris/nisabi-kutub" class="gradAll">نصابی کتب </a></li>')
+        c = kitabosunnat.parse_list(card)[0]
+        self.assertEqual((c["num"], c["title"], c["author"], c["views"], c["year"]),
+                         ("500", "آخرت(مطالعہ حدیث کورس)", "حبیب الرحمن", 74845, "2013"))
+        self.assertIn("nisabi-kutub", c["tags"][0][0])
+        page = '<a href="https://kitabosunnat.com/download-book-pdf?url=https%253A%252F%252Fbooks.kitabosunnat.com%252FBooks_Data%252F472%252FTafseer%2BIbne%2B%2528T%2529.pdf">'
+        old_get, kitabosunnat.get = kitabosunnat.get, lambda url: page
+        try:
+            self.assertEqual(kitabosunnat.pdf_of("x"), "https://books.kitabosunnat.com/Books_Data/472/Tafseer%20Ibne%20%28T%29.pdf")
+        finally:
+            kitabosunnat.get = old_get
+
+
 if __name__ == "__main__":
     unittest.main()

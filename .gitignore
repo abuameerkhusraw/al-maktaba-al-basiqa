@@ -1,3 +1,4 @@
 # Generated catalogue (built by GitHub Actions)
 site/data/
 __pycache__/
+.cache/
