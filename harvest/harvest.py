@@ -466,7 +466,10 @@ def main():
             json.dump(records, f, ensure_ascii=False, separators=(",", ":"))
         # small first file (most-read books) so the page shows something at once on slow networks
         with open(os.path.join(OUT, f"books-{lang}-top.json"), "w", encoding="utf-8") as f:
-            json.dump(records[:1500], f, ensure_ascii=False, separators=(",", ":"))
+            # Ahl-e-Sunnat (and classical) books first, so the first screen is never filled by other sources' view counts
+            pref = {"ahlesunnat": 0, "mutaqaddimin": 0, "": 1, "none": 1}
+            top = sorted(records, key=lambda r: pref.get(r[4] or "", 2))[:1500]
+            json.dump(top, f, ensure_ascii=False, separators=(",", ":"))
         by_work = {}
         for row in records:
             group = by_work.setdefault(row[6] or row[0], {"fann": row[3], "maslak": "", "century": None})
