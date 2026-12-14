@@ -1,6 +1,6 @@
 /* Jameel Noori Nastaleeq for Urdu letters (the copy installed on the device is used first; the download is
    cut down to the letters Urdu uses). Arabic text keeps AAA Golden Lotus / Amiri. */
-@font-face{font-family:"Jameel Noori Nastaleeq";font-display:swap;
+@font-face{font-family:"Jameel Noori Nastaleeq";font-display:swap;size-adjust:122%;
   src:local("Jameel Noori Nastaleeq"),local("JameelNooriNastaleeq"),url(fonts/jameel-noori-nastaleeq.woff2) format("woff2");
   unicode-range:U+0600-06FF,U+200C-200F}
 :root{
