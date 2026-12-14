@@ -1,3 +1,8 @@
+/* Jameel Noori Nastaleeq for Urdu letters (the copy installed on the device is used first; the download is
+   cut down to the letters Urdu uses). Arabic text keeps AAA Golden Lotus / Amiri. */
+@font-face{font-family:"Jameel Noori Nastaleeq";font-display:swap;
+  src:local("Jameel Noori Nastaleeq"),local("JameelNooriNastaleeq"),url(fonts/jameel-noori-nastaleeq.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+200C-200F}
 :root{
   --bg:#f6f0e2;--paper:#fffdf7;--ink:#1f2a24;--muted:#6a6f62;--line:#e6dcc4;
   --green:#0f3d2e;--green2:#14513c;--green3:#1c6a4f;--gold:#d9b45a;--gold2:#f3dc9a;--goldtx:#7a5a12;
@@ -23,8 +28,9 @@ a{color:var(--green2)}a:hover{color:var(--goldtx)}
 
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;padding:4px 4px 12px;border-bottom:1px solid rgba(255,255,255,.12)}
 .brand:hover{color:#fff}
-.brand-mark{width:46px;height:46px;flex:none;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);display:grid;place-items:center;background:rgba(255,255,255,.04)}
+.brand-mark{width:54px;height:54px;flex:none;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);display:grid;place-items:center;background:rgba(255,255,255,.04)}
 .brand-mark svg{width:30px;height:30px}
+.brand-mark img{width:100%;height:100%;border-radius:50%;display:block}
 .brand-text{display:flex;flex-direction:column;min-width:0}
 .brand-name{font-family:"Amiri",serif;font-weight:700;font-size:28px;line-height:1.5;color:var(--gold2)}
 body.ui-en .brand-name{font-family:"Inter",sans-serif;font-size:20px;line-height:1.3}
