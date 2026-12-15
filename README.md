@@ -10,7 +10,7 @@ A free catalogue of Urdu and Arabic Islamic books, browsable by subject (fann), 
 
 ## How it works
 
-- `harvest/harvest.py` runs automatically every day in GitHub Actions. It collects book links from archive.org (the most-read books plus everything uploaded in the last 120 days), the archive.org collections in `data/archive-items.csv`, and the book websites (Dawat-e-Islami, Alahazrat Network, alahazrat.net, Ataunnabi, Aswaja Books, Kitabosunnat), and rebuilds the catalogue in `site/data/`. New books land in their subject and section automatically.
+- `harvest/harvest.py` runs automatically every day in GitHub Actions. It collects book links from archive.org (the most-read books plus everything uploaded in the last 120 days), the archive.org collections in `data/archive-items.csv`, and the book websites (Dawat-e-Islami, Alahazrat Network, alahazrat.net, Ataunnabi, Aswaja Books, Kitabosunnat, Al-Arifeen), and rebuilds the catalogue in `site/data/`. New books land in their subject and section automatically.
 - **Darsiyat (درسیات):** madrasa syllabus books, with sub-sections by subject. A book is listed there when its source marks it (a Dars-e-Nizami collection with `darsiyat=1` in `data/archive-items.csv`, Kitabosunnat's "nisabi kutub" tag) or its title names Dars-e-Nizami or a syllabus text (`harvest/darsiyat.py`).
 - **Kitabosunnat** is an Ahl-e-Hadith library: its books take the author's school of thought from `data/authors.csv`; an unlisted author's book is labelled Ahl-e-Hadith from the site, and a classical or Ahl-e-Sunnat author's book there (usually that group's translation) is left unidentified.
 - `site/` is the website, hosted free on GitHub Pages.

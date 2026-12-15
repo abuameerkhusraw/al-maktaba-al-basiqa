@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
 from sections import is_darsi, is_manuscript, is_taaruf
-from sources import alahazratnet, alahazratnetwork, archive_items, blogger, dawateislami, kitabosunnat
+from sources import alahazratnet, alahazratnetwork, alarifeen, archive_items, blogger, dawateislami, kitabosunnat
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -297,6 +297,9 @@ def main():
         ("dawateislami", dawateislami, "دعوت اسلامی", "ahlesunnat"),
         ("alahazratnetwork", alahazratnetwork, "اعلیٰ حضرت نیٹ ورک", "ahlesunnat"),
         ("alahazratnet", alahazratnet, "alahazrat.net", "ahlesunnat"),
+        # Sultan Bahoo's books and the Sarwari Qadri order's own; the order's later authors are not in
+        # data/authors.csv, so their maslak stays unidentified
+        ("alarifeen", alarifeen, "العارفین (alarifeen.org)", ""),
         ("ataunnabi", blogger.Site("https://www.ataunnabi.com", "ataunnabi"), "عطاء النبی", "ahlesunnat"),
         ("aswajabooks", blogger.Site("https://www.aswajabooks.com", "aswajabooks"), "مكتبة أهل السنة والجماعة", ""),
         # an Ahl-e-Hadith library: books by authors missing from data/authors.csv are labelled ahlehadith
@@ -402,7 +405,8 @@ def main():
             seen.add(b["id"])
             title = b["title"]
             display = title  # these sites give proper titles; clean_title would cut brackets etc.
-            site_fann = detect_fann(title + " " + b["alt_title"], b["genre"] + " " + b["description"][:200])
+            # a source that knows each book's fann (a hand-made list) gives it as "fann"
+            site_fann = b.get("fann") or detect_fann(title + " " + b["alt_title"], b["genre"] + " " + b["description"][:200])
             if site_fann == "other" and b.get("fann_hint"):
                 site_fann = b["fann_hint"]
             a, site_author, site_maslak = attribute(b["author"], title + " " + b["alt_title"], site_fann, authors, uploaders)
