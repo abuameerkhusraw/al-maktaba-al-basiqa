@@ -306,7 +306,8 @@ def main():
         ("kitabosunnat", kitabosunnat, "کتاب و سنت (محدث لائبریری)", "ahlehadith"),
         ("archivefile", archive_items, "archive.org (مجموعے)", ""),
         # Rekhta's Islamiyat and Sufism books: read on Rekhta only (no PDF there), mixed maslaks
-        ("rekhta", rekhta, "ریختہ (rekhta.org)", ""),
+        # paused for now (owner asked for the Drive books first); turn back on later
+        # ("rekhta", rekhta, "ریختہ (rekhta.org)", ""),
         # Scribd documents listed by hand in data/scribd.csv (Scribd allows no automatic reading)
         ("scribd", scribd, "Scribd", ""),
         # public Google Drive folders of books, listed in data/gdrive-folders.csv
