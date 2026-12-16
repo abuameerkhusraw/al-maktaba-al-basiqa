@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
 from sections import is_darsi, is_manuscript, is_taaruf
-from sources import alahazratnet, alahazratnetwork, alarifeen, archive_items, blogger, dawateislami, kitabosunnat
+from sources import alahazratnet, alahazratnetwork, alarifeen, archive_items, blogger, dawateislami, kitabosunnat, rekhta, scribd
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -305,6 +305,10 @@ def main():
         # an Ahl-e-Hadith library: books by authors missing from data/authors.csv are labelled ahlehadith
         ("kitabosunnat", kitabosunnat, "کتاب و سنت (محدث لائبریری)", "ahlehadith"),
         ("archivefile", archive_items, "archive.org (مجموعے)", ""),
+        # Rekhta's Islamiyat and Sufism books: read on Rekhta only (no PDF there), mixed maslaks
+        ("rekhta", rekhta, "ریختہ (rekhta.org)", ""),
+        # Scribd documents listed by hand in data/scribd.csv (Scribd allows no automatic reading)
+        ("scribd", scribd, "Scribd", ""),
     ]
     site_books = []
     for key, mod, site_label, site_maslak in SITES:

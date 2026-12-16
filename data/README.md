@@ -24,3 +24,9 @@ Checked Urdu names for books uploaded with Roman/English titles (`identifier,tit
 Public Telegram channels whose book posts (PDF/Word/EPUB) are listed, read from the public preview
 `https://t.me/s/<channel>`. The `maslak` column is a note only: a book gets a maslak from a matched
 author, never from the channel. Groups and private channels have no public preview and cannot be listed.
+
+## scribd.csv
+Scribd documents added by hand, one a row: the document address (`https://www.scribd.com/document/<number>/...`),
+title, author, language (`ur` or `ar`), fann and maslak (both optional). Scribd's rules do not let a
+program search it or read its files, so its books come only from this list. Each opens in Scribd's own
+embedded reader on the book page, with a link to the Scribd page.
