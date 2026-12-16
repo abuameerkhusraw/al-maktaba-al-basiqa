@@ -19,9 +19,9 @@ from .common import UA
 SITE = "https://www.rekhta.org"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, ".cache", "rekhta.json")
-DETAIL_LIMIT = int(os.environ.get("REKHTA_DETAIL_LIMIT", "500"))  # book pages read per run
+DETAIL_LIMIT = int(os.environ.get("REKHTA_DETAIL_LIMIT", "150"))  # book pages read per run
 MAX_PAGES = int(os.environ.get("REKHTA_MAX_PAGES", "80"))  # listing pages per section
-WAIT = 1.5
+WAIT = 1.2
 # sections read, with the fann used when the title names none
 SECTIONS = [
     ("islamiyat", ""),
