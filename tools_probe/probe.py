@@ -1,22 +1,21 @@
-import re, urllib.request, sys
+import re, urllib.request, urllib.parse, json
 UA="Mozilla/5.0 (compatible; AlMaktabaAlBasiqa/1.0; +https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/)"
-def get(u):
+def req(u,data=None,hdr=None):
+    h={"User-Agent":UA}; h.update(hdr or {})
     try:
-        r=urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":UA}),timeout=40)
+        r=urllib.request.urlopen(urllib.request.Request(u,data=data,headers=h),timeout=40)
         return r.status, r.read().decode("utf-8","replace")
     except Exception as e:
         return getattr(e,"code",None), str(e)
-s,h=get("https://www.rekhta.org/ebooks/category/islamiyat/others?lang=ur")
-print("STATUS",s,len(h))
-print("detail links", len(set(re.findall(r'/ebooks/detail/[^"?#]+',h))))
-for m in re.finditer(r'(?i)(ajax|pageindex|pagenumber|page=|\$\.(get|post)|fetch\(|url\s*:)[^\n]{0,200}',h):
-    print("JS:",m.group(0)[:220])
-for m in re.findall(r'<script[^>]+src="([^"]+)"',h): print("SRC",m)
-i=h.find("p6e")
-# print around pagination
-k=h.find("Go to")
-print(h[k-3000:k+500] if k>0 else "no goto")
-s2,h2=get("https://www.rekhta.org/ebooks/detail/aadabul-muashrat-maulana-ashraf-ali-thanvi-ebooks?lang=ur")
-print("DETAIL",s2,len(h2))
-for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>',h2,re.S): print("LD",m[:1500])
-for m in re.findall(r'<meta[^>]+(?:property|name)="(?:og:[a-z]+|description|author)"[^>]*>',h2): print("META",m)
+s,h=req("https://www.rekhta.org/ebooks/category/islamiyat/others?lang=ur")
+k=h.find("function AjaxHit(")
+print("FUNC", h[k:k+3500])
+k=h.find('class="pgnNPT"'); 
+# one book card html
+k=h.find('/ebooks/detail/')
+print("CARD", h[k-1500:k+1200])
+s,h=req("https://www.rekhta.org/ebooks?lang=ur")
+cats=sorted(set(re.findall(r'/ebooks/category/([a-z0-9\-]+)',h)))
+print("CATS", cats)
+s,h=req("https://www.rekhta.org/ebooks/category?lang=ur")
+print("CATPAGE",s, sorted(set(re.findall(r'/ebooks/category/([a-z0-9\-/]+)[^>]*>([^<]{0,60})',h)))[:200])
