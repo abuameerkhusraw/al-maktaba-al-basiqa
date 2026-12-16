@@ -22,6 +22,16 @@ CACHE = os.path.join(ROOT, ".cache", "rekhta.json")
 DETAIL_LIMIT = int(os.environ.get("REKHTA_DETAIL_LIMIT", "150"))  # book pages read per run
 MAX_PAGES = int(os.environ.get("REKHTA_MAX_PAGES", "80"))  # listing pages per section
 WAIT = 1.2
+# reading book pages stops after this many seconds and goes on next run, so the daily build stays short
+BUDGET = int(os.environ.get("REKHTA_BUDGET", "600"))
+# the full section lists (about 140 slow requests) are read again only this often; between times the
+# cached list is used
+RELIST_DAYS = float(os.environ.get("REKHTA_RELIST_DAYS", "7"))
+_START = [0.0]
+
+
+def _over():
+    return time.time() - _START[0] > BUDGET
 # sections read, with the fann used when the title names none
 SECTIONS = [
     ("islamiyat", ""),
@@ -139,25 +149,41 @@ def load_cache():
     return data
 
 
+def save_cache(cache):
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    with open(CACHE, "w", encoding="utf-8") as f:
+        json.dump(cache, f, ensure_ascii=False)
+
+
 def harvest():
     cache = load_cache()
     cards = cache["cards"]
     found = 0
-    for section, fann in SECTIONS:
-        for c in list_section(f"{SITE}/ebooks/category/{section}"):
-            c["fann_hint"] = SUB_FANN.get(c.get("sub_section", ""), fann)
-            cards[c["slug"]] = c
-            found += 1
+    if cards and "listed_at" not in cache:
+        cache["listed_at"] = time.time()  # the list read before this field existed counts as fresh
+    if not cards or time.time() - cache.get("listed_at", 0) > RELIST_DAYS * 86400:
+        for section, fann in SECTIONS:
+            for c in list_section(f"{SITE}/ebooks/category/{section}"):
+                c["fann_hint"] = SUB_FANN.get(c.get("sub_section", ""), fann)
+                cards[c["slug"]] = c
+                found += 1
+        if found:
+            cache["listed_at"] = time.time()
     print(f"  rekhta: {found} cards listed this run; {len(cards)} books known")
+    save_cache(cache)
+    _START[0] = time.time()
     todo = [s for s in cards if s not in cache["detail"]][:DETAIL_LIMIT]
+    done = 0
     for slug in todo:
+        if _over():
+            print("    rekhta: time budget reached while reading book pages")
+            break
         html = _req(cards[slug]["page"].split("?")[0] + "?lang=ur")
         if html:
             cache["detail"][slug] = parse_detail(html)
-    print(f"  rekhta: read {len(todo)} book pages; {len(cache['detail'])} known")
-    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
-    with open(CACHE, "w", encoding="utf-8") as f:
-        json.dump(cache, f, ensure_ascii=False)
+        done += 1
+    print(f"  rekhta: read {done} book pages; {len(cache['detail'])} known")
+    save_cache(cache)
     out = []
     for slug, c in cards.items():
         d = cache["detail"].get(slug, {})
