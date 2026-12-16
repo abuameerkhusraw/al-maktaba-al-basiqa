@@ -30,3 +30,9 @@ Scribd documents added by hand, one a row: the document address (`https://www.sc
 title, author, language (`ur` or `ar`), fann and maslak (both optional). Scribd's rules do not let a
 program search it or read its files, so its books come only from this list. Each opens in Scribd's own
 embedded reader on the book page, with a link to the Scribd page.
+
+## gdrive-folders.csv
+Public Google Drive folders of books (shared as "anyone with the link"): the folder id from its
+address, maslak (optional), lang (optional, otherwise from each title), darsiyat (1 for madrasa
+syllabus books) and a note. Every PDF in the folder and its sub-folders is listed; it opens in Drive's
+own viewer. A sub-folder's name («نحو», «فقه», «تفسير» ...) gives the fann when the title names none.

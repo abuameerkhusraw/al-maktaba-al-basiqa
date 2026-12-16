@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
 from sections import is_darsi, is_manuscript, is_taaruf
-from sources import alahazratnet, alahazratnetwork, alarifeen, archive_items, blogger, dawateislami, kitabosunnat, rekhta, scribd
+from sources import alahazratnet, alahazratnetwork, alarifeen, archive_items, blogger, dawateislami, gdrive, kitabosunnat, rekhta, scribd
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -309,6 +309,8 @@ def main():
         ("rekhta", rekhta, "ریختہ (rekhta.org)", ""),
         # Scribd documents listed by hand in data/scribd.csv (Scribd allows no automatic reading)
         ("scribd", scribd, "Scribd", ""),
+        # public Google Drive folders of books, listed in data/gdrive-folders.csv
+        ("gdrive", gdrive, "Google Drive (درسی کتب)", ""),
     ]
     site_books = []
     for key, mod, site_label, site_maslak in SITES:
