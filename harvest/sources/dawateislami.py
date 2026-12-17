@@ -15,7 +15,7 @@ PDF = re.compile(r"https://data2\.dawateislami\.net/Data/Books/Download/+[^\"' ]
 def book_urls(lang):
     urls = []
     for m in MAPS[lang]:
-        for u in sitemap_locs(get(SITE + m)):
+        for u in sitemap_locs(get(SITE + m, tries=6, timeout=120)):  # the English sitemap is slow to answer
             path = u.split("://", 1)[-1].split("/", 1)[-1].strip("/")
             if path.count("/") == 2 and path.startswith("bookslibrary/"):  # book pages, not chapter pages
                 urls.append(u)

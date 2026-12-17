@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(__file__))
 import telegram
 from sections import is_darsi, is_manuscript, is_taaruf
-from sources import alahazratnet, alahazratnetwork, alarifeen, archive_items, blogger, dawateislami, gdrive, kitabosunnat, rekhta, scribd
+from sources import alahazratnet, alahazratnetwork, alarifeen, archive_accounts, archive_items, blogger, dawateislami, gdrive, kitabosunnat, rekhta, scribd
 from classify import _VOL, FANN_LABELS, century_of, clean_title, detect_fann, is_generic, norm, volume_of, work_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -343,6 +343,12 @@ def main():
         except Exception as e:  # one broken site must not stop the weekly build
             print(f"  {key} failed: {e}")
     meta["sources"] = {"archive": "archive.org", "telegram": "Telegram", **{k: lbl for k, _, lbl, _ in SITES}}
+    # every upload of chosen archive.org accounts (data/archive-accounts.csv) joins the archive.org list
+    try:
+        account_items = archive_accounts.harvest() if os.environ.get("SKIP_SITES") != "1" else {}
+    except Exception as e:
+        print("  archive accounts failed:", e)
+        account_items = {}
     for lang, label, query, limit in QUERIES:
         print("Harvesting", label)
         darsi_ids, manuscript_ids = set(), set()
@@ -352,6 +358,10 @@ def main():
             raw += scrape(f"({query}) AND addeddate:[{since} TO 2100-01-01]", MAX_RECENT, "addeddate desc")
         except RuntimeError as e:  # the top list alone still builds the site
             print("  recent uploads failed:", e)
+        account_maslak = {}
+        for f, acct_maslak in account_items.get(lang, []):
+            raw.append(f)
+            account_maslak[f["identifier"]] = acct_maslak
         records, seen = [], set()
         unmatched_creators = Counter()
         unmatched_samples = defaultdict(list)
@@ -380,6 +390,8 @@ def main():
                 unmatched_creators[creator] += 1
                 if len(unmatched_samples[creator]) < 3:
                     unmatched_samples[creator].append([ident, title[:180]])
+            if not maslak and account_maslak.get(ident):
+                maslak = account_maslak[ident]  # the account's own maslak, when no author was matched
             display_source = clean_title(title)
             # Roman titles stay as written: letter-by-letter conversion produced wrong names
             display = display_source
