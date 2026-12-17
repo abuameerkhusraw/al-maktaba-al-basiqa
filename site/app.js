@@ -738,7 +738,8 @@
     if (!b) return;
     const sel = $(b.dataset.sel);
     const v = sel.value === b.dataset.v ? "" : b.dataset.v;
-    if (![...sel.options].some(o => o.value === v)) sel.add(new Option(v, v));
+    // keep the shown name on the option, so the filter chip reads e.g. «دار اہل السنہ» and not its key
+    if (![...sel.options].some(o => o.value === v)) sel.add(new Option(b.querySelector("span")?.textContent || v, v));
     sel.value = v;
     state.listScroll = 0;
     drawer(false);
