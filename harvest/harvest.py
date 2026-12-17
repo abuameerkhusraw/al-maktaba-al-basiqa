@@ -41,7 +41,11 @@ ISLAMIC_SUBJECTS = ("islam OR islamic OR muslim OR quran OR koran OR hadith OR h
 ISLAMIC_WORDS = ("تفسیر OR تفسير OR حدیث OR حديث OR فقہ OR فقه OR فتاوی OR فتاوى OR قرآن OR القرآن OR سیرت OR سيرة OR "
                  "عقائد OR العقيدة OR تصوف OR نماز OR صلاة OR مسائل OR شرح OR رضویہ OR حنفی OR الحنفي")
 
-# (language key, label, query, max records)
+HINDI_WORDS = ("इस्लाम OR इस्लामी OR क़ुरआन OR कुरआन OR कुरान OR हदीस OR नमाज OR नमाज़ OR मुस्लिम OR "
+               "फ़िक़्ह OR तफ़सीर OR तफसीर OR सीरत OR फतावा OR फ़तावा")
+
+# (language key, label, query, max records); every language here gets its own tab on the site
+
 QUERIES = [
     ("ur", "اردو",
      f"mediatype:texts AND language:(urd OR urdu OR Urdu) AND (subject:({ISLAMIC_SUBJECTS}) OR title:({ISLAMIC_WORDS}) OR subject:({ISLAMIC_WORDS}))",
@@ -49,8 +53,23 @@ QUERIES = [
     ("ar", "عربی",
      f"mediatype:texts AND language:(ara OR arabic OR Arabic) AND (subject:({ISLAMIC_SUBJECTS}) OR title:({ISLAMIC_WORDS}) OR subject:({ISLAMIC_WORDS}))",
      int(os.environ.get("MAX_AR", "30000"))),
+    # English: books archive.org tags with an Islamic subject (titles alone would bring in too much else)
+    ("en", "English",
+     f"mediatype:texts AND language:(eng OR english OR English) AND subject:({ISLAMIC_SUBJECTS})",
+     int(os.environ.get("MAX_EN", "15000"))),
+    ("hi", "हिन्दी",
+     f"mediatype:texts AND language:(hin OR hindi OR Hindi) AND (subject:({ISLAMIC_SUBJECTS}) OR title:({HINDI_WORDS}) OR subject:({HINDI_WORDS}))",
+     int(os.environ.get("MAX_HI", "10000"))),
 ]
 FIELDS = "identifier,title,creator,date,subject,downloads,language"
+# English and Hindi uploads tagged "islam" include attacks on Islam, Hindu scriptures and other religions'
+# books; they are left out of those two lists
+OFF_TOPIC = re.compile(
+    r"\b(sex|sexual|ali sina|rangeela|rangila|hindutva|savarkar|veda|vedas|rigveda|atharvaveda|yajurveda|samaveda|"
+    r"manusmriti|manu smriti|arya ?samaj|aryamantavya|bible|jesus|christ|christian|christianity|catholic|vatican|gospel|"
+    r"apostate|ex-?muslim|islamophobia|jihad watch|answering islam|faith freedom)\b"
+    r"|रंगीला|नँगी|नंगी|बलात्कार|हिंदुत्व|हिन्दुत्व|ऋग्वेद|अथर्ववेद|यजुर्वेद|सामवेद|वेदों|आर्य समाज|मनुस्मृति|सेक्स", re.I)
+URDU_ONLY_LETTERS = re.compile(r"[ٹڈڑںےۓھگچپژکیۃ]")  # Urdu / Persian letters, not used in Arabic
 # new uploads have few downloads, so they are fetched separately and kept even outside the top list
 RECENT_DAYS = int(os.environ.get("RECENT_DAYS", "120"))
 MAX_RECENT = int(os.environ.get("MAX_RECENT", "8000"))
@@ -347,10 +366,16 @@ def main():
             creator = first(it.get("creator")).strip()
             subjects = it.get("subject") or []
             subjects = subjects if isinstance(subjects, list) else [subjects]
+            if lang in ("en", "hi") and OFF_TOPIC.search(" ".join([title, creator, ident, *map(str, subjects)])):
+                continue
+            if lang == "en" and URDU_ONLY_LETTERS.search(title):  # an Urdu book tagged English: it is in the Urdu list
+                continue
             fann = detect_fann(title, " ".join(map(str, subjects)))
             if is_manuscript(" ".join(map(str, subjects))):
                 manuscript_ids.add(ident)
             a, author_name, maslak = attribute(creator, title, fann, authors, uploaders)
+            if lang in ("en", "hi") and creator and not is_uploader(creator, uploaders):
+                author_name = creator  # English / Hindi lists show the author as their readers write the name
             if a is None and creator and author_name:
                 unmatched_creators[creator] += 1
                 if len(unmatched_samples[creator]) < 3:
@@ -416,6 +441,8 @@ def main():
             if site_fann == "other" and b.get("fann_hint"):
                 site_fann = b["fann_hint"]
             a, site_author, site_maslak = attribute(b["author"], title + " " + b["alt_title"], site_fann, authors, uploaders)
+            if lang in ("en", "hi") and b["author"] and not is_uploader(b["author"], uploaders):
+                site_author = b["author"]
             if a is not None and b.get("classical_unknown") and site_maslak in ("ahlesunnat", "mutaqaddimin"):
                 # an Ahl-e-Sunnat or classical author's book on another group's site is usually that group's
                 # translation or edition; with no translator named its maslak stays unidentified

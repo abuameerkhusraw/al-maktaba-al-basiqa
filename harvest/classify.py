@@ -5,7 +5,7 @@ import unicodedata
 # Order matters: the first matching fann wins. Keywords are matched against
 # the normalised title + subjects (Urdu, Arabic, English).
 FANN_RULES = [
-    ("fatawa",     "فتاویٰ",       ["فتاوی", "فتاوى", "فتوی", "فتوى", "fatawa", "fatwa", "fatawi", "fatawah", "کفایت المفتی", "kifayat ul mufti"]),
+    ("fatawa",     "فتاویٰ",       ["فتاوی", "فتاوى", "فتوی", "فتوى", "fatawa", "fatwa", "fatawi", "fatawah", "کفایت المفتی", "kifayat ul mufti", "फतावा", "फतवा", "फ़तावा"]),
     ("sharh_hadith","شروحِ حدیث",  ["شرح صحیح", "شرح صحيح", "شرح سنن", "شرح ریاض", "شرح رياض", "شرح الاربعین", "شرح الأربعين", "شرح مشکوة", "شرح مشکوۃ", "شرح مشکاۃ",
                                     "شرح جامع ترمذی", "شرح ترمذی", "شرح الترمذی", "شرح نسائی", "شرح ابو داود", "شرح ابی داود", "شرح مسلم", "شرح بخاری", "شرح البخاری",
                                     "شرح مسند", "شرح موطا", "شرح شمائل", "شرح النووی", "انوار المصابیح", "مرآۃ المناجیح", "مرآة المناجيح", "مراۃ المناجیح",
@@ -16,40 +16,40 @@ FANN_RULES = [
                                     "sharah nasai", "sharah ibn", "sharah shamail", "sharah musnad", "mirqat ul mafatih", "mirqat al mafatih",
                                     "tafheem ul bukhari", "tafheem bukhari", "nuzhat ul qari", "nuzha tul qari", "nemat ul bari", "anwar ul masabih", "khair us saliheen"]),
     ("tafsir",     "تفسیر",        ["تفسیر", "تفسير", "tafsir", "tafseer", "tafheem", "تفہیم القرآن", "خزائن العرفان", "نور العرفان", "ضیاء القرآن", "معارف القرآن", "صراط الجنان",
-                                    "maariful quran", "zia ul quran", "sirat ul jinan", "روح البیان", "ruh ul bayan", "تبیان القرآن", "tibyan ul quran"]),
+                                    "maariful quran", "zia ul quran", "sirat ul jinan", "روح البیان", "ruh ul bayan", "تبیان القرآن", "tibyan ul quran", "तफसीर", "तफ़सीर"]),
     ("usul_hadith","اصولِ حدیث",   ["مصطلح", "اصول حدیث", "اصول الحدیث", "علوم الحديث", "اسماء الرجال", "جرح", "rijal", "usool e hadees", "usul al-hadith", "نخبۃ الفکر", "نزہۃ النظر"]),
     ("hadith",     "حدیث",         ["حدیث", "حديث", "احادیث", "أحاديث", "صحیح", "صحيح", "سنن", "مسند", "مشکوة", "مشکوۃ", "مشكاة", "موطا", "ریاض الصالحین", "رياض الصالحين",
                                     "اربعین", "حصن الحصين", "حصن الحصین", "معانی الآثار", "معانی الاثار", "طحاوی شریف", "بلوغ المرام", "مجمع الزوائد", "hadith", "hadees",
                                     "ahadees", "ahadith", "sunan", "musnad", "mishkat", "riyad", "riyaz us", "riaz us", "riyadh us", "hisn al hasin", "hisn ul hasin",
-                                    "hisnul hasin", "bukhari", "sahih muslim", "muwatta", "arbaeen", "forty hadith", "bulugh ul maram", "tahawi sharif", "maani al athar"]),
+                                    "hisnul hasin", "bukhari", "sahih muslim", "muwatta", "arbaeen", "forty hadith", "bulugh ul maram", "tahawi sharif", "maani al athar", "हदीस", "अहादीस", "बुखारी", "सहीह"]),
     ("usul_fiqh",  "اصولِ فقہ",    ["اصول فقہ", "اصول الفقه", "أصول الفقه", "usul al-fiqh", "usool e fiqh", "نور الانوار", "اصول الشاشی", "اصول شاشی", "usool e shashi",
                                     "usul ash shashi", "حسامی", "توضیح و تلویح", "التوضیح والتلویح"]),
     ("tasawwuf",   "تصوف",         ["تصوف", "تصوّف", "سلوک", "سلوك", "اولیاء", "أولياء", "ملفوظات", "مکتوبات", "مكتوبات", "کشف المحجوب", "كشف المحجوب", "احیاء علوم", "إحياء علوم",
                                     "مثنوی", "مثنوي", "مکاشفۃ القلوب", "کیمیائے سعادت", "کیمیاے سعادت", "کیمیائے سعادت", "فتوح الغیب", "غنیۃ الطالبین", "عوارف المعارف",
                                     "فوائد الفؤاد", "تنبیہ الغافلین", "اصلاح نفس", "تزکیہ", "اخلاق", "رقائق", "sufi", "tasawwuf", "kashf al mahjoob", "kashf ul mahjoob",
                                     "kashful mahjoob", "ihya", "masnavi", "mathnawi", "maktubat", "malfuzat", "malfoozat", "auliya", "awliya", "mukashafa", "kimiya", "keemiya", "kimiya e saadat", "mukashifat", "mukashfa",
-                                    "futooh ul ghaib", "futooh al ghaib", "futuh al ghaib", "ghunyat", "tanbeeh ul ghafileen", "tazkiya", "akhlaq", "islah"]),
+                                    "futooh ul ghaib", "futooh al ghaib", "futuh al ghaib", "ghunyat", "tanbeeh ul ghafileen", "tazkiya", "akhlaq", "islah", "तसव्वुफ", "तसव्वुफ़", "औलिया", "सूफी", "सूफ़ी", "अखलाक", "अख़लाक़"]),
     ("fiqh",       "فقہ",          ["فقہ", "فقه", "مسائل", "احکام", "أحكام", "نماز", "صلاة", "زکوة", "زکوۃ", "زكاة", "طلاق", "نکاح", "نكاح", "میراث", "فرائض", "بہار شریعت",
                                     "بہشتی زیور", "جنتی زیور", "الہدایہ", "هداية", "ہدایہ", "قدوری", "قدوري", "کنز الدقائق", "رد المحتار", "نور الایضاح", "رسم المفتی",
                                     "رمضان", "روزہ", "روزے", "عمرہ", "=حج", "قربانی", "غسل", "کفن", "تکفین", "جنازہ", "=میت", "ghusl", "kafan", "janaza", "hidaya", "hedaya", "quduri", "fiqh", "namaz", "salah", "zakat", "talaq", "nikah",
                                     "masail", "bahar e shariat", "bahare shariat", "bahishti zewar", "behishti zewar", "jannati zewar", "hanafi", "noor ul aizah",
-                                    "noor ul idah", "rasm ul mufti", "rasmil mufti", "ramazan", "ramadan", "roza", "hajj", "umrah", "qurbani"]),
+                                    "noor ul idah", "rasm ul mufti", "rasmil mufti", "ramazan", "ramadan", "roza", "hajj", "umrah", "qurbani", "फिकह", "फिक्ह", "फ़िक़्ह", "नमाज", "मसाइल", "अहकाम", "जकात", "ज़कात", "रोजा", "रोज़ा", "रमजान", "रमज़ान", "निकाह", "तलाक", "उमरा", "कुरबानी", "कुर्बानी", "गुस्ल", "जनाजा", "जनाज़ा", "इस्लामी अहकाम"]),
     ("aqaid",      "عقائد",        ["عقائد", "عقیدہ", "عقيدة", "العقائد", "توحید", "توحيد", "الإيمان", "تقویۃ الایمان", "علم الكلام", "بدعت", "شرک", "جاء الحق", "ختم نبوت",
                                     "ختم نبوۃ", "دجال", "قیامت", "aqeedah", "aqida", "aqaid", "aqeeda", "creed", "tauheed", "tawheed", "shirk", "bidat", "jaa al haq",
-                                    "taqwiyat", "khatm e nabuwat", "khatme nabuwat", "dajjal", "qayamat", "qiyamat"]),
+                                    "taqwiyat", "khatm e nabuwat", "khatme nabuwat", "dajjal", "qayamat", "qiyamat", "अकाइद", "अकीदा", "अक़ीदा", "तौहीद", "शिर्क", "बिदअत", "दज्जाल", "कियामत", "क़ियामत"]),
     ("azkar",      "دعا و اذکار",  ["دعا", "دعائیں", "ادعیہ", "اذکار", "الاذکار", "الأذكار", "وظائف", "وظیفہ", "اوراد", "درود", "دلائل الخیرات", "مناجات", "حزب البحر",
-                                    "dua", "duain", "duas", "duaen", "azkar", "adhkar", "azkaar", "wazaif", "wazifa", "darood", "durood", "dalail ul khairat", "munajat"]),
+                                    "dua", "duain", "duas", "duaen", "azkar", "adhkar", "azkaar", "wazaif", "wazifa", "darood", "durood", "dalail ul khairat", "munajat", "दुआ", "दुआएं", "दुआएँ", "वजाइफ", "वज़ाइफ़", "वजीफा", "दुरूद", "अज़कार", "अजकार"]),
     ("naat",       "نعت و شاعری",  ["نعت", "نعتیہ", "نعتیں", "منقبت", "قصیدہ", "قصیدة", "قصائد", "بردہ", "بردة", "حدائق بخشش", "حدائق بخشش", "کلام رضا", "دیوان", "ديوان",
                                     "کلیات", "كليات", "=شعر", "=اشعار", "شاعری", "=غزل", "=غزلیات", "=نظم", "=نظمیں", "مرثیہ", "مراثی", "نوحے", "نوحہ", "naat", "naats", "nat sharif",
                                     "manqabat", "qasida", "qaseeda", "qaseedah", "qasidah", "burda", "burdah", "hadaiq", "kalam e raza", "diwan", "divan", "kulliyat",
-                                    "poetry", "poems", "shayari", "shairi", "=ghazal", "=ghazals", "=ghazliyat", "marsiya", "noha"]),
+                                    "poetry", "poems", "shayari", "shairi", "=ghazal", "=ghazals", "=ghazliyat", "marsiya", "noha", "=नात", "नातिया", "मनकबत", "कसीदा", "क़सीदा"]),
     ("seerah",     "سیرت",         ["سیرت", "سيرة", "السيرة", "میلاد", "مولد", "شمائل", "مدارج النبوۃ", "مدارج النبوت", "الرحیق المختوم", "الرحيق المختوم", "الشفا", "seerat",
-                                    "seerah", "sirah", "milad", "mawlid", "shamail", "raheeq", "madarij", "madaraj"]),
+                                    "seerah", "sirah", "milad", "mawlid", "shamail", "raheeq", "madarij", "madaraj", "मीलाद"]),
     ("quran",      "علوم القرآن",  ["علوم القرآن", "قرآن", "قران", "القرآن", "تجوید", "تجويد", "قراءات", "پارہ", "الفوز الکبیر", "quran", "koran", "tajweed", "tajwid",
-                                    "para ", "fauz ul kabeer", "fouz ul kabeer", "alfouz ul kabeer"]),
+                                    "para ", "fauz ul kabeer", "fouz ul kabeer", "alfouz ul kabeer", "कुरआन", "क़ुरआन", "कुरान", "क़ुरान", "तजवीद", "=पारा"]),
     ("tarajim",    "تراجم و سوانح", ["تذکرہ", "تذكرة", "طبقات", "تراجم", "سوانح", "حالات زندگی", "اخبار الاخیار", "صحابہ", "صحابة", "خلفائے", "خلفاء",
-                                    "biography", "tazkira", "tazkirah", "sawaneh", "sawanih", "tabaqat", "tabqat", "akhbar ul akhyar", "sahaba", "khulafa"]),
-    ("tareekh",    "تاریخ",        ["تاریخ", "تاريخ", "یزید", "کربلا", "شہادت نامہ", "history", "tareekh", "tarikh", "yazeed", "yazid", "karbala"]),
+                                    "biography", "tazkira", "tazkirah", "sawaneh", "sawanih", "tabaqat", "tabqat", "akhbar ul akhyar", "sahaba", "khulafa", "तज़किरा", "तजकिरा", "सवानेह", "जीवनी", "सहाबा", "सहाबी"]),
+    ("tareekh",    "تاریخ",        ["تاریخ", "تاريخ", "یزید", "کربلا", "شہادت نامہ", "history", "tareekh", "tarikh", "yazeed", "yazid", "karbala", "इतिहास", "तारीख", "करबला", "कर्बला"]),
     ("lugha",      "لغت و ادب",    ["=لغت", "=لغة", "=اللغة", "لغات", "lughat", "قاموس", "معجم", "ادب", "أدب", "گلستان", "گلستاں", "بوستان", "بوستاں", "کریما", "فارسی", "انشاء", "الانشاء", "تسہیل المصادر", "tasheel ul masadir", "tasheelul masaadir",
                                     "منثورات", "مقامات حریری", "مقامات حریریہ", "maqamat e hariri", "maqamat al hariri", "القراءۃ الراشدۃ", "القراءہ الراشدہ", "العربیۃ", "العربیہ", "العربيہ", "dictionary", "gulistan", "bostan",
                                     "boostan", "karima", "kareema", "farsi", "persian", "insha", "adab"]),
@@ -88,7 +88,9 @@ def norm(s: str) -> str:
     s = (s.replace("ي", "ی").replace("ى", "ی").replace("ك", "ک").replace("ة", "ہ")
           .replace("ه", "ہ").replace("ھ", "ہ").replace("ۀ", "ہ").replace("ۃ", "ہ").replace("أ", "ا")
           .replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا").replace("ؤ", "و"))
-    s = re.sub(r"[^\w\s]", " ", s)
+    s = s.replace("\u093c", "")  # Devanagari nukta: "नमाज़" and "नमाज" are the same word
+    # Devanagari vowel signs are not \w, so keep that block whole (otherwise Hindi words fall apart)
+    s = re.sub(r"[^\w\s\u0900-\u0963\u0966-\u097f]", " ", s)
     return re.sub(r"\s+", " ", s).strip()
 
 

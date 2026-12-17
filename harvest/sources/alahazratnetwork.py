@@ -1,4 +1,5 @@
-"""Alahazrat Network (alahazratnetwork.org): books of Imam Ahmad Raza Khan and others, kept as
+"""Alahazrat Network (alahazratnetwork.org): books of Imam Ahmad Raza Khan and others (Urdu, Arabic,
+English and Hindi), kept as
 WP Download Manager pages listed in wpdmpro-sitemap.xml. Each page gives the title (h1), cover
 (og:image), categories and a download link (?wpdmdl=<id>)."""
 import html
@@ -9,6 +10,21 @@ from .common import get, pmap, sitemap_locs
 SITE = "https://www.alahazratnetwork.org"
 URDU = re.compile(r"[ٹڈڑںےۓہھگچپژ]")
 ARABIC = re.compile(r"[؀-ۿ]")
+DEVANAGARI = re.compile(r"[\u0900-\u097f]")
+# English titles: plain English words, and none of the Dutch, Punjabi or Persian books the site also keeps
+_EN_WORDS = re.compile(r"\b(the|of|and|to|in|on|for|a|an|english|translation|introduction|biography|critique|life|islam|prophet)\b", re.I)
+_NOT_EN = re.compile(r"\b(van|de|het|voor|een|en|dutch|punjabi|persian|sindhi|urdu)\b", re.I)
+
+
+def language_of(title):
+    """ur / ar by script, hi for Devanagari, en for an English title, None for any other language."""
+    if ARABIC.search(title):
+        return "ur" if URDU.search(title) else "ar"
+    if DEVANAGARI.search(title):
+        return "hi"
+    if _EN_WORDS.search(title) and not _NOT_EN.search(title):
+        return "en"
+    return None
 
 
 def _meta(page, prop):
@@ -22,11 +38,15 @@ def book(url):
         return None
     m = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
     title = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else ""
-    if not title or not ARABIC.search(title):  # English books are left out
+    script_lang = language_of(title)
+    if not title or script_lang is None:  # Dutch, Roman Urdu etc. are left out
         return None
     cats = [html.unescape(c).strip() for c in re.findall(r'href="[^"]*/download-category/[^"]*"[^>]*>([^<]+)<', page)]
     dl = re.search(r'\?wpdmdl=(\d+)', page)
-    lang = "ur" if URDU.search(title) or any("Urdu" in c for c in cats) and not any("Arabic" in c for c in cats) else "ar"
+    if script_lang in ("en", "hi"):
+        lang = script_lang
+    else:
+        lang = "ur" if URDU.search(title) or any("Urdu" in c for c in cats) and not any("Arabic" in c for c in cats) else "ar"
     by_alahazrat = any("Alahazrat" in c or "Fatawa Razaviyyah" in c for c in cats)
     return {
         "id": "alahazratnetwork:" + (dl.group(1) if dl else url.rstrip("/").rsplit("/", 1)[-1][:60]),

@@ -1,11 +1,14 @@
-"""Dawat-e-Islami's book library (Maktaba-tul-Madina, Al-Madina-tul-Ilmiyah): every Urdu and
-Arabic book page is listed in the site's sitemaps; each page carries Book JSON-LD and the PDF link."""
+"""Dawat-e-Islami's book library (Maktaba-tul-Madina, Al-Madina-tul-Ilmiyah): every Urdu, Arabic,
+English and Hindi book page is listed in the site's sitemaps; each page carries Book JSON-LD and the PDF link."""
 import re
 
 from .common import get, json_ld, pmap, sitemap_locs
 
 SITE = "https://www.dawateislami.net"
-MAPS = {"ur": ["/sitemap-books-urdu1.xml", "/sitemap-books-urdu2.xml"], "ar": ["/sitemap-books-العربية1.xml"]}
+MAPS = {"ur": ["/sitemap-books-urdu1.xml", "/sitemap-books-urdu2.xml"], "ar": ["/sitemap-books-العربية1.xml"],
+        "en": ["/sitemap-books-english1.xml"], "hi": ["/sitemap-books-hindi1.xml"]}
+# books whose own page-by-page reader exists (its first page is listed in the sitemap)
+_PAGED = set()
 PDF = re.compile(r"https://data2\.dawateislami\.net/Data/Books/Download/+[^\"' ]+?\.pdf")
 
 
@@ -16,6 +19,8 @@ def book_urls(lang):
             path = u.split("://", 1)[-1].split("/", 1)[-1].strip("/")
             if path.count("/") == 2 and path.startswith("bookslibrary/"):  # book pages, not chapter pages
                 urls.append(u)
+            elif path.endswith("/page-1"):
+                _PAGED.add(u.rsplit("/", 1)[0].rstrip("/"))
     return list(dict.fromkeys(urls))
 
 
@@ -43,7 +48,7 @@ def book(url_lang):
         "cover": ld.get("image") or "",
         "page": url,
         # the site's own page-by-page reader opens inside our page (its PDFs download instead)
-        "reader": url.rstrip("/") + "/page-1" if lang == "ur" else url,
+        "reader": url.rstrip("/") + "/page-1" if lang == "ur" or url.rstrip("/") in _PAGED else url,
         "pdf": pdf.group(0) if pdf else "",
         "lang": lang,
         "year": (re.search(r"(\d{4})", ld.get("datePublished") or "") or [None, ""])[1] if ld.get("datePublished") else "",

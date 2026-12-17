@@ -8,7 +8,7 @@
   const T = {
     ur: { dir: "rtl", openTg: "ٹیلی گرام پر کھولیں", source: "ماخذ", views: "دیکھا گیا", diedShort: d => `وفات ${d}ھ`, all2: "سب", report: "غلطی کی اطلاع", share: "WhatsApp پر بھیجیں", vol: n => `جلد ${n}`, death: d => `وفات: ${d}ھ`, authorBooks: n => `اس مصنف کی ${n} کتب`,
       warn: m => `تنبیہ: یہ کتاب ${m} کی ہے۔ یہ اہلِ علم کے کام کی ہے؛ عوامِ اہلسنت از خود اس کا مطالعہ نہ کریں۔`, reportBody: "درست معلومات یہاں لکھیں (نام / مصنف / فن / مسلک):",
-      intro: (ur, ar, all) => `یہاں اردو کی ${ur} اور عربی کی ${ar}، کل ${all} اسلامی کتب موجود ہیں۔ فن، مسلک یا صدی منتخب کر کے تلاش کریں، اور کتاب اس کی اصل ویب سائٹ سے پڑھیں یا ڈاؤن لوڈ کریں۔`,
+      intro: (parts, all) => `یہاں ${andList(parts.map(([k, n]) => `${({ ur: "اردو", ar: "عربی", en: "انگریزی", hi: "ہندی" })[k] || k} کی ${n}`), " اور ")}، کل ${all} اسلامی کتب موجود ہیں۔ فن، مسلک یا صدی منتخب کر کے تلاش کریں، اور کتاب اس کی اصل ویب سائٹ سے پڑھیں یا ڈاؤن لوڈ کریں۔`,
       featured: "مشہور کتب", navHome: "شروع", navSearch: "تلاش", navSaved: "میری فہرست", navComments: "تبصرے", themeDark: "رات کا انداز (ڈارک موڈ)", themeLight: "دن کا انداز", byFann: "فنون", filtersBtn: "فلٹر", roman: "رومن اردو", openingReader: "کتاب کھل رہی ہے…",
       year: "سال", downloads: "ڈاؤن لوڈز", details: "تفصیل", contact: "تبصرے اور تجاویز", clear: "سب صاف کریں",
       copyright: "کتب کے جملہ حقوق ان کے ناشرین اور مصنفین کے پاس ہیں۔ اگر کوئی کتاب یہاں نہیں ہونی چاہیے تو اطلاع دیں، فہرست سے ہٹا دی جائے گی۔",
@@ -19,13 +19,13 @@
       back: "← فہرست پر واپس", read: "پڑھیں", download: "ڈاؤن لوڈ (PDF / Word)", orig: "اصل صفحہ",
       filesLoading: "فائلیں تلاش ہو رہی ہیں…", noFiles: "اس نسخے میں PDF یا Word فائل نہیں ملی؛", filesErr: "فائلوں کی فہرست نہیں مل سکی؛",
       seeOrig: "اصل صفحہ دیکھیں۔", copies: n => `${n} نسخے / جلدیں`, prev: "پچھلا", next: "اگلا", page: (a, b) => `صفحہ ${a} از ${b}`,
-      cent: c => `${c}ویں صدی`, updated: d => `فہرست ${d} کو تازہ کی گئی`, tabs: { ur: "اردو کتب", ar: "عربی کتب" },
+      cent: c => `${c}ویں صدی`, updated: d => `فہرست ${d} کو تازہ کی گئی`, tabs: { ur: "اردو کتب", ar: "عربی کتب", en: "انگریزی کتب", hi: "ہندی کتب" }, tabsShort: { ur: "اردو", ar: "عربی", en: "انگریزی", hi: "ہندی" },
       footer: "یہ کتب خانہ کتابیں اپنے پاس نہیں رکھتا؛ ہر کتاب اپنی اصل ویب سائٹ (مثلاً archive.org) سے پڑھی اور ڈاؤن لوڈ کی جاتی ہے۔ فہرست ہر روز خود بخود تازہ ہوتی ہے۔",
       fannL: { fatawa: "فتاویٰ", tafsir: "تفسیر", quran: "علوم القرآن", sharh_hadith: "شروحِ حدیث", usul_hadith: "اصولِ حدیث", hadith: "حدیث", usul_fiqh: "اصولِ فقہ", fiqh: "فقہ", aqaid: "عقائد", tasawwuf: "تصوف", azkar: "دعا و اذکار", seerah: "سیرت", naat: "نعت و شاعری", tareekh: "تاریخ", tarajim: "تراجم و سوانح", lugha: "لغت و ادب", nahw: "نحو و صرف", mantiq: "منطق و فلسفہ", other: "دیگر" },
       maslakL: { ahlesunnat: "اہلسنت و جماعت", deobandi: "دیوبندی", ahlehadith: "اہلحدیث / سلفی", shia: "شیعہ", qadiani: "قادیانی", ghair_muslim: "غیر مسلم", other: "دیگر بدمذہب", none: "غیر متعین" } },
     ar: { dir: "rtl", openTg: "افتح في تيليغرام", source: "المصدر", views: "المشاهدات", diedShort: d => `ت ${d}هـ`, all2: "الكل", report: "الإبلاغ عن خطأ", share: "أرسل عبر واتساب", vol: n => `المجلد ${n}`, death: d => `الوفاة: ${d}هـ`, authorBooks: n => `${n} كتاب لهذا المؤلف`,
       warn: m => `تنبيه: هذا الكتاب من كتب ${m}. وهو لأهل العلم؛ فلا يطالعه عامة أهل السنة من تلقاء أنفسهم.`, reportBody: "اكتب المعلومات الصحيحة هنا (العنوان / المؤلف / الفن / المذهب):",
-      intro: (ur, ar, all) => `تضم المكتبة ${all} كتابًا إسلاميًا: ${ur} بالأردية و${ar} بالعربية. ابحث حسب الفن أو المذهب أو القرن، واقرأ الكتاب أو حمِّله من موقعه الأصلي.`,
+      intro: (parts, all) => `تضم المكتبة ${all} كتابًا إسلاميًا: ${andList(parts.map(([k, n]) => `${n} ${({ ur: "بالأردية", ar: "بالعربية", en: "بالإنجليزية", hi: "بالهندية" })[k] || k}`), " و")}. ابحث حسب الفن أو المذهب أو القرن، واقرأ الكتاب أو حمِّله من موقعه الأصلي.`,
       featured: "كتب مشهورة", navHome: "الرئيسية", navSearch: "بحث", navSaved: "قائمتي", navComments: "ملاحظات", themeDark: "الوضع الليلي", themeLight: "الوضع النهاري", byFann: "الفنون", filtersBtn: "التصفية", roman: "أردو بحروف لاتينية", openingReader: "جارٍ فتح الكتاب…",
       year: "السنة", downloads: "التحميلات", details: "الوصف", contact: "التعليقات والاقتراحات", clear: "مسح الكل",
       copyright: "حقوق الكتب محفوظة لناشريها ومؤلفيها. إن كان ينبغي إزالة كتاب فأخبرونا ليُحذف من الفهرس.",
@@ -36,13 +36,13 @@
       back: "→ العودة إلى الفهرس", read: "اقرأ", download: "تحميل (PDF / Word)", orig: "الصفحة الأصلية",
       filesLoading: "جارٍ البحث عن الملفات…", noFiles: "لا يوجد ملف PDF أو Word في هذه النسخة؛", filesErr: "تعذر جلب قائمة الملفات؛",
       seeOrig: "انظر الصفحة الأصلية.", copies: n => `${n} نسخ / مجلدات`, prev: "السابق", next: "التالي", page: (a, b) => `صفحة ${a} من ${b}`,
-      cent: c => `القرن ${c}`, updated: d => `حُدِّث الفهرس في ${d}`, tabs: { ur: "كتب أردية", ar: "كتب عربية" },
+      cent: c => `القرن ${c}`, updated: d => `حُدِّث الفهرس في ${d}`, tabs: { ur: "كتب أردية", ar: "كتب عربية", en: "كتب إنجليزية", hi: "كتب هندية" }, tabsShort: { ur: "أردو", ar: "عربي", en: "إنجليزي", hi: "هندي" },
       footer: "لا تحفظ هذه المكتبة الكتب لديها؛ يُقرأ كل كتاب ويُحمَّل من موقعه الأصلي (مثل archive.org). يُحدَّث الفهرس تلقائيًا كل يوم.",
       fannL: { fatawa: "الفتاوى", tafsir: "التفسير", quran: "علوم القرآن", sharh_hadith: "شروح الحديث", usul_hadith: "مصطلح الحديث", hadith: "الحديث", usul_fiqh: "أصول الفقه", fiqh: "الفقه", aqaid: "العقيدة", tasawwuf: "التصوف", azkar: "الأدعية والأذكار", seerah: "السيرة", naat: "المدائح والشعر", tareekh: "التاريخ", tarajim: "التراجم والسير", lugha: "اللغة والأدب", nahw: "النحو والصرف", mantiq: "المنطق والفلسفة", other: "أخرى" },
       maslakL: { ahlesunnat: "أهل السنة والجماعة", deobandi: "الديوبندية", ahlehadith: "أهل الحديث / السلفية", shia: "الشيعة", qadiani: "القاديانية", ghair_muslim: "غير المسلمين", other: "فرق أخرى", none: "غير محدد" } },
     en: { dir: "ltr", openTg: "Open in Telegram", source: "Source", views: "views", diedShort: d => `d. ${d} AH`, all2: "All", report: "Report a mistake", share: "Send on WhatsApp", vol: n => `Vol. ${n}`, death: d => `Died ${d} AH`, authorBooks: n => `${n} books by this author`,
       warn: m => `Caution: this book is by ${m}. It is meant for scholars; ordinary Ahl-e-Sunnat readers should not study it on their own.`, reportBody: "Write the correct details here (title / author / subject / school of thought):",
-      intro: (ur, ar, all) => `${all} Islamic books: ${ur} in Urdu and ${ar} in Arabic. Browse by subject, school of thought or century, then read or download each book from its original website.`,
+      intro: (parts, all) => `${all} Islamic books: ${andList(parts.map(([k, n]) => `${n} in ${({ ur: "Urdu", ar: "Arabic", en: "English", hi: "Hindi" })[k] || k}`), " and ")}. Browse by subject, school of thought or century, then read or download each book from its original website.`,
       featured: "Famous books", navHome: "Home", navSearch: "Search", navSaved: "My list", navComments: "Feedback", themeDark: "Dark mode", themeLight: "Light mode", byFann: "Subjects", filtersBtn: "Filters", roman: "Roman Urdu", openingReader: "Opening the book…",
       year: "Year", downloads: "Downloads", details: "Description", contact: "Comments and suggestions", clear: "Clear all",
       copyright: "All rights to the books belong to their publishers and authors. If a book should not be listed, tell us and it will be removed from the catalogue.",
@@ -53,7 +53,7 @@
       back: "← Back to list", read: "Read", download: "Download (PDF / Word)", orig: "Original page",
       filesLoading: "Looking for files…", noFiles: "No PDF or Word file in this copy;", filesErr: "Could not get the file list;",
       seeOrig: "see the original page.", copies: n => `${n} copies / volumes`, prev: "Previous", next: "Next", page: (a, b) => `Page ${a} of ${b}`,
-      cent: c => `Century ${c}`, updated: d => `Catalogue updated on ${d}`, tabs: { ur: "Urdu books", ar: "Arabic books" },
+      cent: c => `Century ${c}`, updated: d => `Catalogue updated on ${d}`, tabs: { ur: "Urdu books", ar: "Arabic books", en: "English books", hi: "Hindi books" }, tabsShort: { ur: "Urdu", ar: "Arabic", en: "English", hi: "Hindi" },
       footer: "This library does not keep any books itself; every book is read and downloaded from its original website (such as archive.org). The catalogue updates itself every day.",
       fannL: { fatawa: "Fatawa", tafsir: "Tafsir", quran: "Quranic sciences", sharh_hadith: "Hadith commentaries", usul_hadith: "Hadith sciences", hadith: "Hadith", usul_fiqh: "Usul al-Fiqh", fiqh: "Fiqh", aqaid: "Aqeedah", tasawwuf: "Tasawwuf", azkar: "Duas & adhkar", seerah: "Seerah", naat: "Naat & poetry", tareekh: "History", tarajim: "Biographies", lugha: "Language & literature", nahw: "Grammar", mantiq: "Logic & philosophy", other: "Other" },
       maslakL: { ahlesunnat: "Ahl-e-Sunnat wa Jama'at", deobandi: "Deobandi", ahlehadith: "Ahl-e-Hadith / Salafi", shia: "Shia", qadiani: "Qadiani", ghair_muslim: "Non-Muslim", other: "Other sects", none: "Not identified" } },
@@ -80,6 +80,8 @@
     textSearch: q => `Search for “${q}” inside the text of books (archive.org)`, install: "Install as an app",
     sections: "Special sections", secL: { darsiyat: "Darsiyat (madrasa syllabus)", makhtutat: "Manuscripts", taaruf: "Books about books (bibliographies)" } });
   const t = () => T[state.ui];
+  // "a، b، c اور d": the last two joined by the language's "and"
+  const andList = (xs, and) => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(state.ui === "en" ? ", " : "، ") + and + xs[xs.length - 1];
 
   // optional dark mode: saved per device; without a saved choice it follows the phone or computer setting
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
@@ -111,10 +113,10 @@
   });
   const num = n => Number(n).toLocaleString(state.ui === "en" ? "en-US" : state.ui === "ar" ? "ar-EG" : "ur-PK");
 
-  const norm = s => String(s || "").toLowerCase()
+  const norm = s => String(s || "").normalize("NFKC").toLowerCase()
     .replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ‌‍]/g, "")
     .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[ةهھۀ]/g, "ہ").replace(/[أإآٱ]/g, "ا").replace(/ؤ/g, "و")
-    .replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+    .replace(/\u093c/g, "").replace(/[^\p{L}\p{N}\s\u0900-\u0963\u0966-\u097f]/gu, " ").replace(/\s+/g, " ").trim();
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const enc = encodeURIComponent;
 
@@ -128,6 +130,8 @@
   // famous books open as a search, so they keep working whichever uploads the weekly harvest finds
   const FEATURED = {
     ur: ["صحیح بخاری", "فتاوی رضویہ", "بہار شریعت", "کنز الایمان", "مرآۃ المناجیح", "حصن حصین", "کشف المحجوب", "احیاء العلوم", "ریاض الصالحین", "مدارج النبوۃ", "خزائن العرفان", "جاء الحق"],
+    en: ["Kanz ul Iman", "Sahih Bukhari", "Riyad us Saliheen", "Seerah", "Hadith", "Tafsir", "Namaz", "Dua", "Islamic Manners", "Faizan e Sunnat"],
+    hi: ["कुरआन", "नमाज़", "हदीस", "फ़ैज़ाने सुन्नत", "दुआ", "सीरत", "रमज़ान", "हज", "अक़ाइद", "इस्लाम"],
     ar: ["صحيح البخاري", "صحيح مسلم", "رد المحتار", "فتح الباري", "إحياء علوم الدين", "الهداية", "تفسير الجلالين", "رياض الصالحين", "الأذكار", "مشكاة المصابيح", "الشفا", "الموطأ"],
   };
   const isRoman = s => /^[\x00-\x7F\s]+$/.test(s || "") && /[a-z]/i.test(s || "");
@@ -197,7 +201,7 @@
   function renderTabs() {
     const L = t();
     $("#mTabs").innerHTML = Object.entries(state.meta.languages).map(([k, v]) =>
-      `<button role="tab" data-lang="${k}" aria-selected="${k === state.lang}">${esc(L.tabs[k] || v.label)}</button>`).join("");
+      `<button role="tab" data-lang="${k}" aria-selected="${k === state.lang}">${esc((L.tabsShort || {})[k] || L.tabs[k] || v.label)}</button>`).join("");
     $("#langTabs").innerHTML = Object.entries(state.meta.languages).map(([k, v]) =>
       `<button role="tab" data-lang="${k}" aria-selected="${k === state.lang}"><span>${esc(L.tabs[k] || v.label)}</span><span class="n">${num(v.group_count || v.count)}</span></button>`).join("");
   }
@@ -360,10 +364,11 @@
     const fanns = Object.keys(L.fannL).filter(k => counts[k] && k !== "other");
     const featured = FEATURED[state.lang] || [];
     const langCount = k => { const m = state.meta.languages[k] || {}; return m.group_count || m.count || (state.books[k] || []).length || 0; };
-    const urBooks = langCount("ur"), arBooks = langCount("ar");
+    const parts = Object.keys(state.meta.languages).map(k => [k, langCount(k)]).filter(([, n]) => n);
+    const total = parts.reduce((s, [, n]) => s + n, 0);
     home.hidden = false;
     home.innerHTML = `
-      <p class="intro">${esc(L.intro(num(urBooks), num(arBooks), num(urBooks + arBooks)))}</p>
+      <p class="intro">${esc(L.intro(parts.map(([k, n]) => [k, num(n)]), num(total)))}</p>
       ${secRow(L)}
       ${featured.length ? `<h2>${esc(L.featured)}</h2><div class="featured">${featured.map(f => `<button data-q="${esc(f)}">${esc(f)}</button>`).join("")}</div>` : ""}
 `;

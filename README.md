@@ -2,15 +2,16 @@
 
 A comprehensive free Islamic library — presented by Abu Ameer Khusraw.
 
-المکتبۃ الباسقۃ اردو اور عربی اسلامی کتابوں کا مفت آن لائن فہرست خانہ ہے۔ کتابیں فن، مسلک، زبان اور ہجری صدی کے لحاظ سے تلاش کریں، پھر انہیں ان کی اصل ویب سائٹ پر پڑھیں یا ڈاؤن لوڈ کریں۔ یہ منصوبہ کتابوں کی فائلیں اپنے پاس محفوظ نہیں کرتا۔
+المکتبۃ الباسقۃ اردو، عربی، انگریزی اور ہندی اسلامی کتابوں کا مفت آن لائن فہرست خانہ ہے۔ کتابیں فن، مسلک، زبان اور ہجری صدی کے لحاظ سے تلاش کریں، پھر انہیں ان کی اصل ویب سائٹ پر پڑھیں یا ڈاؤن لوڈ کریں۔ یہ منصوبہ کتابوں کی فائلیں اپنے پاس محفوظ نہیں کرتا۔
 
-A free catalogue of Urdu and Arabic Islamic books, browsable by subject (fann), school of thought (maslak), language and Hijri century. The library does not store any books itself: every book is read and downloaded from its original website. In the Urdu interface, Latin-script titles are shown in an approximate Urdu-script transliteration; the original title remains searchable and is shown in English/Arabic interfaces.
+A free catalogue of Urdu, Arabic, English and Hindi Islamic books, browsable by subject (fann), school of thought (maslak), language and Hijri century. The library does not store any books itself: every book is read and downloaded from its original website. In the Urdu interface, Latin-script titles are shown in an approximate Urdu-script transliteration; the original title remains searchable and is shown in English/Arabic interfaces.
 
 **Website:** https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/
 
 ## How it works
 
 - `harvest/harvest.py` runs automatically every day in GitHub Actions. It collects book links from archive.org (the most-read books plus everything uploaded in the last 120 days), the archive.org collections in `data/archive-items.csv`, and the book websites (Dawat-e-Islami, Alahazrat Network, alahazrat.net, Ataunnabi, Aswaja Books, Kitabosunnat, Al-Arifeen), and rebuilds the catalogue in `site/data/`. New books land in their subject and section automatically.
+- **Languages:** each language has its own tab (Urdu, Arabic, English, Hindi). English and Hindi books come from Dawat-e-Islami's English and Hindi libraries, Alahazrat Network's English and Hindi books, and archive.org uploads in those languages with an Islamic subject. Uploads that attack Islam or belong to other religions are left out of the English and Hindi lists (`OFF_TOPIC` in `harvest/harvest.py`). In those two lists the author is shown as the source writes the name.
 - **Darsiyat (درسیات):** madrasa syllabus books, with sub-sections by subject. A book is listed there when its source marks it (a Dars-e-Nizami collection with `darsiyat=1` in `data/archive-items.csv`, Kitabosunnat's "nisabi kutub" tag) or its title names Dars-e-Nizami or a syllabus text (`harvest/darsiyat.py`).
 - **Kitabosunnat** is an Ahl-e-Hadith library: its books take the author's school of thought from `data/authors.csv`; an unlisted author's book is labelled Ahl-e-Hadith from the site, and a classical or Ahl-e-Sunnat author's book there (usually that group's translation) is left unidentified.
 - `site/` is the website, hosted free on GitHub Pages.

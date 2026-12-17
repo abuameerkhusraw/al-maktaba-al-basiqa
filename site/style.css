@@ -10,6 +10,8 @@
   --f-ur:"Inter","Jameel Noori Nastaleeq","Jameel Noori Nastaleeq Kasheeda","Noto Nastaliq Urdu",serif;
   --f-ar:"Inter","AAA GoldenLotus","AAA Golden Lotus","AAA_GoldenLotus Stg1_Ver1","Amiri",serif;
   --f-en:"Inter",system-ui,sans-serif;
+  /* Hindi (Devanagari) titles: the device's own Devanagari font */
+  --f-hi:"Inter","Noto Sans Devanagari","Nirmala UI","Mangal","Kohinoor Devanagari",sans-serif;
   --side:290px;
 }
 [hidden]{display:none!important}
@@ -119,6 +121,10 @@ main{padding:6px 20px 10px}
 .c-ar .card h3,.c-ar .book h2,.c-ar .edition strong{font-family:var(--f-ar);font-size:18px;line-height:1.7}
 .c-ur .book h2{font-size:26px}.c-ar .book h2{font-size:28px}
 .c-ur .by{font-family:var(--f-ur)}.c-ar .by{font-family:var(--f-ar)}
+.c-en .card h3,.c-en .book h2,.c-en .edition strong{font-family:var(--f-en);font-size:15.5px;line-height:1.5}
+.c-hi .card h3,.c-hi .book h2,.c-hi .edition strong{font-family:var(--f-hi);font-size:16.5px;line-height:1.7}
+.c-en .book h2{font-size:24px}.c-hi .book h2{font-size:25px}
+.c-en .by{font-family:var(--f-en)}.c-hi .by{font-family:var(--f-hi)}
 
 .pager{display:flex;gap:8px;justify-content:center;align-items:center;margin:22px 0;flex-wrap:wrap}
 .pager button{font:inherit;font-size:14px;padding:2px 16px;border:1px solid var(--line);border-radius:999px;background:var(--paper);cursor:pointer;min-height:42px}
@@ -191,8 +197,10 @@ main{padding:6px 20px 10px}
   .m-brand .brand-mark{width:34px;height:34px}
   .m-brand .brand-mark svg{width:22px;height:22px}
   body.ui-en .m-brand{font-family:"Inter",sans-serif;font-size:16px}
-  .m-tabs{display:flex;flex:none;gap:2px;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
-  .m-tabs button{font:inherit;font-size:14px;line-height:1.6;border:0;background:transparent;color:#e3ebe5;border-radius:999px;padding:0 12px;min-height:34px;cursor:pointer}
+  /* the language tabs take their own full-width row under the name, so four languages fit on any phone */
+  .m-top{flex-wrap:wrap;row-gap:4px}
+  .m-tabs{display:flex;flex:none;gap:2px;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;order:3;width:100%}
+  .m-tabs button{flex:1;font:inherit;font-size:14px;line-height:1.6;border:0;background:transparent;color:#e3ebe5;border-radius:999px;padding:0 8px;min-height:34px;cursor:pointer;white-space:nowrap}
   .m-tabs button[aria-selected=true]{background:var(--gold2);color:var(--green);font-weight:600}
 
   .bar{flex-wrap:wrap;gap:8px;padding:8px 10px}

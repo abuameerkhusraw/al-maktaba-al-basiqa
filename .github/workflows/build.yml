@@ -56,8 +56,11 @@ jobs:
         run: |
           base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
           mkdir -p site/data
-          for f in meta.json books-ur.json books-ar.json books-ur-top.json books-ar-top.json sections-ur.json sections-ar.json; do
-            curl -fsSL --retry 3 -o "site/data/$f" "$base/$f"
+          curl -fsSL --retry 3 -o site/data/meta.json "$base/meta.json"
+          for lang in $(python3 -c "import json; print(' '.join(json.load(open('site/data/meta.json'))['languages']))"); do
+            for f in "books-$lang.json" "books-$lang-top.json" "sections-$lang.json"; do
+              curl -fsSL --retry 3 -o "site/data/$f" "$base/$f"
+            done
           done
           ls -la site/data
       - name: Harvest book links
