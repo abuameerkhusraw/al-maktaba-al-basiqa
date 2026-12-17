@@ -14,6 +14,7 @@ DRIVE = re.compile(r"https?://drive\.google\.com/file/d/([\w-]{20,})")
 URDU = re.compile(r"[ٹڈڑںےۓہھگچپژ]")
 AUTHOR = re.compile(r"(?:✍️|المؤلف\s*:|مصنف\s*:)\s*(.+?)\s+(?:موضوع|صفحات|سال|عدد الصفحات|المحقق|الناشر|$)")
 YEAR = re.compile(r"(?:سالِ? اشاعت\s*(\d{4}))|(?:(\d{4})\s*م\b)")
+BY = re.compile(r"\s+by\s+(.{3,120})$", re.I)   # "Name / نام by مصنف" in the post title
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 
@@ -29,6 +30,10 @@ def entry_to_book(e, key):
         return None
     text = _text(content)
     author = AUTHOR.search(text)
+    author = author.group(1).strip(" -–:")[:120] if author else ""
+    by = BY.search(title)
+    if by:   # the post title names the author after "by": show it as the author, not in the title
+        title, author = title[:by.start()].strip(" -–/"), author or by.group(1).strip(" -–:")
     year = YEAR.search(text.translate(ARABIC_DIGITS))
     link = next((l["href"] for l in e.get("link", []) if l.get("rel") == "alternate"), "")
     thumb = (e.get("media$thumbnail") or {}).get("url", "")
@@ -43,7 +48,7 @@ def entry_to_book(e, key):
         "id": f"{key}:" + (re.sub(r"^https?://[^/]+/|\.html$", "", link).replace("/", "-") if link else title[:40]),
         "title": title,
         "alt_title": "",
-        "author": author.group(1).strip(" -–:")[:120] if author else "",
+        "author": author,
         "genre": " ".join(c.get("term", "") for c in e.get("category", [])),
         "description": text[:400],
         "cover": re.sub(r"/s72(-[\w-]+)?/", "/s400/", re.sub(r"=s72-c$", "=s400", thumb)),

@@ -10,7 +10,7 @@
 const SITES = { maktaba: "المکتبۃ الباسقۃ", videos: "Ahl-e-Sunnat Video Library" };
 const ORIGINS = ["https://abuameerkhusraw.github.io", "http://localhost:8000", "http://127.0.0.1:8000"];
 const MAX_BODY = 1500;
-const LIMIT_10MIN = 4, LIMIT_DAY = 25;
+const LIMIT_10MIN = 15, LIMIT_DAY = 100;   // a reader correcting a series of books may write many in a row
 
 // labels for the ready-made questions (stored as codes, shown in Urdu in the report)
 const Q = {
