@@ -17,10 +17,12 @@ try:
     print("KEYS", list(d.keys()), list(resp.keys()) if isinstance(resp, dict) else type(resp))
     pd = resp.get("page_elements", {})
     print("PAGE_ELEMENTS", list(pd.keys()))
+    print("UPLOADS_RAW", json.dumps(pd.get("uploads"))[:1500])
     for k, v in pd.items():
+        if not isinstance(v, dict): continue
         hits = (v.get("hits") or {})
         print(k, "total", hits.get("total"), "n", len(hits.get("hits", [])))
-        for h in hits.get("hits", [])[:40]:
+        for h in hits.get("hits", [])[:100]:
             f = h.get("fields", {})
             print("  ", f.get("identifier"), "|", f.get("title"), "|", f.get("language"), "|", f.get("mediatype"), "|", f.get("subject"))
 except Exception as e:
