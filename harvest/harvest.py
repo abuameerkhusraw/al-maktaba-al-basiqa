@@ -69,6 +69,8 @@ OFF_TOPIC = re.compile(
     r"manusmriti|manu smriti|arya ?samaj|aryamantavya|bible|jesus|christ|christian|christianity|catholic|vatican|gospel|"
     r"apostate|ex-?muslim|islamophobia|jihad watch|answering islam|faith freedom)\b"
     r"|रंगीला|नँगी|नंगी|बलात्कार|हिंदुत्व|हिन्दुत्व|ऋग्वेद|अथर्ववेद|यजुर्वेद|सामवेद|वेदों|आर्य समाज|मनुस्मृति|सेक्स", re.I)
+# English / Hindi uploads that name a Salafi publisher or translator: their notes carry that maslak
+SALAFI = re.compile(r"\b(salafi|salafiyyah|darussalam|dar-us-salam|dawood raaz|daud raaz|ahle? ?hadith|ahl al-hadith|zubair ali zai)\b", re.I)
 URDU_ONLY_LETTERS = re.compile(r"[ٹڈڑںےۓھگچپژکیۃ]")  # Urdu / Persian letters, not used in Arabic
 # new uploads have few downloads, so they are fetched separately and kept even outside the top list
 RECENT_DAYS = int(os.environ.get("RECENT_DAYS", "120"))
@@ -390,6 +392,8 @@ def main():
                 unmatched_creators[creator] += 1
                 if len(unmatched_samples[creator]) < 3:
                     unmatched_samples[creator].append([ident, title[:180]])
+            if lang in ("en", "hi") and SALAFI.search(" ".join([title, creator])):
+                maslak = "ahlehadith"
             if not maslak and account_maslak.get(ident):
                 maslak = account_maslak[ident]  # the account's own maslak, when no author was matched
             display_source = clean_title(title)
