@@ -153,6 +153,9 @@
   const isArch = src => ARCHIVE_SRC.has(src || "archive");
   const isSite = r => r[9] && !isArch(r[9]) && r[9] !== "telegram";
   const coverOf = r => isSite(r) ? (r[16] || "") : cover(r[0]);
+  // sites whose PDFs refuse to open inside another page: those get Download only, no in-page reader
+  const NO_FRAME = /^https?:\/\/(www\.)?islamtheworldreligion\.com\//i;
+  const readUrl = r => { const u = r[17] || r[15] || ""; return NO_FRAME.test(u) ? "" : u; };
   const cover = id => `https://archive.org/services/img/${enc(id)}`;
 
   // "My list": book ids saved in this browser only (localStorage), per catalogue language
@@ -532,7 +535,7 @@
           <strong dir="auto">${volOf(r) != null && g.items.length > 1 && !/جلد|المجلد|الجزء|jild|vol/i.test(titleFor(r)) ? `<span class="chip vol">${esc(L.vol(num(volOf(r))))}</span> ` : ""}${esc(titleFor(r))}</strong>
           ${isSite(r) ? `<span class="by" dir="auto">${esc(r[2])}${r[8] ? " · " + esc(r[8]) : ""} · ${esc(r[12] || "")}</span>
           <div class="acts">
-            ${r[17] || r[15] ? `<button class="btn" data-readpdf="${esc(r[17] || r[15])}">${esc(L.read)}</button>` : ""}
+            ${readUrl(r) ? `<button class="btn" data-readpdf="${esc(readUrl(r))}">${esc(L.read)}</button>` : ""}
             ${r[15] ? `<a class="btn ghost" href="${esc(r[15])}" target="_blank" rel="noopener">${esc(L.download)}</a>` : ""}
             <a class="btn ghost" href="${esc(r[14])}" target="_blank" rel="noopener">${esc(L.orig)}</a>
           </div>` : isTg(r) ? `<span class="by" dir="auto">${esc(r[12] || "")}${r[13] ? " · " + esc(r[13]) : ""}${r[8] ? " · " + esc(r[8]) : ""} · Telegram</span>
@@ -625,7 +628,7 @@
     if (id && id.endsWith("/read")) { id = id.slice(0, -5); openReader = true; }
     if (id) {
       const g = state.byId[lang][id];
-      if (g) { state.pendingId = null; showBook(g); if (openReader && isArch(g.src)) read(id); else if (openReader && (g.items[0][17] || g.items[0][15])) readPdf(g.items[0][17] || g.items[0][15]); return; }
+      if (g) { state.pendingId = null; showBook(g); if (openReader && isArch(g.src)) read(id); else if (openReader && readUrl(g.items[0])) readPdf(readUrl(g.items[0])); return; }
       if (!state.full[lang]) { state.pendingId = id + (openReader ? "/read" : ""); $("#status").textContent = t().loading; requestFull(lang); return; }
       state.pendingId = null;
     }
