@@ -344,7 +344,8 @@ def main():
                 site_books.append(b)
         except Exception as e:  # one broken site must not stop the weekly build
             print(f"  {key} failed: {e}")
-    meta["sources"] = {"archive": "archive.org", "telegram": "Telegram", **{k: lbl for k, _, lbl, _ in SITES}}
+    meta["sources"] = {"archive": "archive.org", "idara": "دار اہل السنہ (archive.org)", "telegram": "Telegram",
+                       **{k: lbl for k, _, lbl, _ in SITES}}
     # every upload of chosen archive.org accounts (data/archive-accounts.csv) joins the archive.org list
     try:
         account_items = archive_accounts.harvest() if os.environ.get("SKIP_SITES") != "1" else {}
@@ -410,7 +411,7 @@ def main():
                 "" if is_generic(wk) else wk,            # 6 groups volumes / editions ("" = never group)
                 int(it.get("downloads") or 0),           # 7 popularity
                 first(it.get("date"))[:4],               # 8 year of upload/publication
-                "archive",                               # 9 source
+                "idara" if ident in account_maslak else "archive",  # 9 source (a listed account shows under its own name)
                 title[:200] if display != title else "",  # 10 original uploaded title (for search)
                 display_source[:200] if display != display_source else "",  # 11 source-language display title
             ])

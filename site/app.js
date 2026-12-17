@@ -148,7 +148,10 @@
   const tgUrl = r => `https://t.me/${r[0].slice(3)}`;
   const SRC = { archive: "archive.org", telegram: "Telegram", dawateislami: "دعوت اسلامی" };
   // books kept on other sites: r[12] site name, r[14] book page, r[15] PDF, r[16] cover
-  const isSite = r => r[9] && r[9] !== "archive" && r[9] !== "telegram";
+  // archive.org books, also those shown under their own uploader's name (e.g. دار اہل السنہ)
+  const ARCHIVE_SRC = new Set(["archive", "idara"]);
+  const isArch = src => ARCHIVE_SRC.has(src || "archive");
+  const isSite = r => r[9] && !isArch(r[9]) && r[9] !== "telegram";
   const coverOf = r => isSite(r) ? (r[16] || "") : cover(r[0]);
   const cover = id => `https://archive.org/services/img/${enc(id)}`;
 
@@ -512,7 +515,7 @@
           </div>
         </div>
       </div>
-      ${g.src === "archive" ? `<form class="insearch" id="inSearch">
+      ${isArch(g.src) ? `<form class="insearch" id="inSearch">
         <label for="inTerm">${esc(L.inSearch)}</label>
         <div class="insearch-row">
           ${g.items.length > 1 ? `<select name="id" aria-label="${esc(L.inSearch)}">${g.items.filter(r => !isSite(r) && !isTg(r)).map(r => `<option value="${esc(r[0])}">${esc(volOf(r) != null ? L.vol(num(volOf(r))) : titleFor(r))}</option>`).join("")}</select>` : `<input type="hidden" name="id" value="${esc(g.id)}">`}
@@ -554,7 +557,7 @@
   async function getMeta(id) { return meta[id] || (meta[id] = loadJSON(`https://archive.org/metadata/${enc(id)}`)); }
 
   async function loadDetails(g) {
-    if (g.src !== "archive") return;
+    if (!isArch(g.src)) return;
     const L = t();
     try {
       const j = await getMeta(g.id), m = j.metadata || {};
@@ -622,7 +625,7 @@
     if (id && id.endsWith("/read")) { id = id.slice(0, -5); openReader = true; }
     if (id) {
       const g = state.byId[lang][id];
-      if (g) { state.pendingId = null; showBook(g); if (openReader && g.src === "archive") read(id); else if (openReader && (g.items[0][17] || g.items[0][15])) readPdf(g.items[0][17] || g.items[0][15]); return; }
+      if (g) { state.pendingId = null; showBook(g); if (openReader && isArch(g.src)) read(id); else if (openReader && (g.items[0][17] || g.items[0][15])) readPdf(g.items[0][17] || g.items[0][15]); return; }
       if (!state.full[lang]) { state.pendingId = id + (openReader ? "/read" : ""); $("#status").textContent = t().loading; requestFull(lang); return; }
       state.pendingId = null;
     }
