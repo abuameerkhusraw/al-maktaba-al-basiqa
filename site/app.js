@@ -224,6 +224,10 @@
         .map(([k, l, n]) => `<button data-sel="${sel}" data-v="${esc(k)}" aria-pressed="${String(cur === String(k))}"><span>${esc(l)}</span><span class="n">${num(n)}</span></button>`).join("");
     };
     list("#sideMaslak", "#fMaslak", Object.entries(L.maslakL), count("maslak"));
+    // the public lists are Ahl-e-Sunnat only, so the maslak filter is shown only in the scholars' section
+    const showMaslak = !!(window.BasiqaUlama && BasiqaUlama.signedIn());
+    $("#sideMaslak").hidden = !showMaslak;
+    if ($("#sideMaslak").previousElementSibling) $("#sideMaslak").previousElementSibling.hidden = !showMaslak;
     list("#sideFann", "#fFann", Object.entries(L.fannL), count("fann"));
     // special sections: Darsiyat (with sub-sections by fann), manuscripts, books about books
     const secNow = $("#fDars").value, fNow = $("#fFann").value, out = [];
