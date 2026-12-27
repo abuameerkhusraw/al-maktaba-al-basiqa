@@ -59,13 +59,18 @@ async function sourceCheck(db, id, page, shown) {
   let verdict = "no_creator";
   if (creator) {
     const a = core(creator), b = core(shown.author);
-    verdict = !b.length ? "library_unknown" : a.some(w => b.includes(w)) ? "agrees" : "differs";
+    const ar = w => /[\u0600-\u06FF]/.test(w);
+    // compare only words written in the same script: an English name on archive.org and an Urdu
+    // name in the library can't be matched letter by letter
+    const sameScript = a.some(w => b.some(x => ar(w) === ar(x)));
+    verdict = !b.length ? "library_unknown" : a.some(w => b.includes(w)) ? "agrees" : sameScript ? "differs" : "other_script";
   }
   await db.prepare(`UPDATE comments SET source = ? WHERE id = ?`)
     .bind(JSON.stringify({ creator: creator.slice(0, 300), shown_author: shown.author, shown_maslak: shown.maslak, verdict, checked: new Date().toISOString() }), id).run();
 }
 const VERDICT = { agrees: "archive.org پر مصنف وہی ہے جو کتب خانے میں دکھایا گیا ہے", differs: "archive.org پر مصنف کچھ اور ہے: تبصرہ غالباً درست ہے",
-  library_unknown: "کتب خانے میں مصنف نامعلوم ہے، archive.org پر نام موجود ہے", no_creator: "archive.org پر مصنف درج نہیں: خود دیکھنا ہوگا" };
+  library_unknown: "کتب خانے میں مصنف نامعلوم ہے، archive.org پر نام موجود ہے", no_creator: "archive.org پر مصنف درج نہیں: خود دیکھنا ہوگا",
+  other_script: "archive.org پر مصنف کا نام دوسری لکھائی (مثلاً انگریزی) میں ہے: خود دیکھنا ہوگا" };
 
 const cors = (req, extra = {}) => {
   const o = req.headers.get("Origin") || "";
