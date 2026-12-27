@@ -37,7 +37,35 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS c_user ON comments (user_num)`,
 ];
 let ready = null;
-const setup = db => ready || (ready = db.batch([...SCHEMA, ...ULAMA_SCHEMA].map(s => db.prepare(s))).catch(e => { ready = null; throw e; }));
+const setup = db => ready || (ready = db.batch([...SCHEMA, ...ULAMA_SCHEMA].map(s => db.prepare(s)))
+  .then(() => db.prepare(`ALTER TABLE comments ADD COLUMN source TEXT`).run().catch(() => null))   // column for the source check
+  .catch(e => { ready = null; throw e; }));
+
+// Instant, free check of a reader's correction: the moment a mistake is reported on an archive.org
+// book, read that item's own "creator" field and compare it with the author the library shows.
+const normName = s => String(s || "").normalize("NFKC").toLowerCase().replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+  .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[ةهھ]/g, "ہ").replace(/[أإآ]/g, "ا").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const TITLES = /^(امام|علامہ|مولانا|مفتی|شیخ|پیر|حضرت|سید|ڈاکٹر|حافظ|قاری|محمد|imam|allama|maulana|molana|mufti|shaykh|sheikh|pir|peer|hazrat|syed|dr|hafiz|qari|muhammad|mohammad)$/;
+const core = s => normName(s).split(" ").filter(w => w.length > 2 && !TITLES.test(w));
+async function sourceCheck(db, id, page, shown) {
+  const book = page.startsWith("book:") ? page.slice(5) : "";
+  if (!book || book.includes(":")) return;                       // only archive.org items have a creator field to read
+  let creator = "";
+  try {
+    const r = await fetch(`https://archive.org/metadata/${encodeURIComponent(book)}/metadata`, { cf: { cacheTtl: 3600 } });
+    const m = (await r.json()).result || {};
+    creator = Array.isArray(m.creator) ? m.creator.join(", ") : String(m.creator || "");
+  } catch { return; }
+  let verdict = "no_creator";
+  if (creator) {
+    const a = core(creator), b = core(shown.author);
+    verdict = !b.length ? "library_unknown" : a.some(w => b.includes(w)) ? "agrees" : "differs";
+  }
+  await db.prepare(`UPDATE comments SET source = ? WHERE id = ?`)
+    .bind(JSON.stringify({ creator: creator.slice(0, 300), shown_author: shown.author, shown_maslak: shown.maslak, verdict, checked: new Date().toISOString() }), id).run();
+}
+const VERDICT = { agrees: "archive.org پر مصنف وہی ہے جو کتب خانے میں دکھایا گیا ہے", differs: "archive.org پر مصنف کچھ اور ہے: تبصرہ غالباً درست ہے",
+  library_unknown: "کتب خانے میں مصنف نامعلوم ہے، archive.org پر نام موجود ہے", no_creator: "archive.org پر مصنف درج نہیں: خود دیکھنا ہوگا" };
 
 const cors = (req, extra = {}) => {
   const o = req.headers.get("Origin") || "";
@@ -84,12 +112,13 @@ function shape(r, tags, full) {
   if (full) {
     c.site = r.site; c.site_name = SITES[r.site] || r.site; c.page = r.page; c.page_title = r.page_title || ""; c.url = r.url || "";
     c.mistake_ur = r.mistake ? (MISTAKES[r.mistake] || r.mistake) : null;
+    if (r.source) { try { const s = JSON.parse(r.source); c.source_check = { ...s, note: VERDICT[s.verdict] || "" }; } catch {} }
     c.answers_ur = Object.fromEntries(Object.entries(answers).filter(([k, v]) => Q[k] && Q[k].a[v]).map(([k, v]) => [Q[k].q, Q[k].a[v]]));
   }
   return c;
 }
 
-async function addComment(req, env) {
+async function addComment(req, env, ctx) {
   let d;
   try { d = await req.json(); } catch { return json(req, { error: "bad_request" }, 400); }
   if (d.website) return json(req, { ok: true, hidden: true });            // honeypot: only robots fill it
@@ -124,6 +153,7 @@ async function addComment(req, env) {
   const row = await db.prepare(`INSERT INTO comments (site, page, page_title, url, user_num, mistake, answers, body, created, ip)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`)
     .bind(site, page, clean(d.title, 300), clean(d.url, 500), user.num, mistake, JSON.stringify(answers), body, now, ip).first();
+  if (mistake && ctx) ctx.waitUntil(sourceCheck(db, row.id, page, { author: clean(d.now?.author, 200), maslak: clean(d.now?.maslak, 40) }).catch(() => null));
   const tags = await statsFor(db, [user.num]);
   return json(req, { ok: true, token, num: user.num, badges: tags[user.num] || [], comment: shape(row, tags, false) });
 }
@@ -160,12 +190,12 @@ async function me(req, env, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req, { "Access-Control-Max-Age": "86400" }) });
     try {
       await setup(env.DB);
-      if (url.pathname === "/api/comments" && req.method === "POST") return await addComment(req, env);
+      if (url.pathname === "/api/comments" && req.method === "POST") return await addComment(req, env, ctx);
       if (url.pathname === "/api/comments" && req.method === "GET") return await pageComments(req, env, url);
       if (url.pathname === "/api/comments.json") return await allComments(req, env, url);
       if (url.pathname === "/api/me") return await me(req, env, url);
@@ -173,7 +203,7 @@ export default {
         const r = await ulamaRoute(req, env, url, (data, status, cache) => json(req, data, status, cache));
         if (r) return r;
       }
-      if (url.pathname === "/") return new Response("Basiqa comments service v2 (limit 15/10min, ulama login). Public comments: /api/comments.json\n",
+      if (url.pathname === "/") return new Response("Basiqa comments service v3 (limit 15/10min, ulama login, source check). Public comments: /api/comments.json\n",
         { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       return json(req, { error: "not_found" }, 404);
     } catch (e) {

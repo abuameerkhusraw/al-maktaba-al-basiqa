@@ -561,7 +561,7 @@
     window.scrollTo({ top: 0 });
     loadDetails(g);
     if (window.BasiqaComments) BasiqaComments.mount($("#fb"), { site: "maktaba", page: "book:" + g.id, title: g.title,
-      url: location.href, lang: state.ui, kinds: FB_KINDS });
+      url: location.href, lang: state.ui, kinds: FB_KINDS, now: { author: g.author || "", maslak: g.maslak || "" } });
   }
 
   const meta = {};

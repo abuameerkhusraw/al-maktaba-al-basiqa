@@ -166,7 +166,7 @@ dialog.bqd .bqc{border-top:0}`;
       try {
         const r = await fetch(`${API}/api/comments`, { method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ token: (me() || {}).token, site: o.site, page: o.page, title: o.title || "", url: o.url || location.href,
-            answers, mistake, body, website: hp.value, t: Date.now() - started }) });
+            answers, mistake, body, now: o.now || null, website: hp.value, t: Date.now() - started }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.ok) { msg.textContent = (j.error && L.errs[j.error]) || L.err; msg.className = "bq-msg err"; btn.disabled = false; return; }
         if (j.token) { setMe({ token: j.token, num: j.num }); el.querySelector(".bq-who").textContent = L.you(j.num); }
