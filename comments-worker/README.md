@@ -29,3 +29,24 @@ Check: open `https://basiqa-comments.<subdomain>.workers.dev/api/comments.json` 
 Spam protection: hidden robot field, at least 3 seconds on the form, 1,500 characters and 2 links at most,
 4 comments per 10 minutes and 25 per day from one connection, no repeated comment.
 To hide a comment: in the Cloudflare dashboard D1 console run `UPDATE comments SET status = 'hidden' WHERE id = N;`
+
+## Scholars' section (علماء کا حصہ)
+
+Books whose maslak is Deobandi, Ahl-e-Hadith, Shia, Qadiani, non-Muslim or other sects are kept out
+of the public book lists. The build (`harvest/harvest.py` + `harvest/seal.mjs`) seals them in
+`site/data/ulama-<lang>.json` with the Worker's public key (`/api/ulama/pubkey`, made on first use
+and kept in D1). Only the Worker can open that key, and only for a signed-in scholar.
+
+Sign-up asks for name, madrasa, board, year of completing Dars-e-Nizami, optional sanad/roll number,
+and a confirmation that the applicant is a Sunni aalim. Tanzeem ul Madaris Ahl-e-Sunnat, Kanz ul
+Madaris and "another Sunni madrasa/board" are let in at once; boards such as Wifaq ul Madaris,
+Salafi, Shia, Rabita, Minhaj / Nizam ul Madaris are refused. Nobody checks by hand, so false details
+cannot be caught.
+
+Until this Worker version is deployed, the build finds no key and nothing is hidden.
+
+See who signed up (D1 console):
+
+    SELECT id, username, name, madrasa, board, board_other, year, sanad, status, created FROM ulama ORDER BY id DESC;
+
+Block someone: `UPDATE ulama SET status='blocked' WHERE id=N;`

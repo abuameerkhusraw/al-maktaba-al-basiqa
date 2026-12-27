@@ -180,7 +180,8 @@
     if (!box || !state.lang) return;
     const n = savedIds().length, here = /\/saved$/.test(location.hash);
     box.innerHTML = `<button data-go="#/${state.lang}/saved" aria-pressed="${here}"><span>★ ${esc(t().saved)}</span><span class="n">${num(n)}</span></button>`
-      + `<button data-comments="1" aria-pressed="false"><span>✎ ${esc(t().contact)}</span></button>`;
+      + `<button data-comments="1" aria-pressed="false"><span>✎ ${esc(t().contact)}</span></button>`
+      + `<button data-ulama="1" aria-pressed="false"><span>🔒 ${esc(({ ur: "علماء کا حصہ", ar: "قسم العلماء", en: "Scholars' section" })[state.ui] || "علماء کا حصہ")}</span></button>`;
   }
 
   function applyUI() {
@@ -251,7 +252,7 @@
     const L = t(), groups = state.books[state.lang], aggregate = state.meta.languages[state.lang] || {};
     const fanns = new Set(Object.keys(aggregate.fann_counts || {}).length ? Object.keys(aggregate.fann_counts) : groups.map(g => g.fann));
     fillSelect($("#fFann"), L.allFann, Object.keys(L.fannL).filter(k => fanns.has(k)).map(k => [k, L.fannL[k]]), keep);
-    const ms = new Set(Object.keys(aggregate.maslak_counts || {}).length ? Object.keys(aggregate.maslak_counts) : groups.map(g => g.maslak));
+    const ms = new Set([...Object.keys(aggregate.maslak_counts || {}), ...groups.map(g => g.maslak)]);
     fillSelect($("#fMaslak"), L.all, Object.keys(L.maslakL).filter(k => ms.has(k)).map(k => [k, L.maslakL[k]]), keep);
     const cents = Object.keys(aggregate.century_counts || {}).length
       ? Object.keys(aggregate.century_counts).map(Number).sort((a, b) => a - b)
@@ -299,15 +300,18 @@
       catch { state.sec[lang] = {}; }
     }
     try { buildGroups(lang, await loadJSON(`data/books-${lang}-top.json`)); }
-    catch { buildGroups(lang, await loadJSON(`data/books-${lang}.json`)); state.full[lang] = true; }
+    catch { buildGroups(lang, (await loadJSON(`data/books-${lang}.json`)).concat(await ulamaRows(lang))); state.full[lang] = true; }
   }
+
+  // books of other maslaks, only for signed-in Sunni scholars (see ulama.js)
+  const ulamaRows = lang => (window.BasiqaUlama ? BasiqaUlama.rows(lang) : Promise.resolve([]));
 
   function requestFull(lang) {
     if (state.full[lang]) return Promise.resolve();
     if (state.loadingFull[lang]) return state.loadingFull[lang];
     state.failFull[lang] = false;
-    state.loadingFull[lang] = loadJSON(`data/books-${lang}.json`).then(rows => {
-      buildGroups(lang, rows);
+    state.loadingFull[lang] = loadJSON(`data/books-${lang}.json`).then(async rows => {
+      buildGroups(lang, rows.concat(await ulamaRows(lang)));
       state.full[lang] = true;
       if (state.lang === lang) {
         fillFilters(true);
@@ -688,6 +692,7 @@
       return;
     }
     if (e.target.closest("[data-comments]")) { e.preventDefault(); drawer(false); return openComments(); }
+    if (e.target.closest("[data-ulama]") && window.BasiqaUlama) { e.preventDefault(); drawer(false); return BasiqaUlama.open(state.ui, () => location.reload()); }
     const goto = e.target.closest("[data-go]");
     if (goto) { drawer(false); state.listScroll = window.scrollY; go(goto.dataset.go); }
   });

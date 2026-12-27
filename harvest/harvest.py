@@ -303,12 +303,54 @@ def is_uploader(creator, uploaders=()):
     return bool(c) and (norm(c) in uploaders or bool(_UPLOADER_HINTS.search(c)))
 
 
+
+# Books of other maslaks are kept for scholars only ("علماء کا حصہ"): they leave the public lists
+# and are sealed for the comments Worker, which opens them only for signed-in Sunni scholars.
+ULAMA_ONLY = {"deobandi", "ahlehadith", "shia", "qadiani", "ghair_muslim", "other"}
+ULAMA_PUBKEY_URL = "https://basiqa-comments.abuameerkhusraw.workers.dev/api/ulama/pubkey"
+
+
+def ulama_pubkey():
+    """The Worker's public key, or None while the scholars' login is not deployed (then nothing is hidden)."""
+    try:
+        with urllib.request.urlopen(ULAMA_PUBKEY_URL, timeout=20) as r:
+            key = json.load(r).get("key")
+            if key and key.get("kty") == "RSA":
+                return key
+    except Exception as e:
+        print(f"  scholars' key not reachable ({e}); trying data/ulama-pubkey.json")
+    path = os.path.join(ROOT, "data", "ulama-pubkey.json")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f).get("key")
+    return None
+
+
+def seal_for_ulama(lang, rows, key):
+    """Write site/data/ulama-<lang>.json: the rows, gzipped and AES-sealed by harvest/seal.mjs."""
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        src, keyfile = os.path.join(tmp, "rows.json"), os.path.join(tmp, "key.json")
+        with open(src, "w", encoding="utf-8") as f:
+            json.dump(rows, f, ensure_ascii=False, separators=(",", ":"))
+        with open(keyfile, "w", encoding="utf-8") as f:
+            json.dump(key, f)
+        out = os.path.join(OUT, f"ulama-{lang}.json")
+        try:
+            subprocess.run(["node", os.path.join(ROOT, "harvest", "seal.mjs"), keyfile, src, out], check=True, timeout=300)
+            print(f"  scholars' section: {len(rows)} books sealed")
+        except Exception as e:
+            # never publish them openly: the public list stays without them for this build
+            print(f"  scholars' section could not be sealed ({e}); left out of this build")
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     authors = load_authors()
     uploaders = load_uploaders()
     titles_ur = load_titles()
     corrections = load_corrections()
+    ulama_key = ulama_pubkey()
     meta = {"updated": time.strftime("%Y-%m-%d"), "languages": {}, "fann": FANN_LABELS, "maslak": MASLAK_LABELS}
     meta["authors"] = {a["display"]: {"maslak": a["maslak"], "death": a["death"]} for a in authors}
     # Telegram is off: its public previews list few real books and files cannot be read on the site
@@ -508,6 +550,10 @@ def main():
                     if i == 1 and not r[10]:
                         r[10] = r[1]
                     r[i] = v
+        if ulama_key:
+            hidden = [r for r in records if r[4] in ULAMA_ONLY]
+            records = [r for r in records if r[4] not in ULAMA_ONLY]
+            seal_for_ulama(lang, hidden, ulama_key)
         # special sections: Darsiyat (marked by the source, or a syllabus text in the title), manuscripts, books about books
         names = {r[0]: (r[1], r[10] if len(r) > 10 else "", r[11] if len(r) > 11 else "") for r in records}
         darsi_ids.update(i for i, t in names.items() if is_darsi(*t))

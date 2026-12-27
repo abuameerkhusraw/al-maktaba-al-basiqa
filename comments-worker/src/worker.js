@@ -7,6 +7,8 @@
 //   GET  /api/comments.json       all comments, for the daily report   (?since=ISO&site=&mistakes=1&limit=)
 //   GET  /api/me?token=           the commenter's number and badges
 
+import { ULAMA_SCHEMA, ulamaRoute } from "./ulama.js";
+
 const SITES = { maktaba: "المکتبۃ الباسقۃ", videos: "Ahl-e-Sunnat Video Library" };
 const ORIGINS = ["https://abuameerkhusraw.github.io", "http://localhost:8000", "http://127.0.0.1:8000"];
 const MAX_BODY = 1500;
@@ -35,7 +37,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS c_user ON comments (user_num)`,
 ];
 let ready = null;
-const setup = db => ready || (ready = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { ready = null; throw e; }));
+const setup = db => ready || (ready = db.batch([...SCHEMA, ...ULAMA_SCHEMA].map(s => db.prepare(s))).catch(e => { ready = null; throw e; }));
 
 const cors = (req, extra = {}) => {
   const o = req.headers.get("Origin") || "";
@@ -167,7 +169,11 @@ export default {
       if (url.pathname === "/api/comments" && req.method === "GET") return await pageComments(req, env, url);
       if (url.pathname === "/api/comments.json") return await allComments(req, env, url);
       if (url.pathname === "/api/me") return await me(req, env, url);
-      if (url.pathname === "/") return new Response("Basiqa comments service. Public comments: /api/comments.json\n",
+      if (url.pathname.startsWith("/api/ulama/")) {
+        const r = await ulamaRoute(req, env, url, (data, status, cache) => json(req, data, status, cache));
+        if (r) return r;
+      }
+      if (url.pathname === "/") return new Response("Basiqa comments service v2 (limit 15/10min, ulama login). Public comments: /api/comments.json\n",
         { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       return json(req, { error: "not_found" }, 404);
     } catch (e) {
