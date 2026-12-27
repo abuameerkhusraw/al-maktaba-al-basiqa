@@ -62,21 +62,21 @@
     savedEmpty: "آپ کی فہرست ابھی خالی ہے۔ کسی کتاب کے صفحے پر «فہرست میں رکھیں» دبائیں تو وہ یہاں آ جائے گی۔",
     savedNote: "یہ فہرست صرف اسی فون یا کمپیوٹر کے براؤزر میں محفوظ رہتی ہے۔",
     inSearch: "اس کتاب کے اندر تلاش", inSearchPh: "کوئی لفظ لکھیں، مثلاً نماز", inSearchBtn: "تلاش کریں",
-    inSearchNote: "کتاب کا متن archive.org نے خودکار طریقے (OCR) سے پڑھا ہے، اس لیے ہو سکتا ہے کچھ الفاظ نہ ملیں۔",
+    inSearchNote: "کتاب کا متن archive.org نے خودکار طریقے (OCR) سے پڑھا ہے، اس لیے ہو سکتا ہے کچھ الفاظ نہ ملیں۔", inSearchNone: "اس کتاب کا متن archive.org پر موجود نہیں، اس لیے اس کے اندر تلاش نہیں ہو سکتی۔ کتاب نیچے کھل گئی ہے، صفحے دیکھ لیں۔",
     textSearch: q => `«${q}» کو کتابوں کے متن کے اندر تلاش کریں (archive.org)`, install: "ایپ کی طرح انسٹال کریں",
     sections: "خاص حصے", secL: { darsiyat: "درسیات (تمام درسی کتب)", makhtutat: "مخطوطات (قلمی نسخے)", taaruf: "تعارفِ کتب (کتب کے بارے میں کتب)" } });
   Object.assign(T.ar, { saved: "قائمتي", save: "أضف إلى قائمتي", savedOn: "في قائمتي ✓", unsave: "احذف من قائمتي",
     savedEmpty: "قائمتك فارغة الآن. اضغط «أضف إلى قائمتي» في صفحة أي كتاب ليظهر هنا.",
     savedNote: "تُحفظ هذه القائمة في هذا المتصفح فقط.",
     inSearch: "البحث داخل هذا الكتاب", inSearchPh: "اكتب كلمة، مثل: الصلاة", inSearchBtn: "ابحث",
-    inSearchNote: "نص الكتاب مأخوذ من التعرف الآلي على الحروف (OCR) في archive.org، فقد لا تُوجد بعض الكلمات.",
+    inSearchNote: "نص الكتاب مأخوذ من التعرف الآلي على الحروف (OCR) في archive.org، فقد لا تُوجد بعض الكلمات.", inSearchNone: "لا يوجد نص لهذا الكتاب في archive.org، فلا يمكن البحث داخله. فُتح الكتاب أدناه لتصفح صفحاته.",
     textSearch: q => `ابحث عن «${q}» داخل نصوص الكتب (archive.org)`, install: "ثبّت المكتبة كتطبيق",
     sections: "أقسام خاصة", secL: { darsiyat: "الكتب الدراسية (الدرس النظامي)", makhtutat: "المخطوطات", taaruf: "التعريف بالكتب (الفهارس والببليوغرافيا)" } });
   Object.assign(T.en, { saved: "My list", save: "Add to my list", savedOn: "In my list ✓", unsave: "Remove from my list",
     savedEmpty: "Your list is empty. Press “Add to my list” on a book's page and it will appear here.",
     savedNote: "This list is kept in this browser only.",
     inSearch: "Search inside this book", inSearchPh: "Type a word", inSearchBtn: "Search",
-    inSearchNote: "The book's text comes from archive.org's automatic text recognition (OCR), so some words may not be found.",
+    inSearchNote: "The book's text comes from archive.org's automatic text recognition (OCR), so some words may not be found.", inSearchNone: "archive.org has no text for this book, so it can't be searched inside. The book is open below to browse its pages.",
     textSearch: q => `Search for “${q}” inside the text of books (archive.org)`, install: "Install as an app",
     sections: "Special sections", secL: { darsiyat: "Darsiyat (madrasa syllabus)", makhtutat: "Manuscripts", taaruf: "Books about books (bibliographies)" } });
   const t = () => T[state.ui];
@@ -704,7 +704,16 @@
     if (e.target.id === "inSearch") {
       e.preventDefault();
       const f = e.target, term = f.querySelector('[name="term"]').value.trim();
-      if (term) read(f.querySelector('[name="id"]').value, term);
+      const id = f.querySelector('[name="id"]').value;
+      if (!term) return;
+      // archive.org can search only books it has read as text (OCR); say so instead of an empty search
+      getMeta(id).then(m => {
+        const files = (m && m.files) || [];
+        const hasText = !files.length || files.some(x => /(_djvu\.txt|_hocr_searchtext\.txt\.gz|_chocr\.html\.gz|_djvu\.xml)$/.test(x.name || ""));
+        if (hasText) return read(id, term);
+        read(id);
+        $("#readerBox").insertAdjacentHTML("afterbegin", `<p class="warn">${esc(t().inSearchNone)}</p>`);
+      }).catch(() => read(id, term));
       return;
     }
   });
