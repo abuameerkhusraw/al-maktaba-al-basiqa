@@ -616,6 +616,12 @@ def main():
             print(f"  unmatched creator labels ({sum(unmatched_creators.values())} records; top 30):")
             for name, count in unmatched_creators.most_common(30):
                 print(f"    {count:>6}  {name}")
+    # free check of readers' corrections against each book's source (site/data/review.json)
+    try:
+        import review as review_mod
+        review_mod.build(OUT, corrections, authors, match_author, {**MASLAK_LABELS, "": "غیر متعین"})
+    except Exception as e:
+        print(f"  review skipped: {e}")
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     site = "https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/"
