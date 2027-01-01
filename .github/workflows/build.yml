@@ -67,6 +67,7 @@ jobs:
         if: ${{ !inputs.site_only }}
         env:
           USE_TELEGRAM: "1"
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python harvest/harvest.py
       - name: Check the new catalogue is complete (never publish an empty or cut-down list)
         run: |

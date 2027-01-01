@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>کتاب پڑھیں · المکتبۃ الباسقۃ</title>
+<link rel="icon" href="favicon.svg">
+<style>
+  :root { color-scheme: light dark; --bg: #e9ebe8; --bar: #123b2c; --fg: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1b1f1d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font: 15px/1.4 system-ui, "Segoe UI", sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; align-items: center; padding: 6px 8px;
+         background: var(--bar); color: var(--fg); direction: ltr; }
+  .bar button, .bar a, .bar input { background: #ffffff1f; color: var(--fg); border: 0; border-radius: 6px;
+         padding: 6px 10px; font: inherit; text-decoration: none; cursor: pointer; }
+  .bar input { width: 4.2em; text-align: center; padding: 6px 4px; }
+  .bar .sp { flex: 1; }
+  #pages { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0 40px; }
+  .pg { background: #fff; box-shadow: 0 1px 4px #0003; position: relative; max-width: 100%; }
+  .pg canvas { display: block; width: 100%; height: 100%; }
+  #msg { text-align: center; padding: 24px 12px; color: #555; direction: rtl; }
+  @media (prefers-color-scheme: dark) { #msg { color: #bbb; } }
+  #msg a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="back" title="واپس">✕</button>
+  <button id="prev" title="پچھلا صفحہ">▲</button>
+  <input id="num" inputmode="numeric" aria-label="صفحہ نمبر"><span id="total"></span>
+  <button id="next" title="اگلا صفحہ">▼</button>
+  <span class="sp"></span>
+  <button id="out" title="چھوٹا کریں">−</button>
+  <button id="in" title="بڑا کریں">+</button>
+  <a id="dl" title="ڈاؤنلوڈ" download>⬇</a>
+</div>
+<p id="msg">کتاب کھل رہی ہے…</p>
+<div id="pages"></div>
+<script type="module">
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
+const $ = s => document.querySelector(s);
+const file = new URLSearchParams(location.search).get("file") || "";
+// only the library's own storage: this page never opens other addresses
+const ok = /^https:\/\/huggingface\.co\/datasets\/[\w.-]+\/[\w.-]+\/resolve\/main\//.test(file)
+  || file.startsWith(new URL("books/", location.href).href);
+const msg = t => { $("#msg").hidden = !t; $("#msg").innerHTML = t || ""; };
+if (window.top !== window) {   // inside a book page: this button opens the reader on its own, full size
+  $("#back").textContent = "⤢"; $("#back").title = "پوری اسکرین";
+  $("#back").onclick = () => window.open(location.href, "_blank", "noopener");
+} else $("#back").onclick = () => history.length > 1 ? history.back() : (location.href = "./");
+if (!ok) { msg("یہ لنک درست نہیں۔"); throw new Error("bad file"); }
+$("#dl").href = file + (file.includes("huggingface.co") ? "?download=true" : "");
+const direct = `<br><a href="${file.replace(/"/g, "%22")}" target="_blank" rel="noopener">کتاب براہِ راست کھولیں</a>`;
+
+let pdf, scale = 1, pages = [], current = 1;
+try {
+  const lib = await import(PDFJS + "build/pdf.min.mjs");
+  lib.GlobalWorkerOptions.workerSrc = PDFJS + "build/pdf.worker.min.mjs";
+  const task = lib.getDocument({ url: file, cMapUrl: PDFJS + "cmaps/", cMapPacked: true,
+    standardFontDataUrl: PDFJS + "standard_fonts/", disableAutoFetch: true, rangeChunkSize: 1 << 18 });
+  task.onProgress = p => { if (p.total) msg(`کتاب کھل رہی ہے… ${Math.round(p.loaded / p.total * 100)}%`); };
+  pdf = await task.promise;
+} catch (e) {
+  msg("کتاب یہاں نہیں کھل سکی۔" + direct);
+  throw e;
+}
+msg("");
+$("#total").textContent = "/ " + pdf.numPages;
+const first = (await pdf.getPage(1)).getViewport({ scale: 1 });
+const baseW = () => Math.min(innerWidth - 16, 1000);
+
+function layout() {
+  const w = baseW() * scale;
+  for (const p of pages) { p.el.style.width = w + "px"; p.el.style.height = w * p.ratio + "px"; p.done = 0; }
+  draw();
+}
+for (let i = 1; i <= pdf.numPages; i++) {
+  const el = document.createElement("div");
+  el.className = "pg"; el.dataset.n = i;
+  $("#pages").append(el);
+  pages.push({ el, n: i, ratio: first.height / first.width, done: 0 });
+}
+async function render(p) {
+  const w = baseW() * scale;
+  if (p.done === w) return;
+  p.done = w;
+  const page = await pdf.getPage(p.n);
+  const vp1 = page.getViewport({ scale: 1 });
+  if (Math.abs(vp1.height / vp1.width - p.ratio) > 0.01) { p.ratio = vp1.height / vp1.width; p.el.style.height = w * p.ratio + "px"; }
+  const vp = page.getViewport({ scale: (w / vp1.width) * Math.min(devicePixelRatio || 1, 2) });
+  const c = document.createElement("canvas");
+  c.width = vp.width; c.height = vp.height;
+  await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+  if (p.done === w) p.el.replaceChildren(c);
+}
+const seen = new Set();
+const io = new IntersectionObserver(es => {
+  for (const e of es) (e.isIntersecting ? seen.add : seen.delete).call(seen, +e.target.dataset.n);
+  draw();
+}, { rootMargin: "800px 0px" });
+function draw() {
+  const vis = [...seen].sort((a, b) => a - b);
+  for (const n of vis) render(pages[n - 1]).catch(() => null);
+  // free pages far from view, so a long book does not fill the phone's memory
+  for (const p of pages) if (p.done && !seen.has(p.n)) { p.el.replaceChildren(); p.done = 0; }
+}
+pages.forEach(p => io.observe(p.el));
+const track = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) { current = +e.target.dataset.n; $("#num").value = current; }
+}, { rootMargin: "-45% 0px -45% 0px" });
+pages.forEach(p => track.observe(p.el));
+const go = n => { n = Math.max(1, Math.min(pdf.numPages, n | 0)); pages[n - 1].el.scrollIntoView(); };
+$("#num").value = 1;
+$("#num").onchange = e => go(e.target.value);
+$("#prev").onclick = () => go(current - 1);
+$("#next").onclick = () => go(current + 1);
+const zoom = f => { const n = current; scale = Math.max(0.5, Math.min(4, scale * f)); layout(); go(n); };
+$("#in").onclick = () => zoom(1.25);
+$("#out").onclick = () => zoom(0.8);
+addEventListener("resize", () => layout());
+layout();
+</script>
+</body>
+</html>

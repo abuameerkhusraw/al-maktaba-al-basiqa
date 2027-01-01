@@ -7,3 +7,6 @@ workers_dev = true
 binding = "DB"
 database_name = "basiqa-comments"
 database_id = "afa16303-7fb2-4fd6-a54b-f65715b14952"
+
+[vars]
+TG_GROUP = "maktababasiqa"   # readers' uploads go to this Telegram group's admins for approval

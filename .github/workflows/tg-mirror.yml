@@ -1,0 +1,40 @@
+name: Telegram books to Hugging Face
+
+on:
+  schedule:
+    - cron: "40 */3 * * *"   # every 3 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: tg-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Telegram and Hugging Face clients
+        run: pip install --quiet "telethon==1.38.1" "huggingface_hub>=0.26"
+      - name: Copy new books
+        id: mirror
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_SESSION: ${{ secrets.TG_SESSION }}
+        run: python harvest/tg_mirror.py
+      - name: Rebuild the library when new books arrived
+        if: steps.mirror.outputs.new != '' && steps.mirror.outputs.new != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --repo ${{ github.repository }}

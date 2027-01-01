@@ -8,6 +8,7 @@
 //   GET  /api/me?token=           the commenter's number and badges
 
 import { ULAMA_SCHEMA, ulamaRoute } from "./ulama.js";
+import { UPLOAD_SCHEMA, uploadRoute } from "./uploads.js";
 
 const SITES = { maktaba: "المکتبۃ الباسقۃ", videos: "Ahl-e-Sunnat Video Library" };
 const ORIGINS = ["https://abuameerkhusraw.github.io", "http://localhost:8000", "http://127.0.0.1:8000"];
@@ -37,7 +38,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS c_user ON comments (user_num)`,
 ];
 let ready = null;
-const setup = db => ready || (ready = db.batch([...SCHEMA, ...ULAMA_SCHEMA].map(s => db.prepare(s)))
+const setup = db => ready || (ready = db.batch([...SCHEMA, ...ULAMA_SCHEMA, ...UPLOAD_SCHEMA].map(s => db.prepare(s)))
   .then(() => db.prepare(`ALTER TABLE comments ADD COLUMN source TEXT`).run().catch(() => null))   // column for the source check
   .catch(e => { ready = null; throw e; }));
 
@@ -208,7 +209,11 @@ export default {
         const r = await ulamaRoute(req, env, url, (data, status, cache) => json(req, data, status, cache));
         if (r) return r;
       }
-      if (url.pathname === "/") return new Response("Basiqa comments service v3 (limit 15/10min, ulama login, source check). Public comments: /api/comments.json\n",
+      if (url.pathname.startsWith("/api/upload") || url.pathname.startsWith("/api/tg/")) {
+        const r = await uploadRoute(req, env, url, (data, status, cache) => json(req, data, status, cache));
+        if (r) return r;
+      }
+      if (url.pathname === "/") return new Response("Basiqa comments service v4 (uploads) (limit 15/10min, ulama login, source check). Public comments: /api/comments.json\n",
         { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       return json(req, { error: "not_found" }, 404);
     } catch (e) {

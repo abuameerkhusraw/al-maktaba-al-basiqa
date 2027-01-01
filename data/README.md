@@ -25,6 +25,13 @@ Public Telegram channels whose book posts (PDF/Word/EPUB) are listed, read from 
 `https://t.me/s/<channel>`. The `maslak` column is a note only: a book gets a maslak from a matched
 author, never from the channel. Groups and private channels have no public preview and cannot be listed.
 
+## telegram-mirror.csv, telegram-topics.csv, huggingface.json
+Telegram groups/channels whose book files are copied to the library's public Hugging Face dataset
+(`harvest/tg_mirror.py`, workflow `tg-mirror.yml`) and read in the site's own reader. `mirror=1` copies
+the chat; the bot must be a member (admin) there. `maslak` is used only when no author is matched.
+Rekhta books are never copied. `telegram-topics.csv` gives a fann to a topic name of the group.
+`huggingface.json` names the dataset (`user/name`); empty = `<token's user>/al-maktaba-al-basiqa`.
+
 ## scribd.csv
 Scribd documents added by hand, one a row: the document address (`https://www.scribd.com/document/<number>/...`),
 title, author, language (`ur` or `ar`), fann and maslak (both optional). Scribd's rules do not let a

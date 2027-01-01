@@ -42,6 +42,7 @@
       <button data-ui="en" lang="en">English</button>
     </div>
     <div class="theme-row"><button class="theme-btn" type="button" aria-pressed="false"></button></div>
+    <div class="theme-row" data-upload="1" hidden><button class="theme-btn" type="button">➕ کتاب شامل کریں</button></div>
     <nav class="side-list" id="langTabs" role="tablist"></nav>
     <nav class="side-list" id="sideSaved"></nav>
     <h4 class="side-h" data-t="maslak"></h4>
@@ -98,7 +99,7 @@
     <footer class="foot">
       <p data-t="footer"></p>
       <p data-t="copyright"></p>
-      <p><a id="feedbackLink" href="#" data-comments="1" data-t="contact"></a> · <span id="updated"></span></p>
+      <p><a id="feedbackLink" href="#" data-comments="1" data-t="contact"></a> · <span data-upload="1" hidden><a href="#">کتاب شامل کریں</a> · </span><span id="updated"></span></p>
     </footer>
   </div>
   <nav class="m-nav" id="mNav">
@@ -111,6 +112,7 @@
 </div>
 <script src="comments.js"></script>
 <script src="ulama.js"></script>
+<script src="upload.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
