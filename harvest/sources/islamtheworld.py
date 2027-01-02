@@ -13,6 +13,12 @@ from .common import get
 SITE = "https://www.islamtheworldreligion.com/"
 PAGE = SITE + "books.php"
 ARABIC_SCRIPT = re.compile(r"[\u0600-\u06FF]")
+# Every book here is Peer Saien Ghulam Rasool Qasmi's (his name is on each cover, checked 2 Jan 2027),
+# except these two: «دلائل الخیرات» is Imam al-Jazuli's (Qasmi sahab's translation) and «صراط الطالبین»
+# is Hazrat Sayed Muhammad Yaseen Shah's. Matched by the PDF's file name.
+AUTHOR_UR = "پیر غلام رسول قاسمی"   # data/authors.csv shows it under its display name
+AUTHOR_EN = "Ghulam Rasool Qasmi"   # as the English covers write it
+NOT_QASMI = re.compile(r"dalail ul kharaat|siraat ut talebeen", re.I)
 # category name on the site -> fann key (None: the title decides)
 CATEGORIES = {
     "قرآن و سنت": None,
@@ -69,11 +75,13 @@ def harvest():
         stem = urllib.parse.unquote(pdf.rsplit("/", 1)[-1])[:-4]
         name = re.sub(r"[-_]*watermark.*$|\s*\(\d+\)$", "", stem, flags=re.I).strip()
         title = title or name
+        lang = "en" if pdf in english else language_of(title, pdf)
+        author = "" if NOT_QASMI.search(stem) else (AUTHOR_EN if lang == "en" else AUTHOR_UR)
         out.append({
             "id": "itwr:" + re.sub(r"\W+", "-", stem.lower()).strip("-")[:80],
             "title": title,
             "alt_title": name,
-            "author": "",
+            "author": author,
             "genre": "",
             "description": "",
             "fann": fann_of.get(pdf, ""),
@@ -82,7 +90,7 @@ def harvest():
             "page": PAGE,
             "pdf": pdf,
             "reader": pdf,
-            "lang": "en" if pdf in english else language_of(title, pdf),
+            "lang": lang,
             "year": "",
         })
     return out
