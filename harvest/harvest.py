@@ -145,6 +145,30 @@ def load_corrections():
         return {r["identifier"].strip(): r for r in csv.DictReader(f) if r.get("identifier", "").strip()}
 
 
+def load_ai_fixes():
+    """Automatic fixes from the free AI check of each book's pages (data/ai-checked.csv, harvest/enrich.py):
+    only rows whose decision starts with "auto"; review rows change nothing."""
+    path = os.path.join(ROOT, "data", "ai-checked.csv")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["identifier"]: r for r in csv.DictReader(f) if r.get("decision", "").startswith("auto")}
+
+
+def apply_ai(r, fix, authors):
+    if not fix:
+        return
+    if fix.get("author"):
+        r[2] = fix["author"][:120]
+        a = next((x for x in authors if x["display"] == fix["author"]), None)
+        if a and a["death"]:
+            r[5] = century_of(a["death"])
+    if fix.get("fann"):
+        r[3] = fix["fann"]
+    if fix.get("maslak") and not r[4]:
+        r[4] = fix["maslak"]
+
+
 ARABIC_SCRIPT = re.compile(r"[\u0600-\u06FF]")
 
 
@@ -350,6 +374,7 @@ def main():
     uploaders = load_uploaders()
     titles_ur = load_titles()
     corrections = load_corrections()
+    ai_fixes = load_ai_fixes()
     ulama_key = ulama_pubkey()
     meta = {"updated": time.strftime("%Y-%m-%d"), "languages": {}, "fann": FANN_LABELS, "maslak": MASLAK_LABELS}
     meta["authors"] = {a["display"]: {"maslak": a["maslak"], "death": a["death"]} for a in authors}
@@ -546,6 +571,8 @@ def main():
                     r[10] = r[10] or r[1]
                     r[1] = name
         for r in records:
+            # the free AI check of the book's own pages (harvest/enrich.py), then the hand corrections
+            apply_ai(r, ai_fixes.get(r[0]), authors)
             fix = corrections.get(r[0])
             if not fix:
                 continue

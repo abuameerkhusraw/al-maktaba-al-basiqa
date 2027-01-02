@@ -1,0 +1,53 @@
+name: AI check of book contents (author, fann, maslak)
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"   # every 3 hours; each free model's daily limit spreads the work over days
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Books to read in this run"
+        default: "120"
+      ids:
+        description: "Only these book identifiers (comma separated), optional"
+        default: ""
+  push:
+    branches: [main]
+    paths: ["harvest/enrich.py", ".github/workflows/enrich.yml"]
+
+permissions:
+  contents: write
+  models: read
+
+concurrency:
+  group: enrich
+  cancel-in-progress: false
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install OCR (Urdu, Arabic) and PDF tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-urd tesseract-ocr-ara poppler-utils >/dev/null
+      - name: Read books and check their categories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          # a push (a change to this tool) runs a small test batch
+          LIMIT: ${{ github.event_name == 'push' && '20' || inputs.limit || '120' }}
+          IDS: ${{ inputs.ids }}
+        run: python harvest/enrich.py
+      - name: Save the results
+        run: |
+          git config user.name "basiqa-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ai-checked.csv data/ai-report.md
+          git diff --cached --quiet && exit 0
+          git commit -q -m "AI check of book contents: $(grep -o 'Last run: [^,]*, [0-9]* books' data/ai-report.md)"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
+          exit 1
