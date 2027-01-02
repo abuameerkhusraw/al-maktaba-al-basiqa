@@ -1,6 +1,6 @@
 # AI categorization report
 
-Last run: 2027-01-02 11:37 UTC, 0 books.
+Last run: 2027-01-02 11:45 UTC, 0 books.
 
 | | this run | all |
 |---|---|---|
