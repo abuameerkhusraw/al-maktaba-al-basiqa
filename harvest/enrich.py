@@ -439,5 +439,22 @@ def main():
     print(f"done: {len(run_ids)} books")
 
 
+def merge(ours_checked, ours_found):
+    """After another run changed the result files: add this run's rows on top of theirs."""
+    import discover
+    rows = load_checked()
+    with open(ours_checked, encoding="utf-8") as f:
+        rows.update({r["identifier"]: r for r in csv.DictReader(f)})
+    save_checked(rows)
+    if ours_found and os.path.exists(ours_found):
+        found = discover.load()
+        with open(ours_found, encoding="utf-8") as f:
+            found.update({r["identifier"]: r for r in csv.DictReader(f)})
+        discover.save(found)
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["merge"]:
+        merge(*sys.argv[2:4])
+    else:
+        main()

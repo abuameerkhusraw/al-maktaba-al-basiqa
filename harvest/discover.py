@@ -4,10 +4,10 @@ For every fann (data: classify.FANN_RULES) and language, search archive.org for 
 subject names that fann and that the library does not list yet (the daily build keeps only the most
 read uploads). Each new book is read and checked like in harvest/enrich.py. It joins the library only
 when its author is a listed author of data/authors.csv whose name is in the book (so its maslak is
-known); a non-Sunni author's book then goes to the ulama-only section as usual. Every other find waits
+known); a non-Sunni author's book then goes only to the ulama-only section, as for every book. Every other find waits
 in data/discovered.csv with status "review" and is not shown.
 
-Results: data/discovered.csv (status "public" rows are added by harvest.py and harvest/quick.py) and
+Results: data/discovered.csv (status "added" rows are added by harvest.py and harvest/quick.py) and
 the AI check of each find in data/ai-checked.csv. Environment: PER_FANN (new books per fann and
 language in a run), LANGS (ur,ar), CATALOGUE, MAX_RUN (books per run).
 """
@@ -110,7 +110,7 @@ def main():
         new_author = d[2] or (author if a is not None and d[4] else "")
         new_maslak = d[4] or ""
         if new_author and new_maslak and d[0] == "auto":
-            status, reason = "public", ""
+            status, reason = "added", ""
         else:
             status = "review"
             reason = d[1] or ("no listed author found in the book" if not new_author else "maslak not known")
@@ -125,14 +125,14 @@ def main():
                           "ai_maslak": str(ans.get("maslak") or ""), "ai_lang": str(ans.get("language") or "")[:5],
                           "ai_role": str(ans.get("role") or "")[:20], "confidence": str(ans.get("confidence") or ""),
                           "evidence": str(ans.get("evidence") or "")[:200], "text_from": src, "model": model,
-                          "decision": "auto" if status == "public" else "review", "reason": "found by search; " + reason,
-                          "author": new_author, "fann": fann if status == "public" else "", "maslak": new_maslak,
+                          "decision": "auto" if status == "added" else "review", "reason": "found by search; " + reason,
+                          "author": new_author, "fann": fann if status == "added" else "", "maslak": new_maslak,
                           "checked": rec["checked"]}
         E.save_checked(checked)
         run_ids.append(ident)
         print(f"  {status:7} {lang} {key:12} {ident[:45]:45} {rec['author'][:30]} {rec['maslak']} {reason[:60]}")
     save(found)
-    pub = sum(1 for i in run_ids if found[i]["status"] == "public")
+    pub = sum(1 for i in run_ids if found[i]["status"] == "added")
     print(f"done: {len(run_ids)} new books read, {pub} added, {len(run_ids) - pub} held for review")
 
 
@@ -140,7 +140,7 @@ def rows_for(lang, have):
     """Library rows for this language's public finds that the library does not list yet."""
     out = []
     for r in load().values():
-        if r.get("status") != "public" or r["lang"] != lang or r["identifier"] in have:
+        if r.get("status") not in ("added", "public") or r["lang"] != lang or r["identifier"] in have:
             continue
         wk = work_key(r["title"])
         out.append([r["identifier"], r["title"][:200], r["author"][:120], r["fann"], r["maslak"],
