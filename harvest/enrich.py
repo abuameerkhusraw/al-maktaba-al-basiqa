@@ -23,6 +23,7 @@ Environment: LIMIT (books per run), LANGS (ur,ar), IDS (comma list, only these),
 the live site/data folder), MIN_GAP (seconds between calls to one model).
 """
 import csv
+import gzip
 import json
 import os
 import re
@@ -200,12 +201,21 @@ class AI:
                     "messages": [{"role": "user", "content": prompt}]}
             if prov == "github" and model.startswith("openai/"):
                 body["response_format"] = {"type": "json_object"}
-            req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={
-                "Authorization": "Bearer " + key, "Content-Type": "application/json", **UA})
+            headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json", **UA}
+            if prov == "github":
+                headers.update({"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
+            req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
             self.last[model] = time.time()
             try:
                 with urllib.request.urlopen(req, timeout=90) as r:
-                    out = json.load(r)["choices"][0]["message"]["content"]
+                    raw = r.read()
+                if r.headers.get("Content-Encoding") == "gzip":
+                    raw = gzip.decompress(raw)
+                try:
+                    out = json.loads(raw)["choices"][0]["message"]["content"] or ""
+                except (ValueError, KeyError, IndexError, TypeError):
+                    print(f"    {model}: unexpected answer {r.status} {raw[:200]!r}")
+                    continue
             except urllib.error.HTTPError as e:
                 msg = e.read()[:300].decode("utf-8", "ignore")
                 print(f"    {model}: HTTP {e.code} {msg[:160]}")
