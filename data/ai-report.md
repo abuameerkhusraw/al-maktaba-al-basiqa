@@ -1,27 +1,45 @@
 # AI categorization report
 
-Last run: 2027-01-02 12:34 UTC, 12 books.
+Last run: 2027-01-02 13:30 UTC, 30 books.
 
 | | this run | all |
 |---|---|---|
-| changed automatically | 0 | 0 |
-| changed, with a point to review | 4 | 4 |
-| review only (nothing changed) | 5 | 13 |
-| nothing to change | 3 | 4 |
+| changed automatically | 3 | 12 |
+| changed, with a point to review | 7 | 11 |
+| review only (nothing changed) | 11 | 33 |
+| nothing to change | 9 | 13 |
 | no readable text | 0 | 0 |
 | could not be read | 0 | 0 |
 
 ## This run
 
-- `bensaoud_gmail_20170308_0721` مصحف التجويد الملون — **review**  · new author «عبدالرزاق», AI thinks ahlesunnat
-- `tasawufwrdoud` مجموع كتب في التصوف وفي الردود على الشبهات — **review**  · new author «سيدنا السيد احمد بن إدريس», AI thinks ahlesunnat
-- `maktabatul-fatih-turkey-01` مكتبة الفاتح تركيا 01 — **same**  
-- `EQuran00003` القرآن الكريم - للموبايلات — **same**  
-- `maleky` مكتبة محمد علوي المالكي — **auto+review** fann → azkar · new author «السيد محمد بن علوي المالكي الحسني», AI thinks ahlesunnat
-- `indun` كتب اسلامية باللغة الاندونيسية — **auto+review** fann → tafsir · new author «Muhammad Ahmad Mu'abbad», AI thinks ahlesunnat
-- `raqaeeq` مجموع كتب في التصوف والرقائق — **auto+review** author → امام غزالی, maslak → ahlesunnat · AI fann sharh_hadith, library tasawwuf
-- `osouleddine` مجموع كتب في العقيدة الأشعرية والماتردية — **review**  · new author «علامة الضياء», AI thinks ahlesunnat
-- `EQuran00001` مصحف المدينة النبوية باللون الأخضر — **same**  
-- `tfseer_manar` تفسير المنار — **review**  · new author «محمد رشيد رضا», AI thinks ahlesunnat
-- `alcha3rani` مكتبة عبد الوهاب الشعراني — **auto+review** fann → tasawwuf · new author «عبد الوهاب الشعراني», AI thinks ahlesunnat
-- `salate3lanabi` مجموع كتب في فضائل الصلاة على النبي صلى الله عليه وسلم — **review**  · new author «أبي الحسن البكري المصري», AI thinks ahlesunnat; AI fann fatawa, library fiqh
+- `maktabatul-fatih-turkey-04` مكتبة الفاتح تركيا — **same**  
+- `McGillLibrary-131812-5180` Shams al-maʻārif al-kubrá wa-laṭāʼif al-ʻawārif — **auto+review** fann → tasawwuf · new author «Būnī, Aḥmad ibn ʻAlī», AI thinks ahlesunnat
+- `Md_Saif_Khan_Misbahi_20181014_1703` شرح فارسی کی پہلی — **same**  
+- `quran-shareef-with-urdu-translation` Quran Shareef with translation — **review**  · new author «Muhammad Tahir-ul-Qadri», AI thinks ahlesunnat; AI fann tafsir, library quran; AI language ur
+- `QuranMajeed-15Lines-PakistaniPrint` قرآن مجید (15 سطری، پاکستانی طباعت) — **same**  
+- `Quran_Tahajud` مصحف التهجد مع التفصيل الموضوعي لآيات القرآن الكريم بالترميز اللوني لل — **same**  
+- `AboutIslamInEnglish_20151119` About Islam Lesson in English — **auto+review** fann → fiqh · AI names listed author محمد تقی عثمانی but the name is not in the text; AI language ur
+- `tahrer_tanwer` تفسير التحرير والتنوير — **review**  · new author «محمد الطاهر بن عاشور», AI thinks ahlesunnat
+- `qaradawi.net` كتب الشيخ يوسف القرضاوي — **review**  · new author «يوسف القرضاوي», AI thinks ahlesunnat; AI fann aqaid, library fiqh
+- `RiazUsSaliheen-UrduTarjamahByShaykhShamsuddin` ریاض الصالحین (اردو ترجمہ) — **auto** maslak → ahlesunnat 
+- `1_20200321_20200321_1433` تسہیل الوقایہ شرح اردو شرح الوقایہ — **auto+review** fann → fiqh · new author «امام مولا ناغار», AI thinks ahlesunnat; AI language ur
+- `20210728_20210728_1705` بطاقات سور القرآن للموقع — **review**  · new author «ياسر إسماعيل راضي», AI thinks ahlesunnat; AI fann azkar, library quran
+- `RozaTulAdabSharahFaizUlAdab` روضة الادب شرح فیض الادب اول — **review**  · new author «مولانا مفتی محمد بدر الدین قادری رضوی», AI thinks ahlesunnat; AI fann sharh_hadith, library fiqh; AI language ur
+- `Maktaba-Urdu-Fatawa` مکتبہ اردو فتاویٰ — **review**  · new author «مفتی عبدالحق», AI thinks ahlesunnat
+- `Benseddiq` المكتبة الغمارية — **auto** fann → fatawa 
+- `holy-quran-beautiful-arabic-text` Holy Quran with beautiful text and large font size — **same**  
+- `quran-urdu-translation-tafsir` قرآن اردو ترجمہ و تفسير — **same**  
+- `abdelhalimmahmoud` مكتبة عبد الحليم محمود — **auto+review** fann → fatawa · new author «کناوی», AI thinks ahlesunnat; AI language ur
+- `maktabah-amujah-zadah-hussain-01` مكتبة عموجه زاده حسين تركيا — **review**  · new author «Maktabah Amujah Zadah Hussain Turkey»
+- `mawsoat_fikh_pdfbook_ara` الموسوعة الفقهية - الكويت — **review**  · new author «وزارة الأوقاف والشئون الإسلامية الكويت», AI thinks ahlesunnat
+- `maktabah-haji-mahmood-10` مكتبة حاجي محمود تركيا — **auto+review** fann → sharh_hadith · new author «عبد الطيم خان», AI thinks ahlesunnat; AI language ur
+- `alnabahani` مكتبة يوسف النبهاني — **auto+review** fann → azkar · new author «يوسف بن إسماعيل النبهاني», AI thinks ahlesunnat
+- `EnglishislamicBooks_MAE` English Islamic — **review**  · new author «Dr. Shehnaz Shaikh», AI thinks ahlesunnat; AI fann azkar, library fiqh; AI language ur
+- `Ashful-Insha-2` اشرف الانشاء شرح معلم الانشاء — **review**  · new author «اشرف الانشاء», AI thinks ahlesunnat
+- `myquranpak` and Video — **review**  · new author «Abdullah», AI thinks ahlesunnat; AI language ur
+- `Elkawthari` مكتبة محمد زاهد الكوثري رحمه الله — **auto+review** fann → tareekh · new author «محمد أبو زهرة», AI thinks ahlesunnat
+- `cboua` مجموعۂ احادیث — **same**  
+- `rabieaa243724372437247247247` مصحف القرآن مكتوب ب الخط الملون الكبير جدا مجزأ مقسم أجزاء نسخة كويتية — **same**  
+- `mghtrazi` مفاتيح الغيب (تفسير الرازي — **auto** author → امام فخر الدین رازی, maslak → ahlesunnat 
+- `maktabah-haji-mahmood-11` مكتبة حاجي محمود تركيا — **same**  
