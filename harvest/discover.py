@@ -83,8 +83,8 @@ def main():
     todo = todo[:MAX_RUN]
     run_ids = []
     for lang, key, it in todo:
-        if not ai.alive():
-            print("every free model is used up for now; the next run carries on")
+        if not ai.alive() or time.time() - E.START > 2 * E.BUDGET:
+            print("time or free AI allowance used up for this run; the next run carries on")
             break
         ident = it["identifier"]
         title = clean_title(H.first(it.get("title")).strip()) or H.first(it.get("title")).strip()
@@ -101,7 +101,7 @@ def main():
             found[ident] = rec
             continue
         prompt = E.PROMPT.format(fanns=", ".join(E.FANN_LABELS), maslaks=", ".join(E.MASLAKS), title=title,
-                                 author=author or "-", details=details[:1500] or "-", text=text or "-")
+                                 author=author or "-", details=details[:1000] or "-", text=text or "-")
         ans, model = ai.ask(prompt)
         if ans is None:
             continue

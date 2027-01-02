@@ -44,11 +44,13 @@ ROOT = H.ROOT
 CHECKED = os.path.join(ROOT, "data", "ai-checked.csv")
 REPORT = os.path.join(ROOT, "data", "ai-report.md")
 CATALOGUE = os.environ.get("CATALOGUE", "https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/data")
-LIMIT = int(os.environ.get("LIMIT") or "120")
+LIMIT = int(os.environ.get("LIMIT") or "400")
 LANGS = [x for x in (os.environ.get("LANGS") or "ur,ar").split(",") if x]
 IDS = [x.strip() for x in (os.environ.get("IDS") or "").split(",") if x.strip()]
 MIN_GAP = float(os.environ.get("MIN_GAP") or "46")
 MAX_PDF = 80 * 1024 * 1024
+BUDGET = float(os.environ.get("BUDGET_MIN") or "28") * 60   # minutes of reading per run; the next run carries on
+START = time.time()
 UA = {"User-Agent": "al-maktaba-al-basiqa-enrich/1.0 (free Islamic library catalogue)"}
 FIELDS = ["identifier", "lang", "title", "old_author", "old_fann", "old_maslak", "ai_author", "ai_role", "ai_fann",
           "ai_maslak", "ai_lang", "confidence", "evidence", "text_from", "model", "decision", "reason",
@@ -78,7 +80,7 @@ def _good(text):
     return letters >= 300 and (not words or long_ok / len(words) > 0.7)
 
 
-def _clean(text, n=3800):
+def _clean(text, n=3000):
     lines = [re.sub(r"\s+", " ", ln).strip() for ln in text.splitlines()]
     lines = [ln for ln in lines if len(re.findall(r"\w", ln)) >= 3]
     return "\n".join(lines)[:n]
@@ -191,7 +193,9 @@ class AI:
     def __init__(self):
         self.models = []
         if os.environ.get("GROQ_API_KEY"):
-            for m in ("llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"):
+            # each model has its own free daily allowance; when one is used up the next one answers
+            for m in ("meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b", "openai/gpt-oss-120b",
+                      "llama-3.3-70b-versatile", "meta-llama/llama-4-maverick-17b-128e-instruct", "llama-3.1-8b-instant"):
                 self.models.append(("groq", m, "https://api.groq.com/openai/v1/chat/completions", os.environ["GROQ_API_KEY"]))
         # Pollinations: a free public AI service that needs no key or account: one answer every 45 seconds
         self.models.append(("pollinations", "openai", "https://text.pollinations.ai/openai", ""))
@@ -245,13 +249,19 @@ class AI:
                 self.dead.add(model)
                 return None
             msg = e.read()[:300].decode("utf-8", "ignore")
-            print(f"    {model}: HTTP {e.code} {msg[:160]}")
+            if not re.search(r"[Rr]etry after|try again in", msg):
+                print(f"    {model}: HTTP {e.code} {msg[:160]}")
             if e.code in (401, 403, 404):
                 self.dead.add(model)   # not available: try the next model
             elif e.code in (402, 413, 429) or "limit" in msg.lower():
-                m = re.search(r"[Rr]etry after (\d+)", msg)
-                if m and int(m.group(1)) <= 120:
-                    return float(m.group(1)) + 1
+                if re.search(r"per day|\bTPD\b|\bRPD\b", msg):
+                    self.dead.add(model)   # this model's free daily allowance is used up
+                    return None
+                m = re.search(r"[Rr]etry after (\d+)|try again in (?:(\d+)m)?([\d.]+)s", msg)
+                if m:
+                    sec = float(m.group(1) or 0) + 60 * float(m.group(2) or 0) + float(m.group(3) or 0)
+                    if sec <= 120:
+                        return sec + 1
                 self.fails[model] = self.fails.get(model, 0) + 1
                 if self.fails[model] >= 3:
                     self.dead.add(model)   # used up for today: the next run carries on
@@ -402,10 +412,15 @@ def main():
         except Exception as e:
             return item, None, str(e)[:200]
 
-    with ThreadPoolExecutor(4) as pool:
-        for (lang, row), got, err in pool.map(fetch, todo):
-            if not ai.alive():
-                print("every free model is used up for now; the next run carries on")
+    def fetched():   # read 8 books at a time, so a stopped run does not wait for books it will not use
+        with ThreadPoolExecutor(4) as pool:
+            for i in range(0, len(todo), 8):
+                yield from pool.map(fetch, todo[i:i + 8])
+
+    if True:
+        for (lang, row), got, err in fetched():
+            if not ai.alive() or time.time() - START > BUDGET:
+                print("time or free AI allowance used up for this run; the next run carries on")
                 break
             rec = {"identifier": row[0], "lang": lang, "title": row[1][:200], "old_author": row[2], "old_fann": row[3],
                    "old_maslak": row[4], "checked": time.strftime("%Y-%m-%d")}
@@ -418,7 +433,7 @@ def main():
                     rec.update(decision="notext")
                 else:
                     prompt = PROMPT.format(fanns=", ".join(FANN_LABELS), maslaks=", ".join(MASLAKS), title=row[1],
-                                           author=row[2] or "-", details=details[:1500] or "-", text=text or "-")
+                                           author=row[2] or "-", details=details[:1000] or "-", text=text or "-")
                     ans, model = ai.ask(prompt)
                     if ans is None:   # not recorded: tried again in a later run
                         if not ai.alive():

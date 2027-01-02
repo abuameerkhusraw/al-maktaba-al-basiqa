@@ -43,7 +43,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           # a push (a change to this tool) runs a small test batch
-          LIMIT: ${{ github.event_name == 'push' && '12' || inputs.limit || '40' }}
+          LIMIT: ${{ github.event_name == 'push' && '12' || inputs.limit || '400' }}
           IDS: ${{ inputs.ids }}
         run: python harvest/enrich.py
       - name: Look for new books in every fann on archive.org
@@ -51,7 +51,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           LANGS: ${{ github.event_name == 'push' && 'ur' || 'ur,ar' }}
-          PER_FANN: ${{ github.event_name == 'push' && '1' || inputs.per_fann || '1' }}
+          PER_FANN: ${{ github.event_name == 'push' && '1' || inputs.per_fann || '3' }}
         run: python harvest/discover.py
       - name: Save the results
         run: |
