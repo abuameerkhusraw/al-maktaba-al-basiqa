@@ -15,8 +15,8 @@ goes to the owner's review list and changes nothing.
 Results: data/ai-checked.csv (every book read; decision "auto" rows are applied by harvest.py and
 harvest/quick.py before the hand corrections in data/corrections.csv) and data/ai-report.md.
 
-Free AI, in this order: Groq (secret GROQ_API_KEY, if set), then GitHub Models (the workflow's own
-GITHUB_TOKEN with "models: read", no key needed). Each model has a daily limit; when every model is
+Free AI, in this order: Groq (secret GROQ_API_KEY, if set), then Pollinations (free, no key), then
+Hugging Face's small free allowance (HF_TOKEN). Each model has a daily limit; when every model is
 used up the run stops and the next run carries on.
 
 Environment: LIMIT (books per run), LANGS (ur,ar), IDS (comma list, only these), CATALOGUE (base URL of
@@ -47,7 +47,7 @@ CATALOGUE = os.environ.get("CATALOGUE", "https://abuameerkhusraw.github.io/al-ma
 LIMIT = int(os.environ.get("LIMIT") or "120")
 LANGS = [x for x in (os.environ.get("LANGS") or "ur,ar").split(",") if x]
 IDS = [x.strip() for x in (os.environ.get("IDS") or "").split(",") if x.strip()]
-MIN_GAP = float(os.environ.get("MIN_GAP") or "4.5")
+MIN_GAP = float(os.environ.get("MIN_GAP") or "16")
 MAX_PDF = 80 * 1024 * 1024
 UA = {"User-Agent": "al-maktaba-al-basiqa-enrich/1.0 (free Islamic library catalogue)"}
 FIELDS = ["identifier", "lang", "title", "old_author", "old_fann", "old_maslak", "ai_author", "ai_role", "ai_fann",
@@ -193,29 +193,29 @@ class AI:
         if os.environ.get("GROQ_API_KEY"):
             for m in ("llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"):
                 self.models.append(("groq", m, "https://api.groq.com/openai/v1/chat/completions", os.environ["GROQ_API_KEY"]))
-        if os.environ.get("GITHUB_TOKEN"):
-            for m in ("openai/gpt-4.1-mini", "openai/gpt-4o-mini", "meta/Llama-3.3-70B-Instruct", "mistral-ai/mistral-small-2503"):
-                self.models.append(("github", m, "https://models.github.ai/inference/chat/completions", os.environ["GITHUB_TOKEN"]))
-            for m in ("gpt-4o-mini", "Meta-Llama-3.1-70B-Instruct"):   # the older address of the same service
-                self.models.append(("azure", m, "https://models.inference.ai.azure.com/chat/completions", os.environ["GITHUB_TOKEN"]))
-        self.dead, self.last = set(), {}
+        # Pollinations: a free public AI service that needs no key or account (slow: one call every ~15 s)
+        for m in ("openai", "mistral"):
+            self.models.append(("pollinations", m, "https://text.pollinations.ai/openai", ""))
+        if os.environ.get("HF_TOKEN"):   # Hugging Face's small free monthly allowance, last
+            self.models.append(("hf", "Qwen/Qwen2.5-72B-Instruct", "https://router.huggingface.co/v1/chat/completions", os.environ["HF_TOKEN"]))
+        self.dead, self.last, self.fails = set(), {}, {}
 
     def ask(self, prompt):
         for prov, model, url, key in self.models:
             if model in self.dead:
                 continue
-            wait = self.last.get(model, 0) + MIN_GAP - time.time()
+            wait = self.last.get(prov, 0) + (MIN_GAP if prov == "pollinations" else 2.5) - time.time()
             if wait > 0:
                 time.sleep(wait)
             body = {"model": model, "temperature": 0, "max_tokens": 400,
                     "messages": [{"role": "user", "content": prompt}]}
-            if (prov == "github" and model.startswith("openai/")) or model == "gpt-4o-mini":
+            if prov == "pollinations":
                 body["response_format"] = {"type": "json_object"}
-            headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json", **UA}
-            if prov == "github":
-                headers.update({"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
+            headers = {"Content-Type": "application/json", **UA}
+            if key:
+                headers["Authorization"] = "Bearer " + key
             req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
-            self.last[model] = time.time()
+            self.last[prov] = time.time()
             try:
                 with NO_REDIRECT.open(req, timeout=90) as r:
                     raw = r.read()
@@ -225,6 +225,9 @@ class AI:
                     out = json.loads(raw)["choices"][0]["message"]["content"] or ""
                 except (ValueError, KeyError, IndexError, TypeError):
                     print(f"    {model}: unexpected answer {r.status} {raw[:200]!r}")
+                    self.fails[model] = self.fails.get(model, 0) + 1
+                    if self.fails[model] >= 3:
+                        self.dead.add(model)
                     continue
             except urllib.error.HTTPError as e:
                 if e.code in (301, 302, 303, 307, 308):
@@ -233,8 +236,13 @@ class AI:
                     continue
                 msg = e.read()[:300].decode("utf-8", "ignore")
                 print(f"    {model}: HTTP {e.code} {msg[:160]}")
-                if e.code in (401, 403, 404, 413, 429) or "limit" in msg.lower():
-                    self.dead.add(model)   # used up for today (or not available): try the next model
+                if e.code in (401, 403, 404):
+                    self.dead.add(model)   # not available: try the next model
+                elif e.code in (402, 413, 429) or "limit" in msg.lower():
+                    self.fails[model] = self.fails.get(model, 0) + 1
+                    if self.fails[model] >= 5:
+                        self.dead.add(model)   # used up for today: the next run carries on
+                    time.sleep(20)
                 continue
             except Exception as e:
                 print(f"    {model}: {e}")
@@ -243,6 +251,7 @@ class AI:
             m = re.search(r"\{.*\}", out, re.S)
             if m:
                 try:
+                    self.fails[model] = 0
                     return json.loads(m.group(0)), model
                 except ValueError:
                     pass
@@ -368,7 +377,7 @@ def main():
     authors, uploaders = H.load_authors(), H.load_uploaders()
     ai = AI()
     if not ai.models:
-        sys.exit("no free AI available: set GROQ_API_KEY or run in GitHub Actions with models: read")
+        sys.exit("no free AI available")
     print(f"{len(todo)} books to read; models: {[m for _, m, _, _ in ai.models]}")
     run_ids = []
 
