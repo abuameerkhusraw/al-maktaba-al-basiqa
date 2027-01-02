@@ -21,7 +21,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import enrich as E  # noqa: E402
 import harvest as H  # noqa: E402
-from classify import FANN_RULES, clean_title, is_generic, work_key, century_of  # noqa: E402
+from classify import FANN_RULES, clean_title, detect_fann, is_generic, work_key, century_of  # noqa: E402
 
 FOUND = os.path.join(H.ROOT, "data", "discovered.csv")
 COLS = ["identifier", "lang", "title", "author", "fann", "maslak", "century", "downloads", "year", "status",
@@ -106,7 +106,9 @@ def main():
         if ans is None:
             continue
         d = E.decide(row, lang, details, text, ans, authors, uploaders)
-        fann = d[3] or (ans.get("fann") if ans.get("fann") in E.FANN_LABELS else "") or key
+        # the fann the book was found under (its title or subject names it) is surer than the AI's
+        title_fann = detect_fann(title, " ".join(map(str, it.get("subject") or [])) if isinstance(it.get("subject"), list) else str(it.get("subject") or ""))
+        fann = title_fann if title_fann != "other" else key
         new_author = d[2] or (author if a is not None and d[4] else "")
         new_maslak = d[4] or ""
         if new_author and new_maslak and d[0] == "auto":
