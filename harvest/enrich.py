@@ -179,6 +179,14 @@ First pages:
 {text}"""
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None   # a redirected POST would turn into a GET and lose the question
+
+
+NO_REDIRECT = urllib.request.build_opener(_NoRedirect)
+
+
 class AI:
     def __init__(self):
         self.models = []
@@ -188,6 +196,8 @@ class AI:
         if os.environ.get("GITHUB_TOKEN"):
             for m in ("openai/gpt-4.1-mini", "openai/gpt-4o-mini", "meta/Llama-3.3-70B-Instruct", "mistral-ai/mistral-small-2503"):
                 self.models.append(("github", m, "https://models.github.ai/inference/chat/completions", os.environ["GITHUB_TOKEN"]))
+            for m in ("gpt-4o-mini", "Meta-Llama-3.1-70B-Instruct"):   # the older address of the same service
+                self.models.append(("azure", m, "https://models.inference.ai.azure.com/chat/completions", os.environ["GITHUB_TOKEN"]))
         self.dead, self.last = set(), {}
 
     def ask(self, prompt):
@@ -199,7 +209,7 @@ class AI:
                 time.sleep(wait)
             body = {"model": model, "temperature": 0, "max_tokens": 400,
                     "messages": [{"role": "user", "content": prompt}]}
-            if prov == "github" and model.startswith("openai/"):
+            if (prov == "github" and model.startswith("openai/")) or model == "gpt-4o-mini":
                 body["response_format"] = {"type": "json_object"}
             headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json", **UA}
             if prov == "github":
@@ -207,7 +217,7 @@ class AI:
             req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
             self.last[model] = time.time()
             try:
-                with urllib.request.urlopen(req, timeout=90) as r:
+                with NO_REDIRECT.open(req, timeout=90) as r:
                     raw = r.read()
                 if r.headers.get("Content-Encoding") == "gzip":
                     raw = gzip.decompress(raw)
@@ -217,6 +227,10 @@ class AI:
                     print(f"    {model}: unexpected answer {r.status} {raw[:200]!r}")
                     continue
             except urllib.error.HTTPError as e:
+                if e.code in (301, 302, 303, 307, 308):
+                    print(f"    {model}: redirected to {e.headers.get('Location')}")
+                    self.dead.add(model)
+                    continue
                 msg = e.read()[:300].decode("utf-8", "ignore")
                 print(f"    {model}: HTTP {e.code} {msg[:160]}")
                 if e.code in (401, 403, 404, 413, 429) or "limit" in msg.lower():
