@@ -554,6 +554,11 @@ def main():
             ])
             site_count += 1
         print(f"  other sites books added: {site_count}")
+        # books found for each fann by harvest/discover.py and accepted after reading them
+        import discover  # imported here: it imports this module
+        found = discover.rows_for(lang, {r[0] for r in records})
+        records += found
+        print(f"  found by search (discover.py): {len(found)}")
         records.sort(key=lambda r: -r[7])
         if lang == "ur" and titles_ur:
             # a checked Urdu name also serves the other copies/volumes grouped with that book;

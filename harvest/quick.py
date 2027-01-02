@@ -18,6 +18,7 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harvest as H  # noqa: E402
+import discover  # noqa: E402
 from classify import century_of, detect_fann, is_generic, work_key  # noqa: E402
 from sections import is_darsi, is_manuscript, is_taaruf  # noqa: E402
 from sources import hf_books, local_books  # noqa: E402
@@ -74,6 +75,7 @@ def main():
             open(os.path.join(OUT, f"ulama-{lang}.json"), "wb").write(sealed)
         have = {r[0] for r in records}
         added = [site_row(b, authors, uploaders) for b in new_books if b["lang"] == lang and b["id"] not in have]
+        added += discover.rows_for(lang, have | {r[0] for r in added})
         records += added
         for r in records:
             H.apply_ai(r, ai_fixes.get(r[0]), authors)
@@ -109,6 +111,8 @@ def main():
             if g["century"] is None and row[5]:
                 g["century"] = row[5]
         m = meta["languages"][lang]
+        if len(records) < 0.95 * (m.get("count") or 0) or len(full) < 1000:
+            sys.exit(f"{lang}: list shrank from {m.get('count')} to {len(records)}; keeping the live site")
         m.update(count=len(records), group_count=len(by_work),
                  fann_counts=dict(Counter(g["fann"] for g in by_work.values())),
                  maslak_counts=dict(Counter(g["maslak"] or "none" for g in by_work.values())),

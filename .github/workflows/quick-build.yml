@@ -1,0 +1,47 @@
+name: Quick update (new books and AI fixes, ~2 minutes)
+
+# Called by the Telegram mirror when new books arrive, and after each AI check. Starts from the live
+# book lists, so it does not harvest the other sources (the daily build does that).
+on:
+  workflow_call:
+  workflow_dispatch:
+  # after the full build, so books mirrored while it ran are not lost until the next new book
+  workflow_run:
+    workflows: ["Build library (daily)"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    concurrency:
+      group: pages-quick
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Add new books and fixes to the live lists
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python harvest/quick.py
+      - name: Stamp file versions
+        run: sed -i "s/app\.js\"/app.js?v=${GITHUB_SHA::7}\"/; s/comments\.js\"/comments.js?v=${GITHUB_SHA::7}\"/; s/style\.css\"/style.css?v=${GITHUB_SHA::7}\"/" site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

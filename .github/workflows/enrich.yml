@@ -11,12 +11,17 @@ on:
       ids:
         description: "Only these book identifiers (comma separated), optional"
         default: ""
+      per_fann:
+        description: "New books to look for per fann and language"
+        default: "3"
   push:
     branches: [main]
-    paths: ["harvest/enrich.py", ".github/workflows/enrich.yml"]
+    paths: ["harvest/enrich.py", "harvest/discover.py", ".github/workflows/enrich.yml"]
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: enrich
@@ -41,12 +46,23 @@ jobs:
           LIMIT: ${{ github.event_name == 'push' && '20' || inputs.limit || '120' }}
           IDS: ${{ inputs.ids }}
         run: python harvest/enrich.py
+      - name: Look for new books in every fann on archive.org
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          PER_FANN: ${{ github.event_name == 'push' && '1' || inputs.per_fann || '3' }}
+        run: python harvest/discover.py
       - name: Save the results
         run: |
           git config user.name "basiqa-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ai-checked.csv data/ai-report.md
+          git add data/ai-checked.csv data/ai-report.md data/discovered.csv
           git diff --cached --quiet && exit 0
           git commit -q -m "AI check of book contents: $(grep -o 'Last run: [^,]*, [0-9]* books' data/ai-report.md)"
           for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
           exit 1
+  # show the fixes and the accepted new books on the site now, not only after the daily build
+  publish:
+    needs: enrich
+    uses: ./.github/workflows/quick-build.yml
+    secrets: inherit
