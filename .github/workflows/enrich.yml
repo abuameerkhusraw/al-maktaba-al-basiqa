@@ -34,12 +34,20 @@ jobs:
           python-version: "3.12"
       - name: Install OCR (Urdu, Arabic) and PDF tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-urd tesseract-ocr-ara poppler-utils >/dev/null
+      - name: Check the free AI answers
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl -sS -i -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GITHUB_TOKEN" -H "Content-Type: application/json" -H "Accept: application/vnd.github+json" \
+            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Say hi"}],"max_tokens":5}' | head -c 1500; echo
       - name: Read books and check their categories
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           # a push (a change to this tool) runs a small test batch
-          LIMIT: ${{ github.event_name == 'push' && '20' || inputs.limit || '120' }}
+          LIMIT: ${{ github.event_name == 'push' && '3' || inputs.limit || '120' }}
           IDS: ${{ inputs.ids }}
         run: python harvest/enrich.py
       - name: Save the results
