@@ -15,8 +15,8 @@ goes to the owner's review list and changes nothing.
 Results: data/ai-checked.csv (every book read; decision "auto" rows are applied by harvest.py and
 harvest/quick.py before the hand corrections in data/corrections.csv) and data/ai-report.md.
 
-Free AI, in this order: Groq (secret GROQ_API_KEY, if set), then Pollinations (free, no key), then
-Hugging Face's small free allowance (HF_TOKEN). Each model has a daily limit; when every model is
+Free AI, in this order: Groq (secret GROQ_API_KEY, if set), then Pollinations (free, no key, one answer
+every 45 seconds). Each model has a daily limit; when every model is
 used up the run stops and the next run carries on.
 
 Environment: LIMIT (books per run), LANGS (ur,ar), IDS (comma list, only these), CATALOGUE (base URL of
@@ -47,7 +47,7 @@ CATALOGUE = os.environ.get("CATALOGUE", "https://abuameerkhusraw.github.io/al-ma
 LIMIT = int(os.environ.get("LIMIT") or "120")
 LANGS = [x for x in (os.environ.get("LANGS") or "ur,ar").split(",") if x]
 IDS = [x.strip() for x in (os.environ.get("IDS") or "").split(",") if x.strip()]
-MIN_GAP = float(os.environ.get("MIN_GAP") or "16")
+MIN_GAP = float(os.environ.get("MIN_GAP") or "46")
 MAX_PDF = 80 * 1024 * 1024
 UA = {"User-Agent": "al-maktaba-al-basiqa-enrich/1.0 (free Islamic library catalogue)"}
 FIELDS = ["identifier", "lang", "title", "old_author", "old_fann", "old_maslak", "ai_author", "ai_role", "ai_fann",
@@ -193,11 +193,8 @@ class AI:
         if os.environ.get("GROQ_API_KEY"):
             for m in ("llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"):
                 self.models.append(("groq", m, "https://api.groq.com/openai/v1/chat/completions", os.environ["GROQ_API_KEY"]))
-        # Pollinations: a free public AI service that needs no key or account (slow: one call every ~15 s)
-        for m in ("openai", "mistral"):
-            self.models.append(("pollinations", m, "https://text.pollinations.ai/openai", ""))
-        if os.environ.get("HF_TOKEN"):   # Hugging Face's small free monthly allowance, last
-            self.models.append(("hf", "Qwen/Qwen2.5-72B-Instruct", "https://router.huggingface.co/v1/chat/completions", os.environ["HF_TOKEN"]))
+        # Pollinations: a free public AI service that needs no key or account: one answer every 45 seconds
+        self.models.append(("pollinations", "openai", "https://text.pollinations.ai/openai", ""))
         self.dead, self.last, self.fails = set(), {}, {}
 
     def ask(self, prompt):
@@ -205,57 +202,72 @@ class AI:
             if model in self.dead:
                 continue
             wait = self.last.get(prov, 0) + (MIN_GAP if prov == "pollinations" else 2.5) - time.time()
-            if wait > 0:
-                time.sleep(wait)
-            body = {"model": model, "temperature": 0, "max_tokens": 400,
-                    "messages": [{"role": "user", "content": prompt}]}
-            if prov == "pollinations":
-                body["response_format"] = {"type": "json_object"}
-            headers = {"Content-Type": "application/json", **UA}
-            if key:
-                headers["Authorization"] = "Bearer " + key
-            req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
-            self.last[prov] = time.time()
-            try:
-                with NO_REDIRECT.open(req, timeout=90) as r:
-                    raw = r.read()
-                if r.headers.get("Content-Encoding") == "gzip":
-                    raw = gzip.decompress(raw)
-                try:
-                    out = json.loads(raw)["choices"][0]["message"]["content"] or ""
-                except (ValueError, KeyError, IndexError, TypeError):
-                    print(f"    {model}: unexpected answer {r.status} {raw[:200]!r}")
-                    self.fails[model] = self.fails.get(model, 0) + 1
-                    if self.fails[model] >= 3:
-                        self.dead.add(model)
+            for _try in range(4):
+                if wait > 0:
+                    time.sleep(wait)
+                got = self._call(prov, model, url, key, prompt)
+                if isinstance(got, float):   # "retry after N seconds": wait, same model
+                    wait = got
                     continue
-            except urllib.error.HTTPError as e:
-                if e.code in (301, 302, 303, 307, 308):
-                    print(f"    {model}: redirected to {e.headers.get('Location')}")
-                    self.dead.add(model)
-                    continue
-                msg = e.read()[:300].decode("utf-8", "ignore")
-                print(f"    {model}: HTTP {e.code} {msg[:160]}")
-                if e.code in (401, 403, 404):
-                    self.dead.add(model)   # not available: try the next model
-                elif e.code in (402, 413, 429) or "limit" in msg.lower():
-                    self.fails[model] = self.fails.get(model, 0) + 1
-                    if self.fails[model] >= 5:
-                        self.dead.add(model)   # used up for today: the next run carries on
-                    time.sleep(20)
+                break
+            else:
                 continue
-            except Exception as e:
-                print(f"    {model}: {e}")
-                continue
-            out = re.sub(r"<think>.*?</think>", "", out, flags=re.S)
-            m = re.search(r"\{.*\}", out, re.S)
-            if m:
-                try:
-                    self.fails[model] = 0
-                    return json.loads(m.group(0)), model
-                except ValueError:
-                    pass
+            if got is not None:
+                return got
         return None, ""
+
+    def _call(self, prov, model, url, key, prompt):
+        body = {"model": model, "temperature": 0, "max_tokens": 400,
+                "messages": [{"role": "user", "content": prompt}]}
+        if prov == "pollinations":
+            body["response_format"] = {"type": "json_object"}
+        headers = {"Content-Type": "application/json", **UA}
+        if key:
+            headers["Authorization"] = "Bearer " + key
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
+        self.last[prov] = time.time()
+        try:
+            with NO_REDIRECT.open(req, timeout=90) as r:
+                raw = r.read()
+            if r.headers.get("Content-Encoding") == "gzip":
+                raw = gzip.decompress(raw)
+            try:
+                out = json.loads(raw)["choices"][0]["message"]["content"] or ""
+            except (ValueError, KeyError, IndexError, TypeError):
+                print(f"    {model}: unexpected answer {r.status} {raw[:200]!r}")
+                self.fails[model] = self.fails.get(model, 0) + 1
+                if self.fails[model] >= 3:
+                    self.dead.add(model)
+                return None
+        except urllib.error.HTTPError as e:
+            if e.code in (301, 302, 303, 307, 308):
+                print(f"    {model}: redirected to {e.headers.get('Location')}")
+                self.dead.add(model)
+                return None
+            msg = e.read()[:300].decode("utf-8", "ignore")
+            print(f"    {model}: HTTP {e.code} {msg[:160]}")
+            if e.code in (401, 403, 404):
+                self.dead.add(model)   # not available: try the next model
+            elif e.code in (402, 413, 429) or "limit" in msg.lower():
+                m = re.search(r"[Rr]etry after (\d+)", msg)
+                if m and int(m.group(1)) <= 120:
+                    return float(m.group(1)) + 1
+                self.fails[model] = self.fails.get(model, 0) + 1
+                if self.fails[model] >= 3:
+                    self.dead.add(model)   # used up for today: the next run carries on
+            return None
+        except Exception as e:
+            print(f"    {model}: {e}")
+            return None
+        out = re.sub(r"<think>.*?</think>", "", out, flags=re.S)
+        m = re.search(r"\{.*\}", out, re.S)
+        if m:
+            try:
+                self.fails[model] = 0
+                return json.loads(m.group(0)), model
+            except ValueError:
+                pass
+        return None
 
     def alive(self):
         return any(m not in self.dead for _, m, _, _ in self.models)
@@ -267,6 +279,8 @@ def decide(row, lang, details, text, ans, authors, uploaders):
     """Return (decision, reason, author, fann, maslak) for the fields to apply automatically."""
     title, old_author, old_fann, old_maslak = row[1], row[2], row[3], row[4]
     ai_author = str(ans.get("author") or "").strip()
+    if re.fullmatch(r"[-–—?.\s]*|(unknown|anonymous|not stated|n/?a|none)|مؤلف غير معروف|غير معروف|نامعلوم|مجهول", ai_author, re.I):
+        ai_author = ""
     fann = str(ans.get("fann") or "").strip()
     maslak = str(ans.get("maslak") or "unknown").strip()
     try:
